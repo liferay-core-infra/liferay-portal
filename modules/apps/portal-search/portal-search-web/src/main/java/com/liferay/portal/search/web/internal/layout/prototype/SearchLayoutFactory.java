@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.language.LanguageResources;
+import com.liferay.portal.search.web.internal.layout.prototype.constants.SearchLayoutPageTemplateEntryConstants;
 import com.liferay.portal.search.web.layout.prototype.SearchLayoutPrototypeCustomizer;
 
 import java.util.Locale;
@@ -152,6 +153,19 @@ public class SearchLayoutFactory {
 			long companyId, long guestUserId)
 		throws Exception {
 
+		Group companyGroup = _groupLocalService.getCompanyGroup(companyId);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.
+				fetchLayoutPageTemplateEntryByExternalReferenceCode(
+					SearchLayoutPageTemplateEntryConstants.
+						EXTERNAL_REFERENCE_CODE,
+					companyGroup.getGroupId());
+
+		if (layoutPageTemplateEntry != null) {
+			return null;
+		}
+
 		for (LayoutPrototype layoutPrototype :
 				_layoutPrototypeLocalService.search(
 					companyId, null, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
@@ -174,6 +188,17 @@ public class SearchLayoutFactory {
 				guestUserId, companyId, _getSearchTitleLocalizationMap(),
 				_getSearchDescriptionLocalizationMap(), true,
 				new ServiceContext());
+
+		layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.
+				getFirstLayoutPageTemplateEntry(
+					layoutPrototype.getLayoutPrototypeId());
+
+		layoutPageTemplateEntry.setExternalReferenceCode(
+			SearchLayoutPageTemplateEntryConstants.EXTERNAL_REFERENCE_CODE);
+
+		_layoutPageTemplateEntryLocalService.updateLayoutPageTemplateEntry(
+			layoutPageTemplateEntry);
 
 		Layout layout = layoutPrototype.getLayout();
 

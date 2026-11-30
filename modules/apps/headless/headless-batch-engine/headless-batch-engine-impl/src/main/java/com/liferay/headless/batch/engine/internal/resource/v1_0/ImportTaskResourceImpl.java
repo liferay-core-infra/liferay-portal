@@ -13,6 +13,7 @@ import com.liferay.batch.engine.BatchEngineTaskExecuteStatus;
 import com.liferay.batch.engine.BatchEngineTaskOperation;
 import com.liferay.batch.engine.ItemClassRegistry;
 import com.liferay.batch.engine.configuration.BatchEngineTaskCompanyConfiguration;
+import com.liferay.batch.engine.configuration.BatchEngineTaskConfiguration;
 import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.constants.CreateStrategy;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
@@ -23,6 +24,7 @@ import com.liferay.headless.batch.engine.dto.v1_0.ImportTask;
 import com.liferay.headless.batch.engine.internal.resource.v1_0.util.ParametersUtil;
 import com.liferay.headless.batch.engine.resource.v1_0.ImportTaskResource;
 import com.liferay.petra.executor.PortalExecutorManager;
+import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
@@ -37,6 +39,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.multipart.BinaryFile;
 import com.liferay.portal.vulcan.multipart.MultipartBody;
 
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -58,6 +61,8 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -515,35 +520,45 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 			parameters.put("updateStrategy", updateStrategy);
 		}
 
-		BatchEngineImportTask batchEngineImportTask =
-			_batchEngineImportTaskService.addBatchEngineImportTask(
-				externalReferenceCode, contextCompany.getCompanyId(),
-				contextUser.getUserId(),
-				_itemClassBatchSizeMap.getOrDefault(
-					className,
-					_getImportBatchSize(contextCompany.getCompanyId())),
-				callbackURL, className, bytes,
-				StringUtil.upperCase(batchEngineTaskContentType),
-				BatchEngineTaskExecuteStatus.INITIAL.name(),
-				_toMap(fieldNameMappingString),
-				_toImportStrategy(importStrategy),
-				batchEngineTaskOperation.name(), parameters,
-				taskItemDelegateName);
+		return Permit.acquire(
+			_configurationProvider.getSystemConfiguration(
+				BatchEngineTaskConfiguration.class),
+			contextUser.getUserId(),
+			permit -> {
+				BatchEngineImportTask batchEngineImportTask =
+					_batchEngineImportTaskService.addBatchEngineImportTask(
+						externalReferenceCode, contextCompany.getCompanyId(),
+						contextUser.getUserId(),
+						_itemClassBatchSizeMap.getOrDefault(
+							className,
+							_getImportBatchSize(contextCompany.getCompanyId())),
+						callbackURL, className, bytes,
+						StringUtil.upperCase(batchEngineTaskContentType),
+						BatchEngineTaskExecuteStatus.INITIAL.name(),
+						_toMap(fieldNameMappingString),
+						_toImportStrategy(importStrategy),
+						batchEngineTaskOperation.name(), parameters,
+						taskItemDelegateName);
 
-		ExecutorService executorService =
-			_portalExecutorManager.getPortalExecutor(
-				ImportTaskResourceImpl.class.getName());
+				ExecutorService executorService =
+					_portalExecutorManager.getPortalExecutor(
+						ImportTaskResourceImpl.class.getName());
 
-		// Defer the asynchronous processing until after the current
-		// transaction commits so the processing thread reads a fully
-		// persisted batch engine import task
+				// Defer the asynchronous processing until after the current
+				// transaction commits so the processing thread reads a fully
+				// persisted batch engine import task
 
-		TransactionCallbackUtil.registerCommitCallback(
-			() -> executorService.submit(
-				() -> _batchEngineImportTaskExecutor.execute(
-					batchEngineImportTask)));
+				TransactionCallbackUtil.registerCommitCallback(
+					() -> permit.submit(
+						executorService,
+						() -> _batchEngineImportTaskExecutor.execute(
+							batchEngineImportTask)));
 
-		return _toImportTask(batchEngineImportTask);
+				TransactionCallbackUtil.registerRollbackCallback(
+					permit::release);
+
+				return _toImportTask(batchEngineImportTask);
+			});
 	}
 
 	private FailedItem _toFailedItem(
@@ -648,5 +663,104 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 
 	@Reference
 	private PortalExecutorManager _portalExecutorManager;
+
+	private static class Permit {
+
+		public static <T> T acquire(
+				BatchEngineTaskConfiguration batchEngineTaskConfiguration,
+				long userId,
+				UnsafeFunction<Permit, T, Exception> unsafeFunction)
+			throws Exception {
+
+			int maxPendingImportTasks =
+				batchEngineTaskConfiguration.maxPendingImportTasks();
+			int maxPendingImportTasksPerUser =
+				batchEngineTaskConfiguration.maxPendingImportTasksPerUser();
+
+			synchronized (_userPendingImportTasksCounts) {
+				int userPendingImportTasksCount =
+					_userPendingImportTasksCounts.getOrDefault(userId, 0);
+
+				if (((maxPendingImportTasks > 0) &&
+					 (_pendingImportTasksCount >= maxPendingImportTasks)) ||
+					((maxPendingImportTasksPerUser > 0) &&
+					 (userPendingImportTasksCount >=
+						 maxPendingImportTasksPerUser))) {
+
+					throw new WebApplicationException(
+						Response.Status.TOO_MANY_REQUESTS);
+				}
+
+				_pendingImportTasksCount++;
+
+				_userPendingImportTasksCounts.put(
+					userId, userPendingImportTasksCount + 1);
+			}
+
+			Permit permit = new Permit(userId);
+
+			try {
+				return unsafeFunction.apply(permit);
+			}
+			catch (Throwable throwable) {
+				permit.release();
+
+				throw throwable;
+			}
+		}
+
+		public Void release() {
+			synchronized (_userPendingImportTasksCounts) {
+				if (_released) {
+					return null;
+				}
+
+				_released = true;
+
+				_pendingImportTasksCount--;
+
+				_userPendingImportTasksCounts.computeIfPresent(
+					_userId,
+					(userId, userPendingImportTasksCount) ->
+						(userPendingImportTasksCount == 1) ? null :
+							userPendingImportTasksCount - 1);
+			}
+
+			return null;
+		}
+
+		public Future<?> submit(
+			ExecutorService executorService, Runnable runnable) {
+
+			try {
+				return executorService.submit(
+					() -> {
+						try {
+							runnable.run();
+						}
+						finally {
+							release();
+						}
+					});
+			}
+			catch (RejectedExecutionException rejectedExecutionException) {
+				release();
+
+				throw rejectedExecutionException;
+			}
+		}
+
+		private Permit(long userId) {
+			_userId = userId;
+		}
+
+		private static int _pendingImportTasksCount;
+		private static final Map<Long, Integer> _userPendingImportTasksCounts =
+			new HashMap<>();
+
+		private boolean _released;
+		private final long _userId;
+
+	}
 
 }

@@ -18,9 +18,12 @@ import com.liferay.headless.batch.engine.util.ExportImportTaskUtil;
 import com.liferay.headless.delivery.client.dto.v1_0.Document;
 import com.liferay.headless.delivery.client.resource.v1_0.DocumentResource;
 import com.liferay.headless.delivery.client.serdes.v1_0.DocumentSerDes;
+import com.liferay.petra.concurrent.NoticeableThreadPoolExecutor;
+import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.function.UnsafeTriConsumer;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -39,6 +42,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -46,12 +50,14 @@ import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
@@ -64,6 +70,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipInputStream;
 
 import javax.crypto.KeyGenerator;
@@ -256,6 +265,13 @@ public class ImportTaskResourceTest {
 	}
 
 	@Test
+	public void testPostImportTaskWithPendingImportTasks() throws Exception {
+		_testPostImportTaskWithPendingImportTasks(0, 0, 202);
+		_testPostImportTaskWithPendingImportTasks(0, 2, 429);
+		_testPostImportTaskWithPendingImportTasks(2, 0, 429);
+	}
+
+	@Test
 	public void testPutImportTaskWithDocumentBatchUpdate() throws Exception {
 		Group group = GroupTestUtil.addGroup();
 
@@ -296,6 +312,29 @@ public class ImportTaskResourceTest {
 			Collections.emptyMap());
 
 		Assert.assertEquals(1, (int)importTask.getProcessedItemsCount());
+	}
+
+	private void _awaitImportTasks() throws Exception {
+		NoticeableThreadPoolExecutor noticeableThreadPoolExecutor =
+			(NoticeableThreadPoolExecutor)
+				_portalExecutorManager.getPortalExecutor(
+					"com.liferay.headless.batch.engine.internal.resource." +
+						"v1_0.ImportTaskResourceImpl");
+
+		int maximumPoolSize = noticeableThreadPoolExecutor.getMaximumPoolSize();
+
+		CyclicBarrier cyclicBarrier = new CyclicBarrier(maximumPoolSize + 1);
+
+		for (int i = 0; i < maximumPoolSize; i++) {
+			noticeableThreadPoolExecutor.submit(
+				() -> {
+					cyclicBarrier.await();
+
+					return null;
+				});
+		}
+
+		cyclicBarrier.await(1, TimeUnit.MINUTES);
 	}
 
 	private JSONObject _createUserAccountJSONObject(
@@ -446,7 +485,79 @@ public class ImportTaskResourceTest {
 		}
 	}
 
+	private void _testPostImportTaskWithPendingImportTasks(
+			int maxPendingImportTasks, int maxPendingImportTasksPerUser,
+			int httpCode)
+		throws Exception {
+
+		CountDownLatch countDownLatch = new CountDownLatch(1);
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.batch.engine.configuration." +
+						"BatchEngineTaskConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"maxPendingImportTasks", maxPendingImportTasks
+					).put(
+						"maxPendingImportTasksPerUser",
+						maxPendingImportTasksPerUser
+					).build());
+			BatchEngineTaskItemDelegateAutoCloseable
+				batchEngineTaskItemDelegateAutoCloseable =
+					new BatchEngineTaskItemDelegateAutoCloseable(
+						countDownLatch);
+			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.ERROR)) {
+
+			String body = JSONUtil.putAll(
+				JSONUtil.put(
+					"intValue", RandomTestUtil.randomInt()
+				).put(
+					"textValue", RandomTestUtil.randomString()
+				)
+			).toString();
+			String endpoint = StringBundler.concat(
+				"headless-batch-engine/v1.0/import-task/",
+				TestEntity.class.getName(), "?taskItemDelegateName=",
+				batchEngineTaskItemDelegateAutoCloseable.
+					getTaskItemDelegateName());
+
+			_awaitImportTasks();
+
+			Assert.assertEquals(
+				200,
+				HTTPTestUtil.invokeToHttpCode(
+					body, endpoint, Http.Method.POST));
+			Assert.assertEquals(
+				200,
+				HTTPTestUtil.invokeToHttpCode(
+					body, endpoint, Http.Method.POST));
+
+			Assert.assertEquals(
+				httpCode,
+				HTTPTestUtil.invokeToHttpCode(
+					"[]", "headless-admin-user/v1.0/accounts/batch",
+					Http.Method.POST));
+
+			countDownLatch.countDown();
+
+			_awaitImportTasks();
+
+			Assert.assertEquals(
+				200,
+				HTTPTestUtil.invokeToHttpCode(
+					body, endpoint, Http.Method.POST));
+
+			_awaitImportTasks();
+		}
+	}
+
 	private String _externalReferenceCode;
+
+	@Inject
+	private PortalExecutorManager _portalExecutorManager;
 
 	@DeleteAfterTestRun
 	private User _user;
@@ -458,6 +569,15 @@ public class ImportTaskResourceTest {
 		implements AutoCloseable {
 
 		public BatchEngineTaskItemDelegateAutoCloseable() throws Exception {
+			this(new CountDownLatch(0));
+		}
+
+		public BatchEngineTaskItemDelegateAutoCloseable(
+				CountDownLatch countDownLatch)
+			throws Exception {
+
+			_countDownLatch = countDownLatch;
+
 			BundleContext bundleContext =
 				BundleContextTestUtil.getBundleContext(
 					ImportTaskResourceTest.class);
@@ -468,8 +588,11 @@ public class ImportTaskResourceTest {
 
 						@Override
 						public TestEntity createItem(
-							TestEntity testEntity,
-							Map<String, Serializable> parameters) {
+								TestEntity testEntity,
+								Map<String, Serializable> parameters)
+							throws Exception {
+
+							countDownLatch.await();
 
 							_externalReferenceCode = (String)parameters.get(
 								"externalReferenceCode");
@@ -498,6 +621,8 @@ public class ImportTaskResourceTest {
 
 		@Override
 		public void close() {
+			_countDownLatch.countDown();
+
 			_serviceRegistration.unregister();
 		}
 
@@ -508,6 +633,7 @@ public class ImportTaskResourceTest {
 		private static final String _TASK_ITEM_DELEGATE_NAME =
 			RandomTestUtil.randomString();
 
+		private final CountDownLatch _countDownLatch;
 		private final ServiceRegistration<?> _serviceRegistration;
 
 	}

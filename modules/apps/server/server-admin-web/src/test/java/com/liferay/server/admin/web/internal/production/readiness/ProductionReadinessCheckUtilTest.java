@@ -568,14 +568,14 @@ public class ProductionReadinessCheckUtilTest {
 
 	@Test
 	public void testCheckJSPEngineSettings() {
-		_testCheckJSPEngineSettings(null, null, null, null, false);
-		_testCheckJSPEngineSettings("0", "false", null, "false", false);
-		_testCheckJSPEngineSettings("false", "false", null, null, false);
-		_testCheckJSPEngineSettings("false", "false", null, "false", true);
-		_testCheckJSPEngineSettings("FALSE", "False", null, "false", true);
-		_testCheckJSPEngineSettings("false", "false", "true", "false", false);
-		_testCheckJSPEngineSettings("false", "true", null, "false", false);
-		_testCheckJSPEngineSettings("true", "false", null, "false", false);
+		_testCheckJSPEngineSettings("0", false, "false", null, "false");
+		_testCheckJSPEngineSettings("FALSE", true, "False", null, "false");
+		_testCheckJSPEngineSettings("false", false, "false", "true", "false");
+		_testCheckJSPEngineSettings("false", false, "false", null, null);
+		_testCheckJSPEngineSettings("false", false, "true", null, "false");
+		_testCheckJSPEngineSettings("false", true, "false", null, "false");
+		_testCheckJSPEngineSettings("true", false, "false", null, "false");
+		_testCheckJSPEngineSettings(null, false, null, null, null);
 	}
 
 	@Test
@@ -1054,8 +1054,8 @@ public class ProductionReadinessCheckUtilTest {
 	}
 
 	private void _testCheckJSPEngineSettings(
-		String development, String mappedFile, String moduleDevelopment,
-		String moduleMappedFile, boolean expected) {
+		String development, boolean expected, String mappedFile,
+		String moduleDevelopment, String moduleMappedFile) {
 
 		try (MockedStatic<PropsUtil> propsUtilMockedStatic = Mockito.mockStatic(
 				PropsUtil.class)) {

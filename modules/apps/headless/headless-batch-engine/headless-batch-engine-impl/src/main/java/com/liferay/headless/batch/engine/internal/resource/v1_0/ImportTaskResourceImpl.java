@@ -36,10 +36,10 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.vulcan.jaxrs.exception.TooManyRequestsException;
 import com.liferay.portal.vulcan.multipart.BinaryFile;
 import com.liferay.portal.vulcan.multipart.MultipartBody;
 
-import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -687,8 +687,8 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 					 (userPendingImportTasksCount >=
 						 maxPendingImportTasksPerUser))) {
 
-					throw new WebApplicationException(
-						Response.Status.TOO_MANY_REQUESTS);
+					throw new TooManyRequestsException(
+						"Import task limit was reached for user " + userId);
 				}
 
 				_pendingImportTasksCount++;

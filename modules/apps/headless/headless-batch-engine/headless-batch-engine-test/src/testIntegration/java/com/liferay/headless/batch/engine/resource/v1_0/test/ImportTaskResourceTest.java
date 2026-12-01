@@ -268,9 +268,9 @@ public class ImportTaskResourceTest {
 
 	@Test
 	public void testPostImportTaskWithPendingImportTasks() throws Exception {
-		_testPostImportTaskWithPendingImportTasks(0, 0, 202);
-		_testPostImportTaskWithPendingImportTasks(0, 2, 429);
-		_testPostImportTaskWithPendingImportTasks(2, 0, 429);
+		_testPostImportTaskWithPendingImportTasks(202, 0, 0);
+		_testPostImportTaskWithPendingImportTasks(429, 0, 2);
+		_testPostImportTaskWithPendingImportTasks(429, 2, 0);
 	}
 
 	@Test
@@ -488,8 +488,8 @@ public class ImportTaskResourceTest {
 	}
 
 	private void _testPostImportTaskWithPendingImportTasks(
-			int maxPendingImportTasks, int maxPendingImportTasksPerUser,
-			int httpCode)
+			int httpCode, int maxPendingImportTasks,
+			int maxPendingImportTasksPerUser)
 		throws Exception {
 
 		CountDownLatch countDownLatch = new CountDownLatch(1);

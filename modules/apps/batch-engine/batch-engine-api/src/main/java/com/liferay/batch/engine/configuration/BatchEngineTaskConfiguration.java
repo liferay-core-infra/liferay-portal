@@ -9,6 +9,8 @@ import aQute.bnd.annotation.metatype.Meta;
 
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
+import org.osgi.annotation.versioning.ProviderType;
+
 /**
  * @author Ivica Cardic
  */
@@ -18,6 +20,7 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 	localization = "content/Language",
 	name = "batch-engine-task-configuration-name"
 )
+@ProviderType
 public interface BatchEngineTaskConfiguration {
 
 	@Meta.AD(
@@ -27,6 +30,19 @@ public interface BatchEngineTaskConfiguration {
 		required = false
 	)
 	public int completedTasksCleanerScanInterval();
+
+	@Meta.AD(
+		deflt = "200", description = "max-pending-import-tasks-description",
+		min = "0", name = "max-pending-import-tasks", required = false
+	)
+	public int maxPendingImportTasks();
+
+	@Meta.AD(
+		deflt = "20",
+		description = "max-pending-import-tasks-per-user-description",
+		min = "0", name = "max-pending-import-tasks-per-user", required = false
+	)
+	public int maxPendingImportTasksPerUser();
 
 	@Meta.AD(
 		deflt = "60", description = "orphan-scan-interval-description",

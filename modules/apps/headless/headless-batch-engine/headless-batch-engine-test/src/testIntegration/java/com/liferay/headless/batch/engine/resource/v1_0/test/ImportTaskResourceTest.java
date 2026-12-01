@@ -513,7 +513,7 @@ public class ImportTaskResourceTest {
 					"TooManyRequestsExceptionMapper",
 				LoggerTestUtil.WARN)) {
 
-			String body = JSONUtil.putAll(
+			String bodyJSON = JSONUtil.putAll(
 				JSONUtil.put(
 					"intValue", RandomTestUtil.randomInt()
 				).put(
@@ -531,11 +531,11 @@ public class ImportTaskResourceTest {
 			Assert.assertEquals(
 				200,
 				HTTPTestUtil.invokeToHttpCode(
-					body, endpoint, Http.Method.POST));
+					bodyJSON, endpoint, Http.Method.POST));
 			Assert.assertEquals(
 				200,
 				HTTPTestUtil.invokeToHttpCode(
-					body, endpoint, Http.Method.POST));
+					bodyJSON, endpoint, Http.Method.POST));
 
 			Assert.assertEquals(
 				httpCode,
@@ -561,7 +561,7 @@ public class ImportTaskResourceTest {
 				Assert.assertEquals(message, logEntry.getMessage());
 			}
 			else {
-				Assert.assertTrue(logEntries.toString(), logEntries.isEmpty());
+				Assert.assertTrue(logEntries.isEmpty());
 			}
 
 			countDownLatch.countDown();
@@ -571,7 +571,7 @@ public class ImportTaskResourceTest {
 			Assert.assertEquals(
 				200,
 				HTTPTestUtil.invokeToHttpCode(
-					body, endpoint, Http.Method.POST));
+					bodyJSON, endpoint, Http.Method.POST));
 
 			_awaitImportTasks();
 		}

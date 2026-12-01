@@ -5,5 +5,6 @@
 		<Logger level="ERROR" name="com.liferay.portal.vulcan.internal.jaxrs.container.request.filter.LogContainerRequestFilter" />
 		<Logger level="ERROR" name="com.liferay.portal.vulcan.internal.jaxrs.context.provider.FilterContextProvider" />
 		<Logger level="ERROR" name="com.liferay.portal.vulcan.internal.jaxrs.context.provider.SortContextProvider" />
+		<Logger level="WARN" name="com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.TooManyRequestsExceptionMapper" />
 	</Loggers>
 </Configuration>

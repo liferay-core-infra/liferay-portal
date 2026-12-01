@@ -63,6 +63,7 @@ import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.NotAcceptableEx
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.NotFoundExceptionMapper;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.PrincipalExceptionMapper;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.SQLIntegrityConstraintViolationExceptionMapper;
+import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.TooManyRequestsExceptionMapper;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.UnrecognizedPropertyExceptionMapper;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.UnsupportedOperationExceptionMapper;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.ValidationExceptionMapper;
@@ -148,6 +149,7 @@ public class VulcanFeature implements Feature {
 		featureContext.register(RestrictFieldsQueryParamContextProvider.class);
 		featureContext.register(
 			SQLIntegrityConstraintViolationExceptionMapper.class);
+		featureContext.register(TooManyRequestsExceptionMapper.class);
 		featureContext.register(
 			TransactionContainerRequestFilter.class, Priorities.USER - 10);
 		featureContext.register(UnrecognizedPropertyExceptionMapper.class);

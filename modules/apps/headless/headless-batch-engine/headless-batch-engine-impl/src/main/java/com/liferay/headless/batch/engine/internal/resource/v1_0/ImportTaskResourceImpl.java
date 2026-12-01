@@ -678,14 +678,19 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 				batchEngineTaskConfiguration.maxPendingImportTasksPerUser();
 
 			synchronized (_userPendingImportTasksCounts) {
+				if ((maxPendingImportTasks > 0) &&
+					(_pendingImportTasksCount >= maxPendingImportTasks)) {
+
+					throw new TooManyRequestsException(
+						"Import task limit was reached");
+				}
+
 				int userPendingImportTasksCount =
 					_userPendingImportTasksCounts.getOrDefault(userId, 0);
 
-				if (((maxPendingImportTasks > 0) &&
-					 (_pendingImportTasksCount >= maxPendingImportTasks)) ||
-					((maxPendingImportTasksPerUser > 0) &&
-					 (userPendingImportTasksCount >=
-						 maxPendingImportTasksPerUser))) {
+				if ((maxPendingImportTasksPerUser > 0) &&
+					(userPendingImportTasksCount >=
+						maxPendingImportTasksPerUser)) {
 
 					throw new TooManyRequestsException(
 						"Import task limit was reached for user " + userId);

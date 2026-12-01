@@ -551,10 +551,14 @@ public class ImportTaskResourceTest {
 
 				LogEntry logEntry = logEntries.get(0);
 
-				Assert.assertEquals(
-					"Too many requests: Import task limit was reached for " +
-						"user " + TestPropsValues.getUserId(),
-					logEntry.getMessage());
+				String message =
+					"Too many requests: Import task limit was reached";
+
+				if (maxPendingImportTasks == 0) {
+					message += " for user " + TestPropsValues.getUserId();
+				}
+
+				Assert.assertEquals(message, logEntry.getMessage());
 			}
 			else {
 				Assert.assertTrue(logEntries.toString(), logEntries.isEmpty());

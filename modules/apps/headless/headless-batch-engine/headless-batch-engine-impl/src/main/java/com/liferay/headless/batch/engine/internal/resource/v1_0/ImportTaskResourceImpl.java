@@ -523,7 +523,6 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 		return Permit.acquire(
 			_configurationProvider.getSystemConfiguration(
 				BatchEngineTaskConfiguration.class),
-			contextUser.getUserId(),
 			permit -> {
 				BatchEngineImportTask batchEngineImportTask =
 					_batchEngineImportTaskService.addBatchEngineImportTask(
@@ -558,7 +557,8 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 					permit::release);
 
 				return _toImportTask(batchEngineImportTask);
-			});
+			},
+			contextUser.getUserId());
 	}
 
 	private FailedItem _toFailedItem(
@@ -668,8 +668,8 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 
 		public static <T> T acquire(
 				BatchEngineTaskConfiguration batchEngineTaskConfiguration,
-				long userId,
-				UnsafeFunction<Permit, T, Exception> unsafeFunction)
+				UnsafeFunction<Permit, T, Exception> unsafeFunction,
+				long userId)
 			throws Exception {
 
 			int maxPendingImportTasks =

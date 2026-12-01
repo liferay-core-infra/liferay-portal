@@ -210,6 +210,10 @@ public class ConfigurationPersistenceManager
 			if (!StartupHelperUtil.isDBNew()) {
 				_populateDictionaries();
 
+				if (StartupHelperUtil.isNewRelease()) {
+					_deleteConfiguratorState();
+				}
+
 				return;
 			}
 		}
@@ -224,20 +228,7 @@ public class ConfigurationPersistenceManager
 
 		_createConfigurationTable();
 
-		for (Bundle bundle : _bundleContext.getBundles()) {
-			if (Objects.equals(
-					bundle.getSymbolicName(),
-					"org.apache.felix.configurator")) {
-
-				File stateFile = bundle.getDataFile("state.ser");
-
-				if (stateFile.exists()) {
-					stateFile.delete();
-				}
-
-				break;
-			}
-		}
+		_deleteConfiguratorState();
 	}
 
 	public void stop() {
@@ -352,6 +343,23 @@ public class ConfigurationPersistenceManager
 		overridePropertiesMap.forEach(
 			(key, value) -> _dictionaries.put(
 				key, new HashMapDictionary<>((Map)value)));
+	}
+
+	private void _deleteConfiguratorState() {
+		for (Bundle bundle : _bundleContext.getBundles()) {
+			if (Objects.equals(
+					bundle.getSymbolicName(),
+					"org.apache.felix.configurator")) {
+
+				File stateFile = bundle.getDataFile("state.ser");
+
+				if (stateFile.exists()) {
+					stateFile.delete();
+				}
+
+				break;
+			}
+		}
 	}
 
 	private void _deleteFromDatabase(String pid) throws IOException {

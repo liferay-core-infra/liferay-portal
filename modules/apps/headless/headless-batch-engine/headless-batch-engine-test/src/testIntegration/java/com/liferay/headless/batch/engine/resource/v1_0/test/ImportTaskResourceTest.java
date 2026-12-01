@@ -45,6 +45,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -56,6 +57,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -508,8 +510,8 @@ public class ImportTaskResourceTest {
 						countDownLatch);
 			LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
-					"WebApplicationExceptionMapper",
-				LoggerTestUtil.ERROR)) {
+					"TooManyRequestsExceptionMapper",
+				LoggerTestUtil.WARN)) {
 
 			String body = JSONUtil.putAll(
 				JSONUtil.put(
@@ -540,6 +542,23 @@ public class ImportTaskResourceTest {
 				HTTPTestUtil.invokeToHttpCode(
 					"[]", "headless-admin-user/v1.0/accounts/batch",
 					Http.Method.POST));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			if (httpCode == 429) {
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertEquals(
+					"Too many requests: Import task limit was reached for " +
+						"user " + TestPropsValues.getUserId(),
+					logEntry.getMessage());
+			}
+			else {
+				Assert.assertTrue(logEntries.toString(), logEntries.isEmpty());
+			}
 
 			countDownLatch.countDown();
 

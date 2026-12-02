@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.db.DBResourceUtil;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -25,7 +24,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.sql.Connection;
@@ -35,6 +33,7 @@ import java.sql.ResultSet;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -261,6 +260,51 @@ public class IndexUpdaterUtilTest {
 	}
 
 	@Test
+	public void testUpdateIndexMissingColumn() throws Exception {
+		_createTestTable(true);
+
+		AtomicInteger scopesCount = new AtomicInteger();
+
+		DBPartitionUtil.forEachCompanyId(
+			companyId -> scopesCount.incrementAndGet());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				IndexUpdaterUtil.class.getName(), LoggerTestUtil.ERROR)) {
+
+			_updateIndexes(
+				StringBundler.concat(
+					"create unique index IX_TestTable on TestTable (column3, ",
+					"column5)\ncreate index IX_TestTable2 on TestTable ",
+					"(column5)"));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			for (LogEntry logEntry : logEntries) {
+				String message = logEntry.getMessage();
+
+				if (StringUtil.startsWith(
+						message, "Unable to update database indexes")) {
+
+					continue;
+				}
+
+				Assert.assertEquals(
+					"Unable to create unique index IX_TestTable on table " +
+						"TestTable",
+					message);
+				Assert.assertNotNull(logEntry.getThrowable());
+			}
+
+			Assert.assertEquals(
+				logEntries.toString(), scopesCount.get() * 2,
+				logEntries.size());
+		}
+		finally {
+			_dropTestTable();
+		}
+	}
+
+	@Test
 	public void testUpdateIndexNoPrimaryKey() throws Exception {
 		_createTestTable(false);
 
@@ -443,8 +487,5 @@ public class IndexUpdaterUtilTest {
 	private static String _moduleTableIndexName;
 	private static String _portalIndexName;
 	private static String _portalTableIndexName;
-
-	@Inject
-	private CompanyLocalService _companyLocalService;
 
 }

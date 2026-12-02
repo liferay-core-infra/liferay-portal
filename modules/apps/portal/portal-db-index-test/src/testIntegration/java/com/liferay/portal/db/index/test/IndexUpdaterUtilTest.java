@@ -14,8 +14,7 @@ import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
-import com.liferay.portal.kernel.dao.db.DuplicateUniqueFinderRowsCleaner;
-import com.liferay.portal.kernel.dao.db.IndexMetadata;
+import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.db.DBResourceUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -184,6 +183,84 @@ public class IndexUpdaterUtilTest {
 	}
 
 	@Test
+	public void testUpdateIndexDuplicateValues() throws Exception {
+		_createTestTable(true);
+
+		try {
+			_db.runSQL("insert into TestTable values(1, 2, 3, 4, '5', '6')");
+			_db.runSQL("insert into TestTable values(7, 8, 9, 10, '5', '6')");
+			_db.runSQL(
+				"insert into TestTable values(11, 12, 13, 14, '15', '16')");
+			_db.runSQL(
+				"insert into TestTable values(17, 18, 19, 20, '15', '16')");
+			_db.runSQL(
+				"insert into TestTable (id1, id2, column1, column2, column4) " +
+					"values(21, 22, 23, 24, '6')");
+			_db.runSQL(
+				"insert into TestTable (id1, id2, column1, column2, column4) " +
+					"values(25, 26, 27, 28, '6')");
+
+			boolean upgrading = StartupHelperUtil.isUpgrading();
+
+			StartupHelperUtil.setUpgrading(true);
+
+			try (AutoCloseable autoCloseable =
+					() -> StartupHelperUtil.setUpgrading(upgrading);
+				LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					IndexUpdaterUtil.class.getName(), LoggerTestUtil.ERROR)) {
+
+				_updateIndexes(
+					StringBundler.concat(
+						"create unique index IX_TestTable1 on TestTable ",
+						"(column1, column2)\ncreate unique index ",
+						"IX_TestTable2 on TestTable (column3",
+						"[$COLUMN_LENGTH:255$], column4",
+						"[$COLUMN_LENGTH:255$])"));
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				DBType dbType = _db.getDBType();
+
+				int groupsCount = 2;
+
+				if ((dbType == DBType.DB2) || (dbType == DBType.ORACLE) ||
+					(dbType == DBType.SQLSERVER)) {
+
+					groupsCount = 3;
+				}
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertEquals(
+					StringBundler.concat(
+						"Unable to create unique index IX_TestTable2 on table ",
+						"TestTable for columns column3, column4 because it ",
+						"has ", groupsCount, " groups of duplicate values"),
+					logEntry.getMessage());
+
+				logEntry = logEntries.get(1);
+
+				Assert.assertTrue(
+					StringUtil.startsWith(
+						logEntry.getMessage(),
+						"Unable to update database indexes for TestTable"));
+
+				Assert.assertEquals(
+					logEntries.toString(), 2, logEntries.size());
+			}
+
+			Assert.assertEquals(6, _getRowsCount());
+			Assert.assertTrue(
+				_dbInspector.hasIndex("TestTable", "IX_TestTable1"));
+			Assert.assertFalse(
+				_dbInspector.hasIndex("TestTable", "IX_TestTable2"));
+		}
+		finally {
+			_dropTestTable();
+		}
+	}
+
+	@Test
 	public void testUpdateIndexNoPrimaryKey() throws Exception {
 		_createTestTable(false);
 
@@ -197,132 +274,30 @@ public class IndexUpdaterUtilTest {
 
 			try (AutoCloseable autoCloseable =
 					() -> StartupHelperUtil.setUpgrading(upgrading);
-				LogCapture duplicateUniqueFinderRowsCleanerLogCapture =
-					LoggerTestUtil.configureLog4JLogger(
-						DuplicateUniqueFinderRowsCleaner.class.getName(),
-						LoggerTestUtil.ERROR);
-				LogCapture indexUpdaterUtilLogCapture =
-					LoggerTestUtil.configureLog4JLogger(
-						IndexUpdaterUtil.class.getName(),
-						LoggerTestUtil.ERROR)) {
+				LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					IndexUpdaterUtil.class.getName(), LoggerTestUtil.ERROR)) {
 
-				ReflectionTestUtil.invoke(
-					IndexUpdaterUtil.class, "_updateIndexes",
-					new Class<?>[] {String.class, String.class}, "TestTable",
-					"create unique index IX_TestTable on TestTable(column3" +
+				_updateIndexes(
+					"create unique index IX_TestTable on TestTable (column3" +
 						"[$COLUMN_LENGTH:255$], column4[$COLUMN_LENGTH:255$])");
 
-				List<LogEntry> logEntries =
-					duplicateUniqueFinderRowsCleanerLogCapture.getLogEntries();
+				List<LogEntry> logEntries = logCapture.getLogEntries();
 
 				LogEntry logEntry = logEntries.get(0);
 
 				Assert.assertEquals(
-					"Unable to delete duplicate records in table TestTable " +
-						"because it does not have a primary key",
+					"Unable to create unique index IX_TestTable on table " +
+						"TestTable for columns column3, column4 because it " +
+							"has 1 group of duplicate values",
 					logEntry.getMessage());
 
 				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
-
-				logEntries = indexUpdaterUtilLogCapture.getLogEntries();
-
-				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
+					logEntries.toString(), 2, logEntries.size());
 			}
 
-			try (Connection connection = DataAccess.getConnection();
-
-				PreparedStatement preparedStatement =
-					connection.prepareStatement(
-						"select count(*) as count from TestTable")) {
-
-				try (ResultSet resultSet = preparedStatement.executeQuery()) {
-					Assert.assertTrue(resultSet.next());
-
-					Assert.assertEquals(2, resultSet.getLong("count"));
-				}
-			}
-		}
-		finally {
-			_dropTestTable();
-		}
-	}
-
-	@Test
-	public void testUpdateIndexRetry() throws Exception {
-		_createTestTable(true);
-
-		try {
-			_db.runSQL("insert into TestTable values(1, 2, 3, 4, '5', '6')");
-			_db.runSQL("insert into TestTable values(7, 9, 10, 11, '5', '6')");
-
-			boolean upgrading = StartupHelperUtil.isUpgrading();
-
-			StartupHelperUtil.setUpgrading(true);
-
-			try (AutoCloseable autoCloseable =
-					() -> StartupHelperUtil.setUpgrading(upgrading);
-				LogCapture duplicateUniqueFinderRowsCleanerLogCapture =
-					LoggerTestUtil.configureLog4JLogger(
-						DuplicateUniqueFinderRowsCleaner.class.getName(),
-						LoggerTestUtil.INFO);
-				LogCapture indexUpdaterUtilLogCapture =
-					LoggerTestUtil.configureLog4JLogger(
-						IndexUpdaterUtil.class.getName(),
-						LoggerTestUtil.WARN)) {
-
-				ReflectionTestUtil.invoke(
-					IndexUpdaterUtil.class, "_updateIndexes",
-					new Class<?>[] {String.class, String.class}, "TestTable",
-					"create unique index IX_TestTable on TestTable(column3" +
-						"[$COLUMN_LENGTH:255$], column4[$COLUMN_LENGTH:255$])");
-
-				List<LogEntry> logEntries =
-					duplicateUniqueFinderRowsCleanerLogCapture.getLogEntries();
-
-				LogEntry logEntry = logEntries.get(0);
-
-				Assert.assertTrue(
-					StringUtil.startsWith(
-						logEntry.getMessage(),
-						"Deleted row from table TestTable due to duplicate " +
-							"values in finder columns column3, column4"));
-
-				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
-
-				logEntries = indexUpdaterUtilLogCapture.getLogEntries();
-
-				logEntry = logEntries.get(0);
-
-				Assert.assertEquals(
-					"Deleted duplicate records from table TestTable before " +
-						"retrying unique index creation",
-					logEntry.getMessage());
-
-				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
-			}
-
-			try (Connection connection = DataAccess.getConnection();
-
-				PreparedStatement preparedStatement =
-					connection.prepareStatement(
-						"select count(*) as count from TestTable")) {
-
-				try (ResultSet resultSet = preparedStatement.executeQuery()) {
-					Assert.assertTrue(resultSet.next());
-
-					Assert.assertEquals(1, resultSet.getLong("count"));
-				}
-
-				List<IndexMetadata> indexMetadatas = _db.getIndexMetadatas(
-					connection, "TestTable", "column3", true);
-
-				Assert.assertEquals(
-					indexMetadatas.toString(), 1, indexMetadatas.size());
-			}
+			Assert.assertEquals(2, _getRowsCount());
+			Assert.assertFalse(
+				_dbInspector.hasIndex("TestTable", "IX_TestTable"));
 		}
 		finally {
 			_dropTestTable();
@@ -343,45 +318,30 @@ public class IndexUpdaterUtilTest {
 
 			try (AutoCloseable autoCloseable =
 					() -> StartupHelperUtil.setUpgrading(upgrading);
-				LogCapture duplicateUniqueFinderRowsCleanerLogCapture =
-					LoggerTestUtil.configureLog4JLogger(
-						DuplicateUniqueFinderRowsCleaner.class.getName(),
-						LoggerTestUtil.ERROR);
-				LogCapture indexUpdaterUtilLogCapture =
-					LoggerTestUtil.configureLog4JLogger(
-						IndexUpdaterUtil.class.getName(),
-						LoggerTestUtil.ERROR)) {
+				LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					IndexUpdaterUtil.class.getName(), LoggerTestUtil.ERROR)) {
 
-				ReflectionTestUtil.invoke(
-					IndexUpdaterUtil.class, "_updateIndexes",
-					new Class<?>[] {String.class, String.class}, "TestTable",
-					"create unique index IX_TestTable on TestTable(column3" +
+				_updateIndexes(
+					"create unique index IX_TestTable on TestTable (column3" +
 						"[$COLUMN_LENGTH:255$], column4[$COLUMN_LENGTH:255$])");
 
-				List<LogEntry> logEntries =
-					duplicateUniqueFinderRowsCleanerLogCapture.getLogEntries();
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertTrue(
+					StringUtil.startsWith(
+						logEntry.getMessage(),
+						"Unable to create unique index IX_TestTable on table " +
+							"TestTable for columns column3, column4"));
 
 				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
-
-				logEntries = indexUpdaterUtilLogCapture.getLogEntries();
-
-				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
+					logEntries.toString(), 2, logEntries.size());
 			}
 
-			try (Connection connection = DataAccess.getConnection();
-
-				PreparedStatement preparedStatement =
-					connection.prepareStatement(
-						"select count(*) as count from TestTable")) {
-
-				try (ResultSet resultSet = preparedStatement.executeQuery()) {
-					Assert.assertTrue(resultSet.next());
-
-					Assert.assertEquals(2, resultSet.getLong("count"));
-				}
-			}
+			Assert.assertEquals(2, _getRowsCount());
+			Assert.assertFalse(
+				_dbInspector.hasIndex("TestTable", "IX_TestTable"));
 		}
 		finally {
 			_dropTestTable();
@@ -435,9 +395,9 @@ public class IndexUpdaterUtilTest {
 		DBPartitionUtil.forEachCompanyId(
 			companyId -> _db.runSQL(
 				StringBundler.concat(
-					"create table TestTable (id1 INTEGER, id2 INTEGER, ",
-					"column1 INTEGER, column2 INTEGER, column3 VARCHAR(255), ",
-					"column4 VARCHAR(255)",
+					"create table TestTable (id1 INTEGER not null, id2 ",
+					"INTEGER not null, column1 INTEGER, column2 INTEGER, ",
+					"column3 VARCHAR(255), column4 VARCHAR(255)",
 					primaryKey ? ", primary key (id1, id2)" : StringPool.BLANK,
 					")")));
 	}
@@ -452,6 +412,27 @@ public class IndexUpdaterUtilTest {
 	private void _dropTestTable() throws Exception {
 		DBPartitionUtil.forEachCompanyId(
 			companyId -> _db.runSQL("DROP_TABLE_IF_EXISTS(TestTable)"));
+	}
+
+	private long _getRowsCount() throws Exception {
+		try (Connection connection = DataAccess.getConnection();
+
+			PreparedStatement preparedStatement = connection.prepareStatement(
+				"select count(*) as count from TestTable");
+
+			ResultSet resultSet = preparedStatement.executeQuery()) {
+
+			resultSet.next();
+
+			return resultSet.getLong("count");
+		}
+	}
+
+	private void _updateIndexes(String indexesSQL) {
+		ReflectionTestUtil.invoke(
+			IndexUpdaterUtil.class, "_updateIndexes",
+			new Class<?>[] {String.class, String.class}, "TestTable",
+			indexesSQL);
 	}
 
 	private static Connection _connection;

@@ -7,12 +7,13 @@ package com.liferay.portal.db.index;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.db.DuplicateUniqueFinderRowsCleaner;
+import com.liferay.portal.kernel.dao.db.IndexMetadata;
+import com.liferay.portal.kernel.dao.db.IndexMetadataFactoryUtil;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.db.DBResourceUtil;
 import com.liferay.portal.kernel.db.UpgradeExecutorServiceUtil;
@@ -24,6 +25,8 @@ import com.liferay.portal.kernel.model.ReleaseConstants;
 import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.service.ReleaseLocalServiceUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -40,8 +43,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleEvent;
@@ -248,44 +249,20 @@ public class IndexUpdaterUtil {
 		_processedServletContextNames.clear();
 	}
 
-	private static boolean _deleteDuplicates(
-			Connection connection, DB db, String tableName, String indexesSQL)
-		throws Exception {
+	private static String _getDuplicateValuesDescription(
+		List<String[]> duplicateColumnValuesList) {
 
-		Matcher matcher = _uniqueIndexPattern.matcher(indexesSQL);
-
-		DBInspector dbInspector = new DBInspector(connection);
-
-		boolean duplicatesDeleted = false;
-
-		while (matcher.find()) {
-			if (dbInspector.hasIndex(tableName, matcher.group(1))) {
-				continue;
-			}
-
-			String indexColumns = matcher.group(2);
-			String orderByColumns = StringUtil.merge(
-				db.getPrimaryKeyColumnNames(connection, tableName),
-				StringPool.COMMA_AND_SPACE);
-
-			DuplicateUniqueFinderRowsCleaner duplicateUniqueFinderRowsCleaner =
-				new DuplicateUniqueFinderRowsCleaner(
-					connection, tableName,
-					StringUtil.split(
-						indexColumns.replaceAll(
-							"\\[\\$COLUMN_LENGTH:(\\d+)\\$\\]",
-							StringPool.BLANK),
-						StringPool.COMMA_AND_SPACE),
-					orderByColumns + " asc");
-
-			if (!duplicateUniqueFinderRowsCleaner.deleteDuplicates()) {
-				continue;
-			}
-
-			duplicatesDeleted = true;
+		if (duplicateColumnValuesList.isEmpty()) {
+			return StringPool.BLANK;
 		}
 
-		return duplicatesDeleted;
+		if (duplicateColumnValuesList.size() == 1) {
+			return " because it has 1 group of duplicate values";
+		}
+
+		return StringBundler.concat(
+			" because it has ", duplicateColumnValuesList.size(),
+			" groups of duplicate values");
 	}
 
 	private static Map<String, String> _getTableIndexesSQLMap(
@@ -314,6 +291,26 @@ public class IndexUpdaterUtil {
 		return indexesSQLMap;
 	}
 
+	private static boolean _isConflicting(
+		DBType dbType, String[] duplicateColumnValues) {
+
+		if ((dbType == DBType.DB2) || (dbType == DBType.SQLSERVER)) {
+			return true;
+		}
+
+		if (dbType != DBType.ORACLE) {
+			return !ArrayUtil.contains(duplicateColumnValues, null);
+		}
+
+		for (String duplicateColumnValue : duplicateColumnValues) {
+			if (duplicateColumnValue != null) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private static boolean _isSkipUpdateIndexes(String bundleSymbolicName) {
 		Release release = ReleaseLocalServiceUtil.fetchRelease(
 			bundleSymbolicName);
@@ -333,6 +330,64 @@ public class IndexUpdaterUtil {
 		return true;
 	}
 
+	private static void _logMissingUniqueIndexes(
+		Connection connection, String tableName, String indexesSQL) {
+
+		DBInspector dbInspector = new DBInspector(connection);
+
+		for (String line : StringUtil.splitLines(indexesSQL)) {
+			if (Validator.isNull(line)) {
+				continue;
+			}
+
+			IndexMetadata indexMetadata =
+				IndexMetadataFactoryUtil.createIndexMetadata(line);
+
+			if (!indexMetadata.isUnique()) {
+				continue;
+			}
+
+			String indexName = indexMetadata.getIndexName();
+
+			try {
+				if (dbInspector.hasIndex(tableName, indexName)) {
+					continue;
+				}
+
+				String[] columnNames = indexMetadata.getColumnNames();
+
+				DuplicateUniqueFinderRowsCleaner
+					duplicateUniqueFinderRowsCleaner =
+						new DuplicateUniqueFinderRowsCleaner(
+							connection, tableName, columnNames, null);
+
+				DBType dbType = DBManagerUtil.getDBType();
+
+				List<String[]> duplicateColumnValuesList = ListUtil.filter(
+					duplicateUniqueFinderRowsCleaner.
+						getDuplicateColumnValuesList(),
+					duplicateColumnValues -> _isConflicting(
+						dbType, duplicateColumnValues));
+
+				_log.error(
+					StringBundler.concat(
+						"Unable to create unique index ", indexName,
+						" on table ", tableName, " for columns ",
+						StringUtil.merge(
+							columnNames, StringPool.COMMA_AND_SPACE),
+						_getDuplicateValuesDescription(
+							duplicateColumnValuesList)));
+			}
+			catch (Exception exception) {
+				_log.error(
+					StringBundler.concat(
+						"Unable to create unique index ", indexName,
+						" on table ", tableName),
+					exception);
+			}
+		}
+	}
+
 	private static void _updateIndexes(String tableName, String indexesSQL)
 		throws Exception {
 
@@ -346,30 +401,10 @@ public class IndexUpdaterUtil {
 							connection, tableName, indexesSQL, true);
 					}
 					catch (SQLException sqlException) {
-						if (!StartupHelperUtil.isUpgrading() ||
-							!indexesSQL.contains("unique index")) {
+						_logMissingUniqueIndexes(
+							connection, tableName, indexesSQL);
 
-							throw sqlException;
-						}
-
-						if (_deleteDuplicates(
-								connection, db, tableName, indexesSQL)) {
-
-							if (_log.isWarnEnabled()) {
-								_log.warn(
-									StringBundler.concat(
-										"Deleted duplicate records from table ",
-										tableName,
-										" before retrying unique index ",
-										"creation"));
-							}
-
-							db.updateIndexes(
-								connection, tableName, indexesSQL, true);
-						}
-						else {
-							throw sqlException;
-						}
+						throw sqlException;
 					}
 				}
 				catch (Exception exception) {
@@ -392,7 +427,5 @@ public class IndexUpdaterUtil {
 		new CopyOnWriteArrayList<>();
 	private static final Set<String> _processedServletContextNames =
 		ConcurrentHashMap.newKeySet();
-	private static final Pattern _uniqueIndexPattern = Pattern.compile(
-		"create\\s+unique\\s+index\\s+(\\w+)\\s+on\\s+\\w+\\s*\\(([^)]+)\\)");
 
 }

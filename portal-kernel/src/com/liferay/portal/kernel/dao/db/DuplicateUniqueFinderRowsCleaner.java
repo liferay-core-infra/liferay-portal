@@ -47,7 +47,7 @@ public class DuplicateUniqueFinderRowsCleaner {
 		}
 
 		List<String[]> duplicateColumnValuesList =
-			_getDuplicateColumnValuesList();
+			getDuplicateColumnValuesList();
 
 		if (duplicateColumnValuesList.isEmpty()) {
 			return false;
@@ -123,7 +123,7 @@ public class DuplicateUniqueFinderRowsCleaner {
 		return duplicatesDeleted;
 	}
 
-	private List<String[]> _getDuplicateColumnValuesList() throws Exception {
+	public List<String[]> getDuplicateColumnValuesList() throws Exception {
 		List<String[]> duplicateColumnValuesList = new ArrayList<>();
 
 		StringBundler sb = new StringBundler(7);

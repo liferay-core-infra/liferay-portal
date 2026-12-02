@@ -289,10 +289,10 @@ public class
 		_runUpgrade();
 
 		_assertExternalReferenceCode(
-			layoutPageTemplateEntry.getUuid(), layoutPageTemplateEntry);
-		_assertExternalReferenceCode(
 			_searchLayoutPageTemplateEntry.getUuid(),
 			_searchLayoutPageTemplateEntry);
+		_assertExternalReferenceCode(
+			layoutPageTemplateEntry.getUuid(), layoutPageTemplateEntry);
 
 		_layoutPrototypeLocalService.deleteLayoutPrototype(
 			layoutPageTemplateEntry.getLayoutPrototypeId());

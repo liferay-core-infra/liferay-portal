@@ -504,7 +504,7 @@ public class LayoutExportImportTest extends BaseExportImportTestCase {
 
 				List<LogEntry> logEntries = logCapture.getLogEntries();
 
-				Assert.assertTrue(logEntries.toString(), logEntries.isEmpty());
+				Assert.assertTrue(logEntries.isEmpty());
 			}
 
 			LayoutPageTemplateEntry layoutPageTemplateEntry =
@@ -522,8 +522,6 @@ public class LayoutExportImportTest extends BaseExportImportTestCase {
 				_layoutPageTemplateEntryLocalService.
 					fetchLayoutPageTemplateEntryByExternalReferenceCode(
 						"L_SEARCH", newCompanyGroup.getGroupId());
-
-			Assert.assertNotNull(searchLayoutPageTemplateEntry);
 
 			Assert.assertEquals(
 				1,

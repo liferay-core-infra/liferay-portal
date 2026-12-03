@@ -142,7 +142,6 @@ public class MasterPageDesignLibraryResourceTypeContributor
 				).buildString(),
 				"pencil", "edit", LanguageUtil.get(httpServletRequest, "edit"),
 				null, "get", "link"),
-			_getRenameFDSActionDropdownItem(httpServletRequest),
 			new FDSActionDropdownItem(
 				"{actions.markAsDefault.href}", "star", "markAsDefault",
 				LanguageUtil.get(httpServletRequest, "mark-as-default"), "post",
@@ -151,6 +150,7 @@ public class MasterPageDesignLibraryResourceTypeContributor
 				"{actions.unmarkAsDefault.href}", "star-o", "unmarkAsDefault",
 				LanguageUtil.get(httpServletRequest, "unmark-as-default"),
 				"post", "unmarkAsDefault", "async"),
+			_getRenameFDSActionDropdownItem(httpServletRequest),
 			_getCopyMenuFDSActionDropdownItem(httpServletRequest),
 			new FDSActionDropdownItem(
 				PortletURLBuilder.create(

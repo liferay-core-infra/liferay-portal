@@ -24,7 +24,12 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Formatter;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
 import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 
 /**
  * @author Brian Wing Shun Chan
@@ -122,6 +127,15 @@ public class Log4JUtil {
 		Logger jdkLogger = Logger.getLogger(name);
 
 		jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(priority));
+
+		for (Handler handler : jdkLogger.getHandlers()) {
+			if (handler instanceof JDKLogHandler) {
+				return;
+			}
+		}
+
+		jdkLogger.addHandler(new JDKLogHandler(LogFactoryUtil.getLog(name)));
+		jdkLogger.setUseParentHandlers(false);
 	}
 
 	private static String _escapeXMLAttribute(String s) {
@@ -147,6 +161,49 @@ public class Log4JUtil {
 
 	private static final Map<String, String> _customLogSettings =
 		new ConcurrentHashMap<>();
+	private static final Formatter _formatter = new SimpleFormatter();
 	private static String _liferayHome;
+
+	private static class JDKLogHandler extends Handler {
+
+		@Override
+		public void close() {
+		}
+
+		@Override
+		public void flush() {
+		}
+
+		@Override
+		public void publish(LogRecord logRecord) {
+			Level level = logRecord.getLevel();
+
+			if ((level == Level.INFO) && _log.isInfoEnabled()) {
+				_log.info(
+					_formatter.formatMessage(logRecord), logRecord.getThrown());
+			}
+			else if ((level == Level.SEVERE) && _log.isErrorEnabled()) {
+				_log.error(
+					_formatter.formatMessage(logRecord), logRecord.getThrown());
+			}
+			else if ((level == Level.WARNING) && _log.isWarnEnabled()) {
+				_log.warn(
+					_formatter.formatMessage(logRecord), logRecord.getThrown());
+			}
+			else if (_log.isDebugEnabled()) {
+				_log.debug(
+					_formatter.formatMessage(logRecord), logRecord.getThrown());
+			}
+		}
+
+		private JDKLogHandler(Log log) {
+			_log = log;
+
+			_log.setLogWrapperClassName(Logger.class.getName());
+		}
+
+		private final Log _log;
+
+	}
 
 }

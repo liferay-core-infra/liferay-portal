@@ -127,6 +127,11 @@ public interface DisplayPageTemplateResource {
 				String displayPageTemplateExternalReferenceCode)
 		throws Exception;
 
+	public DisplayPageTemplate postDesignLibraryDisplayPageTemplateDiscardDraft(
+			String designLibraryExternalReferenceCode,
+			String displayPageTemplateExternalReferenceCode)
+		throws Exception;
+
 	public DisplayPageTemplate
 			postDesignLibraryDisplayPageTemplateMarkAsDefault(
 				String designLibraryExternalReferenceCode,
@@ -291,4 +296,4 @@ public interface DisplayPageTemplateResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:521420188
+// LIFERAY-REST-BUILDER-HASH:2037634864

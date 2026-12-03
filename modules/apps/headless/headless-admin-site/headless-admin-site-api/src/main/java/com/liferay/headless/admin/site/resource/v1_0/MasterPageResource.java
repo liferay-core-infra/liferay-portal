@@ -115,6 +115,11 @@ public interface MasterPageResource {
 			String masterPageExternalReferenceCode)
 		throws Exception;
 
+	public MasterPage postDesignLibraryMasterPageDiscardDraft(
+			String designLibraryExternalReferenceCode,
+			String masterPageExternalReferenceCode)
+		throws Exception;
+
 	public MasterPage postDesignLibraryMasterPageMarkAsDefault(
 			String designLibraryExternalReferenceCode,
 			String masterPageExternalReferenceCode)
@@ -266,4 +271,4 @@ public interface MasterPageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:80529424
+// LIFERAY-REST-BUILDER-HASH:1951659732

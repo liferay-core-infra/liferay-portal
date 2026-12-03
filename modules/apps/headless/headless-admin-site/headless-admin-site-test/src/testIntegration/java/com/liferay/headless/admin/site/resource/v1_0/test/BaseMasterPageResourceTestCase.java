@@ -1362,6 +1362,27 @@ public abstract class BaseMasterPageResourceTestCase {
 	}
 
 	@Test
+	public void testPostDesignLibraryMasterPageDiscardDraft() throws Exception {
+		MasterPage randomMasterPage = randomMasterPage();
+
+		MasterPage postMasterPage =
+			testPostDesignLibraryMasterPageDiscardDraft_addMasterPage(
+				randomMasterPage);
+
+		assertEquals(randomMasterPage, postMasterPage);
+		assertValid(postMasterPage);
+	}
+
+	protected MasterPage
+			testPostDesignLibraryMasterPageDiscardDraft_addMasterPage(
+				MasterPage masterPage)
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
+	}
+
+	@Test
 	public void testPostDesignLibraryMasterPageMarkAsDefault()
 		throws Exception {
 
@@ -3086,4 +3107,4 @@ public abstract class BaseMasterPageResourceTestCase {
 		_masterPageResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1444657566
+// LIFERAY-REST-BUILDER-HASH:-1380462173

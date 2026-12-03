@@ -52,6 +52,7 @@ import com.liferay.layout.util.UpdateLayoutModifiedDateThreadLocal;
 import com.liferay.layout.util.UpdateLayoutStatusThreadLocal;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
@@ -74,6 +75,9 @@ import com.liferay.portal.kernel.service.LayoutServiceUtil;
 import com.liferay.portal.kernel.service.LayoutTemplateLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -374,25 +378,33 @@ public class LayoutUtil {
 			long userId)
 		throws Exception {
 
-		Layout layout = LayoutLocalServiceUtil.getLayout(
-			draftLayout.getClassPK());
+		try {
+			Layout layout = LayoutLocalServiceUtil.getLayout(
+				draftLayout.getClassPK());
 
-		boolean published = isPublished(layout);
+			ServiceContext serviceContext = ServiceContextBuilder.create(
+				layout.getGroupId(), httpServletRequest, null
+			).build();
 
-		draftLayout = LayoutLocalServiceUtil.copyLayoutContent(
-			layout, draftLayout);
+			serviceContext.setAttribute(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED, isPublished(layout));
+			serviceContext.setUserId(userId);
 
-		ServiceContext serviceContext = ServiceContextBuilder.create(
-			layout.getGroupId(), httpServletRequest, null
-		).build();
+			TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> {
+					Layout copiedDraftLayout =
+						LayoutLocalServiceUtil.copyLayoutContent(
+							layout, draftLayout);
 
-		serviceContext.setAttribute(
-			LayoutTypeSettingsConstants.KEY_PUBLISHED, published);
-		serviceContext.setUserId(userId);
-
-		LayoutLocalServiceUtil.updateStatus(
-			userId, draftLayout.getPlid(), WorkflowConstants.STATUS_APPROVED,
-			serviceContext);
+					return LayoutLocalServiceUtil.updateStatus(
+						userId, copiedDraftLayout.getPlid(),
+						WorkflowConstants.STATUS_APPROVED, serviceContext);
+				});
+		}
+		catch (Throwable throwable) {
+			ReflectionUtil.throwException(throwable);
+		}
 	}
 
 	public static String getParentSectionId(Layout layout, String portletId) {
@@ -1623,6 +1635,9 @@ public class LayoutUtil {
 		ListUtil.fromArray(
 			"portletSetupUseCustomTitle", "portletSetupPortletDecoratorId",
 			"portletSetupCss");
+	private static final TransactionConfig _transactionConfig =
+		TransactionConfig.Factory.create(
+			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 	private static class MasterLayoutPageTemplateEntryReference {
 

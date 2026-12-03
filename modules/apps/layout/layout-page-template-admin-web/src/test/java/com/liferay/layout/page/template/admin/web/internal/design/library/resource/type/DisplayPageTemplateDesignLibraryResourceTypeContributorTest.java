@@ -179,22 +179,25 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 			fdsActionDropdownItems.get(0), "pencil", "edit", "edit", null,
 			"get", "link");
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(1), "star", "markAsDefault",
+			fdsActionDropdownItems.get(1), null, "discardDraft",
+			"discard-draft", null, "discardDraft", null);
+		_assertFDSActionDropdownItem(
+			fdsActionDropdownItems.get(2), "star", "markAsDefault",
 			"mark-as-default", "post", "markAsDefault", "async");
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(2), "star-o", "unmarkAsDefault",
+			fdsActionDropdownItems.get(3), "star-o", "unmarkAsDefault",
 			"unmark-as-default", "post", "unmarkAsDefault", "async");
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(3), null, "rename", "rename", null,
+			fdsActionDropdownItems.get(4), null, "rename", "rename", null,
 			"update", null);
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(4), "copy", "copyMenu", "make-a-copy",
+			fdsActionDropdownItems.get(5), "copy", "copyMenu", "make-a-copy",
 			null, null, null);
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(5), "cog", "configure", "configure",
+			fdsActionDropdownItems.get(6), "cog", "configure", "configure",
 			null, "get", "link");
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(6), "password-policies", "permissions",
+			fdsActionDropdownItems.get(7), "password-policies", "permissions",
 			"permissions", null, "permissions", "modal-permissions");
 
 		FDSActionDropdownItem editFDSActionDropdownItem =
@@ -204,27 +207,37 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 			String.valueOf(_editLiferayPortletURL),
 			editFDSActionDropdownItem.get("href"));
 
-		FDSActionDropdownItem markAsDefaultFDSActionDropdownItem =
+		FDSActionDropdownItem discardDraftFDSActionDropdownItem =
 			fdsActionDropdownItems.get(1);
+
+		Map<String, Object> data =
+			(Map<String, Object>)discardDraftFDSActionDropdownItem.get("data");
+
+		Assert.assertEquals(
+			"{DiscardDraftLayoutPageTemplateEntryDesignLibraryModalContent} " +
+				"from layout-page-template-admin-web",
+			data.get("module"));
+
+		FDSActionDropdownItem markAsDefaultFDSActionDropdownItem =
+			fdsActionDropdownItems.get(2);
 
 		Assert.assertEquals(
 			"{actions.markAsDefault.href}",
 			markAsDefaultFDSActionDropdownItem.get("href"));
 
 		FDSActionDropdownItem unmarkAsDefaultFDSActionDropdownItem =
-			fdsActionDropdownItems.get(2);
+			fdsActionDropdownItems.get(3);
 
 		Assert.assertEquals(
 			"{actions.unmarkAsDefault.href}",
 			unmarkAsDefaultFDSActionDropdownItem.get("href"));
 
 		FDSActionDropdownItem renameFDSActionDropdownItem =
-			fdsActionDropdownItems.get(3);
+			fdsActionDropdownItems.get(4);
 
 		Assert.assertNull(renameFDSActionDropdownItem.get("href"));
 
-		Map<String, Object> data =
-			(Map<String, Object>)renameFDSActionDropdownItem.get("data");
+		data = (Map<String, Object>)renameFDSActionDropdownItem.get("data");
 
 		Assert.assertEquals(
 			"{RenameLayoutPageTemplateEntryDesignLibraryModalContent} from " +
@@ -238,7 +251,7 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 			"rename-display-page-template", moduleProps.get("title"));
 
 		FDSActionDropdownItem copyFDSActionDropdownItem =
-			fdsActionDropdownItems.get(4);
+			fdsActionDropdownItems.get(5);
 
 		Assert.assertEquals(
 			"contextual", copyFDSActionDropdownItem.get("type"));
@@ -273,21 +286,21 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 			copyFDSActionDropdownItems.size());
 
 		FDSActionDropdownItem configureFDSActionDropdownItem =
-			fdsActionDropdownItems.get(5);
+			fdsActionDropdownItems.get(6);
 
 		Assert.assertEquals(
 			String.valueOf(_configureLiferayPortletURL),
 			configureFDSActionDropdownItem.get("href"));
 
 		FDSActionDropdownItem permissionsFDSActionDropdownItem =
-			fdsActionDropdownItems.get(6);
+			fdsActionDropdownItems.get(7);
 
 		Assert.assertEquals(
 			String.valueOf(_permissionsLiferayPortletURL),
 			permissionsFDSActionDropdownItem.get("href"));
 
 		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 7,
+			fdsActionDropdownItems.toString(), 8,
 			fdsActionDropdownItems.size());
 
 		Mockito.verify(

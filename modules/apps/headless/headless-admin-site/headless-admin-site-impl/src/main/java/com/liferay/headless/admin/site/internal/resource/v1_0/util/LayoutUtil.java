@@ -39,6 +39,7 @@ import com.liferay.headless.admin.site.dto.v1_0.util.URLUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.FileEntryUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.ItemScopeUtil;
 import com.liferay.headless.admin.site.internal.util.LogUtil;
+import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.importer.util.PortletPermissionsImporterUtil;
@@ -93,6 +94,8 @@ import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceLocalServiceUtil;
 import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.service.StyleBookEntryLocalServiceUtil;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
@@ -366,6 +369,32 @@ public class LayoutUtil {
 			widgetPageSpecification);
 	}
 
+	public static void discardDraft(
+			Layout draftLayout, HttpServletRequest httpServletRequest,
+			long userId)
+		throws Exception {
+
+		Layout layout = LayoutLocalServiceUtil.getLayout(
+			draftLayout.getClassPK());
+
+		boolean published = isPublished(layout);
+
+		draftLayout = LayoutLocalServiceUtil.copyLayoutContent(
+			layout, draftLayout);
+
+		ServiceContext serviceContext = ServiceContextBuilder.create(
+			layout.getGroupId(), httpServletRequest, null
+		).build();
+
+		serviceContext.setAttribute(
+			LayoutTypeSettingsConstants.KEY_PUBLISHED, published);
+		serviceContext.setUserId(userId);
+
+		LayoutLocalServiceUtil.updateStatus(
+			userId, draftLayout.getPlid(), WorkflowConstants.STATUS_APPROVED,
+			serviceContext);
+	}
+
 	public static String getParentSectionId(Layout layout, String portletId) {
 		LayoutTypePortlet layoutTypePortlet =
 			(LayoutTypePortlet)layout.getLayoutType();
@@ -403,6 +432,14 @@ public class LayoutUtil {
 		}
 
 		return null;
+	}
+
+	public static boolean hasUnpublishedChanges(Layout layout) {
+		if (isPublished(layout) && isDraft(layout)) {
+			return true;
+		}
+
+		return false;
 	}
 
 	public static boolean isDraft(Layout layout) {

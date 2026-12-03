@@ -763,8 +763,8 @@ public class PortalLog4jTest {
 
 		LogEntry logEntry = logEntries.get(0);
 
-		Assert.assertEquals(expectedLevel, logEntry.getPriority());
 		Assert.assertEquals(message, logEntry.getMessage());
+		Assert.assertEquals(expectedLevel, logEntry.getPriority());
 		Assert.assertSame(throwable, logEntry.getThrowable());
 
 		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());

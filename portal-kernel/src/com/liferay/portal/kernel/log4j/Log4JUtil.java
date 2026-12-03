@@ -80,9 +80,7 @@ public class Log4JUtil {
 		}
 
 		for (Map.Entry<String, String> entry : priorities.entrySet()) {
-			Logger jdkLogger = Logger.getLogger(entry.getKey());
-
-			jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(entry.getValue()));
+			_configureJDKLogger(entry.getKey(), entry.getValue());
 		}
 	}
 
@@ -105,9 +103,7 @@ public class Log4JUtil {
 	public static void setLevel(String name, String priority, boolean custom) {
 		Log4jConfigUtil.setLevel(name, priority);
 
-		Logger jdkLogger = Logger.getLogger(name);
-
-		jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(priority));
+		_configureJDKLogger(name, priority);
 
 		if (custom) {
 			_customLogSettings.put(name, priority);
@@ -116,6 +112,12 @@ public class Log4JUtil {
 
 	public static void shutdownLog4J() {
 		Log4jConfigUtil.shutdownLog4J();
+	}
+
+	private static void _configureJDKLogger(String name, String priority) {
+		Logger jdkLogger = Logger.getLogger(name);
+
+		jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(priority));
 	}
 
 	private static String _escapeXMLAttribute(String s) {

@@ -142,6 +142,7 @@ public class MasterPageDesignLibraryResourceTypeContributor
 				).buildString(),
 				"pencil", "edit", LanguageUtil.get(httpServletRequest, "edit"),
 				null, "get", "link"),
+			_getDiscardDraftFDSActionDropdownItem(httpServletRequest),
 			new FDSActionDropdownItem(
 				"{actions.markAsDefault.href}", "star", "markAsDefault",
 				LanguageUtil.get(httpServletRequest, "mark-as-default"), "post",
@@ -240,6 +241,23 @@ public class MasterPageDesignLibraryResourceTypeContributor
 		copyMenuFDSActionDropdownItem.setType("contextual");
 
 		return copyMenuFDSActionDropdownItem;
+	}
+
+	private FDSActionDropdownItem _getDiscardDraftFDSActionDropdownItem(
+		HttpServletRequest httpServletRequest) {
+
+		FDSActionDropdownItem discardDraftFDSActionDropdownItem =
+			new FDSActionDropdownItem(
+				null, null, "discardDraft",
+				LanguageUtil.get(httpServletRequest, "discard-draft"), null,
+				"discardDraft", null);
+
+		discardDraftFDSActionDropdownItem.putData(
+			"module",
+			"{DiscardDraftLayoutPageTemplateEntryDesignLibraryModalContent} " +
+				"from layout-page-template-admin-web");
+
+		return discardDraftFDSActionDropdownItem;
 	}
 
 	private FDSActionDropdownItem _getRenameFDSActionDropdownItem(

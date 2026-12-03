@@ -13,6 +13,8 @@ export {default as AddLayoutPageTemplateEntryDesignLibraryModalContent} from './
 
 export {default as AddMasterPageDesignLibraryModalContent} from './AddMasterPageDesignLibraryModalContent';
 
+export {default as DiscardDraftLayoutPageTemplateEntryDesignLibraryModalContent} from './DiscardDraftLayoutPageTemplateEntryDesignLibraryModalContent';
+
 export {default as ImportPageTemplates} from './ImportPageTemplates';
 
 export {default as RenameLayoutPageTemplateEntryDesignLibraryModalContent} from './RenameLayoutPageTemplateEntryDesignLibraryModalContent';

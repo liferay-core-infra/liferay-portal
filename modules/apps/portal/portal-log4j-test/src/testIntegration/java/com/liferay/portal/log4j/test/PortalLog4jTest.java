@@ -16,6 +16,9 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -26,6 +29,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -142,6 +146,29 @@ public class PortalLog4jTest {
 	public void testLogOutput() throws Exception {
 		for (String level : _LEVELS) {
 			_testLogOutput(level);
+		}
+	}
+
+	@Test
+	public void testLogOutputFromJDKLogger() {
+		String name = StringUtil.randomString();
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				name, "DEBUG")) {
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			_testLogOutputFromJDKLogger(
+				"DEBUG", java.util.logging.Level.CONFIG, logEntries, name);
+			_testLogOutputFromJDKLogger(
+				"ERROR", java.util.logging.Level.SEVERE, logEntries,
+				name + ".child");
+			_testLogOutputFromJDKLogger(
+				"ERROR", java.util.logging.Level.SEVERE, logEntries, name);
+			_testLogOutputFromJDKLogger(
+				"INFO", java.util.logging.Level.INFO, logEntries, name);
+			_testLogOutputFromJDKLogger(
+				"WARN", java.util.logging.Level.WARNING, logEntries, name);
 		}
 	}
 
@@ -711,6 +738,38 @@ public class PortalLog4jTest {
 				_xmlLogFilePath, new byte[0],
 				StandardOpenOption.TRUNCATE_EXISTING);
 		}
+	}
+
+	private void _testLogOutputFromJDKLogger(
+		String expectedLevel, java.util.logging.Level level,
+		List<LogEntry> logEntries, String name) {
+
+		_testLogOutputFromJDKLogger(
+			expectedLevel, level, logEntries, level.getName(), name,
+			new TestException());
+		_testLogOutputFromJDKLogger(
+			expectedLevel, level, logEntries, level.getName(), name, null);
+	}
+
+	private void _testLogOutputFromJDKLogger(
+		String expectedLevel, java.util.logging.Level level,
+		List<LogEntry> logEntries, String message, String name,
+		Throwable throwable) {
+
+		java.util.logging.Logger jdkLogger = java.util.logging.Logger.getLogger(
+			name);
+
+		jdkLogger.log(level, message, throwable);
+
+		LogEntry logEntry = logEntries.get(0);
+
+		Assert.assertEquals(expectedLevel, logEntry.getPriority());
+		Assert.assertEquals(message, logEntry.getMessage());
+		Assert.assertSame(throwable, logEntry.getThrowable());
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+
+		logEntries.clear();
 	}
 
 	private void _testLogOutputWithLogContext(

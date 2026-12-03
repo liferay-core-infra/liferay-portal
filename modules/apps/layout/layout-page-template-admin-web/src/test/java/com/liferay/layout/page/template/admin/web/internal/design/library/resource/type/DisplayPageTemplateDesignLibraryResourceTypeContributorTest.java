@@ -179,14 +179,14 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 			fdsActionDropdownItems.get(0), "pencil", "edit", "edit", null,
 			"get", "link");
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(1), null, "rename", "rename", null,
-			"update", null);
-		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(2), "star", "markAsDefault",
+			fdsActionDropdownItems.get(1), "star", "markAsDefault",
 			"mark-as-default", "post", "markAsDefault", "async");
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(3), "star-o", "unmarkAsDefault",
+			fdsActionDropdownItems.get(2), "star-o", "unmarkAsDefault",
 			"unmark-as-default", "post", "unmarkAsDefault", "async");
+		_assertFDSActionDropdownItem(
+			fdsActionDropdownItems.get(3), null, "rename", "rename", null,
+			"update", null);
 		_assertFDSActionDropdownItem(
 			fdsActionDropdownItems.get(4), "copy", "copyMenu", "make-a-copy",
 			null, null, null);
@@ -204,8 +204,22 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 			String.valueOf(_editLiferayPortletURL),
 			editFDSActionDropdownItem.get("href"));
 
-		FDSActionDropdownItem renameFDSActionDropdownItem =
+		FDSActionDropdownItem markAsDefaultFDSActionDropdownItem =
 			fdsActionDropdownItems.get(1);
+
+		Assert.assertEquals(
+			"{actions.markAsDefault.href}",
+			markAsDefaultFDSActionDropdownItem.get("href"));
+
+		FDSActionDropdownItem unmarkAsDefaultFDSActionDropdownItem =
+			fdsActionDropdownItems.get(2);
+
+		Assert.assertEquals(
+			"{actions.unmarkAsDefault.href}",
+			unmarkAsDefaultFDSActionDropdownItem.get("href"));
+
+		FDSActionDropdownItem renameFDSActionDropdownItem =
+			fdsActionDropdownItems.get(3);
 
 		Assert.assertNull(renameFDSActionDropdownItem.get("href"));
 
@@ -222,20 +236,6 @@ public class DisplayPageTemplateDesignLibraryResourceTypeContributorTest {
 
 		Assert.assertEquals(
 			"rename-display-page-template", moduleProps.get("title"));
-
-		FDSActionDropdownItem markAsDefaultFDSActionDropdownItem =
-			fdsActionDropdownItems.get(2);
-
-		Assert.assertEquals(
-			"{actions.markAsDefault.href}",
-			markAsDefaultFDSActionDropdownItem.get("href"));
-
-		FDSActionDropdownItem unmarkAsDefaultFDSActionDropdownItem =
-			fdsActionDropdownItems.get(3);
-
-		Assert.assertEquals(
-			"{actions.unmarkAsDefault.href}",
-			unmarkAsDefaultFDSActionDropdownItem.get("href"));
 
 		FDSActionDropdownItem copyFDSActionDropdownItem =
 			fdsActionDropdownItems.get(4);

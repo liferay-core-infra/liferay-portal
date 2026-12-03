@@ -115,6 +115,10 @@ public class Log4JUtil {
 	}
 
 	private static void _configureJDKLogger(String name, String priority) {
+		if (name.equals("com.liferay") || name.startsWith("com.liferay.")) {
+			return;
+		}
+
 		Logger jdkLogger = Logger.getLogger(name);
 
 		jdkLogger.setLevel(Log4jConfigUtil.getJDKLevel(priority));

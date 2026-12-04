@@ -54,6 +54,14 @@ public class InetAddressUtilTest {
 		_testIsLocalInetAddress("172.16.0.1", true);
 		_testIsLocalInetAddress("192.168.0.1", true);
 		_testIsLocalInetAddress("2001:db8::1", false);
+		_testIsLocalInetAddress("2002:808:808::1", false);
+		_testIsLocalInetAddress("2002:a00:1::", true);
+		_testIsLocalInetAddress("2002:a9fe:a9fe::1", true);
+		_testIsLocalInetAddress("2003:a9fe:a9fe::1", false);
+		_testIsLocalInetAddress("64:ff9b:1::a9fe:a9fe", false);
+		_testIsLocalInetAddress("64:ff9b::10.0.0.1", true);
+		_testIsLocalInetAddress("64:ff9b::808:808", false);
+		_testIsLocalInetAddress("64:ff9b::a9fe:a9fe", true);
 		_testIsLocalInetAddress("8.8.8.8", false);
 		_testIsLocalInetAddress("99.64.0.0", false);
 		_testIsLocalInetAddress("::", true);

@@ -8,7 +8,6 @@ package com.liferay.portal.security.audit.router.internal;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.change.tracking.CTTransactionException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -124,7 +123,7 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 			return true;
 		}
 
-		return !FeatureFlagManagerUtil.isEnabled(companyId, "LPD-114718");
+		return false;
 	}
 
 	private static final String _COMPANY_CONFIGURATION_PID =

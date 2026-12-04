@@ -195,7 +195,6 @@ public class
 
 		_searchLayoutPageTemplateEntry = _setExternalReferenceCode(
 			externalReferenceCode, _searchLayoutPageTemplateEntry);
-
 		_translatedLayoutPageTemplateEntry = _setExternalReferenceCode(
 			_translatedLayoutPageTemplateEntry.getUuid(),
 			_translatedLayoutPageTemplateEntry);
@@ -277,7 +276,6 @@ public class
 
 		_searchLayoutPageTemplateEntry = _setName(
 			RandomTestUtil.randomString(), _searchLayoutPageTemplateEntry);
-
 		_translatedLayoutPageTemplateEntry = _setExternalReferenceCode(
 			RandomTestUtil.randomString(), _translatedLayoutPageTemplateEntry);
 

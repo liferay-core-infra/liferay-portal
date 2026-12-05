@@ -17,6 +17,7 @@ import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.UnknownHostException;
 
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -119,6 +120,28 @@ public class InetAddressUtil {
 			inetAddress.isSiteLocalAddress()) {
 
 			return true;
+		}
+
+		byte[] address = inetAddress.getAddress();
+
+		if (address.length == 4) {
+			if ((address[0] == 100) && ((address[1] & 0xc0) == 0x40)) {
+				return true;
+			}
+
+			return false;
+		}
+
+		if ((address[0] & 0xfe) == 0xfc) {
+			return true;
+		}
+
+		if (Arrays.equals(address, 0, 12, _NAT64_PREFIX, 0, 12)) {
+			return _isLocalInetAddress(Arrays.copyOfRange(address, 12, 16));
+		}
+
+		if ((address[0] == 0x20) && (address[1] == 0x02)) {
+			return _isLocalInetAddress(Arrays.copyOfRange(address, 2, 6));
 		}
 
 		return false;
@@ -254,6 +277,15 @@ public class InetAddressUtil {
 		return null;
 	}
 
+	private static boolean _isLocalInetAddress(byte[] address) {
+		try {
+			return isLocalInetAddress(InetAddress.getByAddress(address));
+		}
+		catch (UnknownHostException unknownHostException) {
+			throw new IllegalArgumentException(unknownHostException);
+		}
+	}
+
 	private static final int _DNS_SECURITY_ADDRESS_TIMEOUT_SECONDS =
 		GetterUtil.getInteger(
 			PropsUtil.get(PropsKeys.DNS_SECURITY_ADDRESS_TIMEOUT_SECONDS));
@@ -264,6 +296,10 @@ public class InetAddressUtil {
 	private static final int _DNS_SECURITY_THREAD_QUEUE_LIMIT =
 		GetterUtil.getInteger(
 			PropsUtil.get(PropsKeys.DNS_SECURITY_THREAD_QUEUE_LIMIT));
+
+	private static final byte[] _NAT64_PREFIX = {
+		0, 0x64, (byte)0xff, (byte)0x9b, 0, 0, 0, 0, 0, 0, 0, 0
+	};
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		InetAddressUtil.class);

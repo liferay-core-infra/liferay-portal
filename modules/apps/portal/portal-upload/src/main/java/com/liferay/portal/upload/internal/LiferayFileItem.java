@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.apache.commons.fileupload.FileItemHeaders;
 import org.apache.commons.fileupload.disk.DiskFileItem;
@@ -198,11 +199,7 @@ public class LiferayFileItem extends DiskFileItem implements FileItem {
 	}
 
 	private String _getUniqueId() {
-		int current = 0;
-
-		synchronized (LiferayFileItem.class) {
-			current = _counter++;
-		}
+		long current = _counter.getAndIncrement();
 
 		String id = String.valueOf(current);
 
@@ -216,7 +213,7 @@ public class LiferayFileItem extends DiskFileItem implements FileItem {
 	private static final Log _log = LogFactoryUtil.getLog(
 		LiferayFileItem.class);
 
-	private static int _counter;
+	private static final AtomicLong _counter = new AtomicLong();
 
 	private final String _encoding;
 	private final String _fileName;

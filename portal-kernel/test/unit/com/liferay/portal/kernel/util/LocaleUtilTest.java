@@ -8,6 +8,8 @@ package com.liferay.portal.kernel.util;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -18,6 +20,7 @@ import com.liferay.portal.test.rule.ExpectedType;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.Assert;
@@ -152,6 +155,37 @@ public class LocaleUtilTest {
 		Assert.assertEquals(
 			Locale.TRADITIONAL_CHINESE,
 			LocaleUtil.fromLanguageId("zh-Hant-TW"));
+	}
+
+	@Test
+	@TestInfo("LPD-119266")
+	public void testFromLanguageIdCache() {
+		LanguageUtil languageUtil = new LanguageUtil();
+
+		Language language = Mockito.mock(Language.class);
+
+		languageUtil.setLanguage(language);
+
+		Mockito.when(
+			language.isAvailableLocale(Locale.US)
+		).thenReturn(
+			true
+		);
+
+		Map<String, Locale> locales = ReflectionTestUtil.getFieldValue(
+			LocaleUtil.class, "_locales");
+
+		Assert.assertEquals(Locale.US, LocaleUtil.fromLanguageId("en_US"));
+		Assert.assertEquals(Locale.US, locales.get("en_US"));
+
+		Assert.assertNull(LocaleUtil.fromLanguageId("aaa_BBB", true, false));
+		Assert.assertNotNull(LocaleUtil.fromLanguageId("ccc_DDD", false));
+		Assert.assertEquals(
+			Locale.US, LocaleUtil.fromLanguageId("en_US__eee", false));
+
+		Assert.assertFalse(locales.containsKey("aaa_BBB"));
+		Assert.assertFalse(locales.containsKey("ccc_DDD"));
+		Assert.assertFalse(locales.containsKey("en_US__eee"));
 	}
 
 	@Test

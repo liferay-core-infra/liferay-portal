@@ -7,7 +7,9 @@ package com.liferay.portal.template.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
+import com.liferay.portal.kernel.model.Theme;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.ThemeLocalServiceUtil;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
@@ -17,6 +19,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.util.ThemeFactoryUtil;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -39,16 +42,40 @@ public class TemplateRestrictedMethodsTest {
 	public void testGetRestrictedMethods() throws Exception {
 		User user = TestPropsValues.getUser();
 
-		_testGetRestrictedMethods("${object.attributeGetterFunctions}", user);
-		_testGetRestrictedMethods("${object.digest}", user);
-		_testGetRestrictedMethods("${object.modelAttributes.digest}", user);
-		_testGetRestrictedMethods("${object.modelAttributes.password}", user);
+		_testGetRestrictedMethods(user, "${object.attributeGetterFunctions}");
+		_testGetRestrictedMethods(user, "${object.digest}");
+		_testGetRestrictedMethods(user, "${object.modelAttributes.digest}");
+		_testGetRestrictedMethods(user, "${object.modelAttributes.password}");
 		_testGetRestrictedMethods(
-			"${object.modelAttributes.reminderQueryAnswer}", user);
-		_testGetRestrictedMethods("${object.toCacheModel()}", user);
+			user, "${object.modelAttributes.reminderQueryAnswer}");
+		_testGetRestrictedMethods(user, "${object.toCacheModel()}");
+
+		Theme theme = ThemeLocalServiceUtil.getTheme(
+			TestPropsValues.getCompanyId(),
+			ThemeFactoryUtil.getDefaultRegularThemeId(
+				TestPropsValues.getCompanyId()));
+
+		_testGetRestrictedMethods(theme, "${object.addSetting}");
+		_testGetRestrictedMethods(theme, "${object.setControlPanelTheme}");
+		_testGetRestrictedMethods(theme, "${object.setCssPath}");
+		_testGetRestrictedMethods(theme, "${object.setImagesPath}");
+		_testGetRestrictedMethods(theme, "${object.setJavaScriptPath}");
+		_testGetRestrictedMethods(theme, "${object.setLoadFromServletContext}");
+		_testGetRestrictedMethods(theme, "${object.setName}");
+		_testGetRestrictedMethods(theme, "${object.setPageTheme}");
+		_testGetRestrictedMethods(theme, "${object.setRootPath}");
+		_testGetRestrictedMethods(theme, "${object.setServletContextName}");
+		_testGetRestrictedMethods(theme, "${object.setSetting}");
+		_testGetRestrictedMethods(theme, "${object.setTemplateExtension}");
+		_testGetRestrictedMethods(theme, "${object.setTemplatesPath}");
+		_testGetRestrictedMethods(theme, "${object.setThemeCompanyLimit}");
+		_testGetRestrictedMethods(theme, "${object.setThemeGroupLimit}");
+		_testGetRestrictedMethods(theme, "${object.setTimestamp}");
+		_testGetRestrictedMethods(theme, "${object.setVirtualPath}");
 	}
 
-	private void _testGetRestrictedMethods(String templateContent, User user)
+	private void _testGetRestrictedMethods(
+			Object object, String templateContent)
 		throws Exception {
 
 		Template template = TemplateManagerUtil.getTemplate(
@@ -57,7 +84,7 @@ public class TemplateRestrictedMethodsTest {
 				RandomTestUtil.randomString(), templateContent),
 			true);
 
-		template.put("object", user);
+		template.put("object", object);
 
 		try {
 			template.processTemplate(new UnsyncStringWriter());

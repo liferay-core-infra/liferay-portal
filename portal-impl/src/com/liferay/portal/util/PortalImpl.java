@@ -5951,9 +5951,7 @@ public class PortalImpl implements Portal {
 			return true;
 		}
 
-		Matcher matcher = _bannedResourceIdPattern.matcher(resourceId);
-
-		if (matcher.matches()) {
+		if (_isBannedResourceId(resourceId)) {
 			return false;
 		}
 
@@ -5962,13 +5960,9 @@ public class PortalImpl implements Portal {
 		while ((count > 0) && resourceId.contains("%")) {
 			resourceId = HttpComponentsUtil.decodePath(resourceId);
 
-			if (Validator.isNull(resourceId)) {
-				return false;
-			}
+			if (Validator.isNull(resourceId) ||
+				_isBannedResourceId(resourceId)) {
 
-			matcher = _bannedResourceIdPattern.matcher(resourceId);
-
-			if (matcher.matches()) {
 				return false;
 			}
 
@@ -8505,6 +8499,20 @@ public class PortalImpl implements Portal {
 		}
 
 		return false;
+	}
+
+	private boolean _isBannedResourceId(String resourceId) {
+		Matcher matcher = _bannedResourceIdPattern.matcher(resourceId);
+
+		if (matcher.matches()) {
+			return true;
+		}
+
+		matcher = _bannedResourceIdPattern.matcher(
+			HttpComponentsUtil.removePathParameters(
+				StringPool.SLASH + resourceId));
+
+		return matcher.matches();
 	}
 
 	private boolean _isChangeLanguageGroupFriendlyURL(

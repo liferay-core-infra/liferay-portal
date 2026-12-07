@@ -7,20 +7,8 @@ package com.liferay.configuration.admin.web.internal.portlet;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 
-import jakarta.portlet.ActionRequest;
-import jakarta.portlet.ActionResponse;
 import jakarta.portlet.Portlet;
-import jakarta.portlet.PortletException;
-import jakarta.portlet.RenderRequest;
-import jakarta.portlet.RenderResponse;
-import jakarta.portlet.ResourceRequest;
-import jakarta.portlet.ResourceResponse;
-
-import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -46,48 +34,4 @@ import org.osgi.service.component.annotations.Component;
 	service = Portlet.class
 )
 public class SystemSettingsPortlet extends MVCPortlet {
-
-	@Override
-	public void processAction(
-			ActionRequest actionRequest, ActionResponse actionResponse)
-		throws IOException, PortletException {
-
-		_checkOmniadmin();
-
-		super.processAction(actionRequest, actionResponse);
-	}
-
-	@Override
-	public void render(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		_checkOmniadmin();
-
-		super.render(renderRequest, renderResponse);
-	}
-
-	@Override
-	public void serveResource(
-			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
-		throws IOException, PortletException {
-
-		_checkOmniadmin();
-
-		super.serveResource(resourceRequest, resourceResponse);
-	}
-
-	private void _checkOmniadmin() throws PortletException {
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		if (!permissionChecker.isOmniadmin()) {
-			PrincipalException principalException =
-				new PrincipalException.MustBeCompanyAdmin(
-					permissionChecker.getUserId());
-
-			throw new PortletException(principalException);
-		}
-	}
-
 }

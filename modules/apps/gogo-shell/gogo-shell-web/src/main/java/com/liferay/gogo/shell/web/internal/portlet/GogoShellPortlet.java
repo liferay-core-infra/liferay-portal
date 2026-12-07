@@ -12,9 +12,6 @@ import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -158,26 +155,6 @@ public class GogoShellPortlet extends MVCPortlet {
 		}
 	}
 
-	@Override
-	public void processAction(
-			ActionRequest actionRequest, ActionResponse actionResponse)
-		throws IOException, PortletException {
-
-		_checkOmniadmin();
-
-		super.processAction(actionRequest, actionResponse);
-	}
-
-	@Override
-	public void render(
-			RenderRequest renderRequest, RenderResponse renderResponse)
-		throws IOException, PortletException {
-
-		_checkOmniadmin();
-
-		super.render(renderRequest, renderResponse);
-	}
-
 	private void _checkCommand(String command, ThemeDisplay themeDisplay)
 		throws Exception {
 
@@ -188,18 +165,6 @@ public class GogoShellPortlet extends MVCPortlet {
 				_language.format(
 					themeDisplay.getLocale(), "the-command-x-is-not-supported",
 					command));
-		}
-	}
-
-	private void _checkOmniadmin() throws PortletException {
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		if (!permissionChecker.isOmniadmin()) {
-			PrincipalException principalException =
-				new PrincipalException.MustBeOmniadmin(permissionChecker);
-
-			throw new PortletException(principalException);
 		}
 	}
 

@@ -7,6 +7,8 @@ package com.liferay.portal.upload.internal;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
@@ -18,6 +20,10 @@ import com.liferay.portal.util.FastDateFormatFactoryImpl;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -163,6 +169,35 @@ public class LiferayFileItemTest {
 
 		Assert.assertTrue(name, name.startsWith("upload_"));
 		Assert.assertTrue(name, name.endsWith(".txt"));
+	}
+
+	@Test
+	@TestInfo("LPD-119295")
+	public void testGetTempFileWithCounterPastIntegerMaxValue() {
+		AtomicLong counter = ReflectionTestUtil.getFieldValue(
+			LiferayFileItem.class, "_counter");
+
+		long value = counter.get();
+
+		counter.set(Integer.MAX_VALUE - 1);
+
+		Set<String> names = new HashSet<>();
+
+		for (int i = 0; i < 5; i++) {
+			LiferayFileItem liferayFileItem =
+				_liferayFileItemFactory.createItem(
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(), false,
+					RandomTestUtil.randomString() + ".txt");
+
+			File tempFile = liferayFileItem.getTempFile();
+
+			Assert.assertTrue(names.add(tempFile.getName()));
+		}
+
+		counter.set(value);
+
+		Assert.assertEquals(names.toString(), 5, names.size());
 	}
 
 	@Test

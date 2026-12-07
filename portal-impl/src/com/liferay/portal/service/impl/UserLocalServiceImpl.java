@@ -5287,6 +5287,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			else {
 				user.setPasswordModifiedDate(new Date());
 			}
+
+			_rememberMeTokenLocalService.deleteUserRememberMeTokens(userId);
 		}
 
 		user.setPassword(newEncPwd);

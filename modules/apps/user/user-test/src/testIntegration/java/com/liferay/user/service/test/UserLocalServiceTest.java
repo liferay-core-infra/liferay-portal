@@ -2110,6 +2110,8 @@ public class UserLocalServiceTest {
 
 			Assert.assertTrue(
 				passwordModifiedDate.after(oldPasswordModifiedDate));
+
+			_testUpdatePasswordDeletesRememberMeTokens();
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
@@ -3200,6 +3202,27 @@ public class UserLocalServiceTest {
 			Assert.assertEquals(
 				user.getLastLoginDate(), updatedUser.getLastLoginDate());
 		}
+	}
+
+	private void _testUpdatePasswordDeletesRememberMeTokens() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		RememberMeToken rememberMeToken =
+			_rememberMeTokenLocalService.addRememberMeToken(
+				user.getCompanyId(), user.getUserId(),
+				RandomTestUtil.nextDate(),
+				value -> {
+				});
+
+		String password = RandomTestUtil.randomString(
+			UniqueStringRandomizerBumper.INSTANCE);
+
+		_userLocalService.updatePassword(
+			user.getUserId(), password, password, false, false);
+
+		Assert.assertNull(
+			_rememberMeTokenLocalService.fetchRememberMeToken(
+				rememberMeToken.getRememberMeTokenId()));
 	}
 
 	private void _testVerifyEmailAddress(boolean expired) throws Exception {

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.model;
 
+import com.liferay.portal.kernel.template.TemplateRestricted;
 import com.liferay.portal.kernel.theme.ThemeCompanyLimit;
 import com.liferay.portal.kernel.theme.ThemeGroupLimit;
 
@@ -25,6 +26,7 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface Theme extends Comparable<Theme>, Plugin, Serializable {
 
+	@TemplateRestricted
 	public void addSetting(
 		String key, String value, boolean configurable, String type,
 		String[] options, String script);
@@ -108,36 +110,52 @@ public interface Theme extends Comparable<Theme>, Plugin, Serializable {
 			ServletContext servletContext, String portletId, String path)
 		throws Exception;
 
+	@TemplateRestricted
 	public void setControlPanelTheme(boolean controlPanelTheme);
 
+	@TemplateRestricted
 	public void setCssPath(String cssPath);
 
+	@TemplateRestricted
 	public void setImagesPath(String imagesPath);
 
+	@TemplateRestricted
 	public void setJavaScriptPath(String javaScriptPath);
 
+	@TemplateRestricted
 	public void setLoadFromServletContext(boolean loadFromServletContext);
 
+	@TemplateRestricted
 	public void setName(String name);
 
+	@TemplateRestricted
 	public void setPageTheme(boolean pageTheme);
 
+	@TemplateRestricted
 	public void setRootPath(String rootPath);
 
+	@TemplateRestricted
 	public void setServletContextName(String servletContextName);
 
+	@TemplateRestricted
 	public void setSetting(String key, String value);
 
+	@TemplateRestricted
 	public void setTemplateExtension(String templateExtension);
 
+	@TemplateRestricted
 	public void setTemplatesPath(String templatesPath);
 
+	@TemplateRestricted
 	public void setThemeCompanyLimit(ThemeCompanyLimit themeCompanyLimit);
 
+	@TemplateRestricted
 	public void setThemeGroupLimit(ThemeGroupLimit themeGroupLimit);
 
+	@TemplateRestricted
 	public void setTimestamp(long timestamp);
 
+	@TemplateRestricted
 	public void setVirtualPath(String virtualPath);
 
 }

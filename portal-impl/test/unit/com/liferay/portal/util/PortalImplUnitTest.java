@@ -875,6 +875,15 @@ public class PortalImplUnitTest {
 
 			Assert.assertFalse(_portalImpl.isValidResourceId("%view.jsp"));
 		}
+
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId(
+				"%252fMETA-INF%253b%252fMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("%2fMETA-INF%3b%2fMANIFEST.MF"));
+		Assert.assertFalse(
+			_portalImpl.isValidResourceId("/META-INF;/MANIFEST.MF"));
+		Assert.assertTrue(_portalImpl.isValidResourceId("/view.jsp;x"));
 	}
 
 	@Test

@@ -16,7 +16,10 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.SystemProperties;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+
+import jakarta.servlet.ServletContext;
 
 import java.io.File;
 
@@ -69,6 +72,10 @@ public class TemplateRestrictedClassesTest {
 		_testGetRestrictedClasses(fileSystem, "${object.provider()}");
 		_testGetRestrictedClasses(
 			fileSystem.provider(), "${object.getScheme()}");
+
+		_testGetRestrictedClasses(
+			_servletContext.getAttribute("org.apache.tomcat.InstanceManager"),
+			"${object.newInstance}");
 	}
 
 	private void _testGetRestrictedClasses(
@@ -103,5 +110,8 @@ public class TemplateRestrictedClassesTest {
 	}
 
 	private File _file;
+
+	@Inject(filter = "osgi.web.symbolicname=com.liferay.journal.content.web")
+	private ServletContext _servletContext;
 
 }

@@ -199,26 +199,10 @@ public class DataGuardTestRuleUtil {
 								_removeSessionFactoryVerifier(
 									basePersistence)) {
 
-							Session session =
-								basePersistence.getCurrentSession();
-
-							if (session.contains(persistedModel)) {
-								session.delete(persistedModel);
-							}
-							else {
-								BaseModel<?> baseModel =
-									(BaseModel<?>)persistedModel;
-
-								Object refetchedBaseModel = session.get(
-									persistedModel.getClass(),
-									baseModel.getPrimaryKeyObj());
-
-								if (refetchedBaseModel != null) {
-									session.delete(refetchedBaseModel);
-								}
-							}
-
-							return null;
+							return ReflectionTestUtil.invoke(
+								basePersistence, "removeImpl",
+								new Class<?>[] {BaseModel.class},
+								persistedModel);
 						}
 					});
 

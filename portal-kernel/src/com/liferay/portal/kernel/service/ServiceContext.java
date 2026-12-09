@@ -1540,13 +1540,10 @@ public class ServiceContext implements Cloneable, Serializable {
 
 		if (value > 0) {
 			try {
-				throw clazz.newInstance();
+				throw ReflectionUtil.newInstance(clazz);
 			}
-			catch (IllegalAccessException illegalAccessException) {
-				throw new RuntimeException(illegalAccessException);
-			}
-			catch (InstantiationException instantiationException) {
-				throw new RuntimeException(instantiationException);
+			catch (ReflectiveOperationException reflectiveOperationException) {
+				throw new RuntimeException(reflectiveOperationException);
 			}
 		}
 	}

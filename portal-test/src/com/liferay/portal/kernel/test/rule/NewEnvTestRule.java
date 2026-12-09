@@ -30,6 +30,7 @@ import java.io.Serializable;
 import java.lang.annotation.Annotation;
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
@@ -281,20 +282,13 @@ public class NewEnvTestRule implements TestRule {
 	protected String resolveSystemProperty(String value) {
 		Matcher matcher = _systemPropertyReplacePattern.matcher(value);
 
-		StringBuffer sb = new StringBuffer();
+		return matcher.replaceAll(
+			matchResult -> {
+				String key = matchResult.group(1);
 
-		while (matcher.find()) {
-			String key = matcher.group(1);
-
-			matcher.appendReplacement(
-				sb,
-				Matcher.quoteReplacement(
-					GetterUtil.getString(System.getProperty(key))));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(
+					GetterUtil.getString(System.getProperty(key)));
+			});
 	}
 
 	protected void setEnvironment(
@@ -399,7 +393,9 @@ public class NewEnvTestRule implements TestRule {
 			try {
 				Class<?> clazz = contextClassLoader.loadClass(_testClassName);
 
-				Object object = clazz.newInstance();
+				Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+				Object object = constructor.newInstance();
 
 				for (MethodKey beforeMethodKey : _beforeMethodKeys) {
 					invoke(contextClassLoader, beforeMethodKey, object);
@@ -467,7 +463,9 @@ public class NewEnvTestRule implements TestRule {
 
 				Class<?> clazz = _newClassLoader.loadClass(_testClassName);
 
-				Object object = clazz.newInstance();
+				Constructor<?> constructor = clazz.getDeclaredConstructor();
+
+				Object object = constructor.newInstance();
 
 				for (MethodKey beforeMethodKey : _beforeMethodKeys) {
 					invoke(_newClassLoader, beforeMethodKey, object);

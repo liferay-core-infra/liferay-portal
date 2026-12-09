@@ -750,6 +750,12 @@
 					"title": "Coalesce Window",
 					"type": "number"
 				},
+				"emitCacheTags": {
+					"default": false,
+					"description": "The guest page responses carry cache tags that let the CDN purge each page by any of them.",
+					"title": "Emit Cache Tags",
+					"type": "boolean"
+				},
 				"enabled": {
 					"default": false,
 					"title": "Enabled",

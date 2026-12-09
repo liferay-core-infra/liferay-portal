@@ -69,16 +69,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, String emailAddress)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		CollaboratorUtil.deleteCollaboratorByEmailAddress(
-			objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
-			emailAddress, _sharingEntryService, _ticketLocalService,
-			contextUser, _userLocalService);
+		_deleteCollaboratorByEmailAddress(
+			emailAddress,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
 	}
 
 	@Override
@@ -86,14 +79,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, String type, Long collaboratorId)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		CollaboratorUtil.deleteCollaborator(
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaboratorId,
-			contextCompany.getCompanyId(), _sharingEntryService, type);
+		_deleteCollaborator(
+			collaboratorId,
+			_objectEntryLocalService.getObjectEntry(objectEntryId), type);
 	}
 
 	@Override
@@ -103,11 +91,225 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				String emailAddress)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
+		_deleteCollaboratorByEmailAddress(
+			emailAddress, _getObjectEntry(externalReferenceCode, scopeKey));
+	}
+
+	@Override
+	public void
+			deleteScopeScopeKeyByExternalReferenceCodeCollaboratorByTypeCollaborator(
+				String scopeKey, String externalReferenceCode, String type,
+				Long collaboratorId)
+		throws Exception {
+
+		_deleteCollaborator(
+			collaboratorId, _getObjectEntry(externalReferenceCode, scopeKey),
+			type);
+	}
+
+	@Override
+	public Collaborator getObjectEntryCollaboratorByEmailAddress(
+			Long objectEntryId, String emailAddress)
+		throws Exception {
+
+		return _getCollaboratorByEmailAddress(
+			emailAddress,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
+	}
+
+	@Override
+	public Collaborator getObjectEntryCollaboratorByTypeCollaborator(
+			Long objectEntryId, String type, Long collaboratorId)
+		throws Exception {
+
+		return _getCollaborator(
+			collaboratorId,
+			_objectEntryLocalService.getObjectEntry(objectEntryId), type);
+	}
+
+	@Override
+	public Page<Collaborator> getObjectEntryCollaboratorsPage(
+			Long objectEntryId, Pagination pagination)
+		throws Exception {
+
+		return _getCollaborators(
+			_objectEntryLocalService.getObjectEntry(objectEntryId), pagination);
+	}
+
+	@Override
+	public Collaborator
+			getScopeScopeKeyByExternalReferenceCodeCollaboratorByEmailAddress(
+				String scopeKey, String externalReferenceCode,
+				String emailAddress)
+		throws Exception {
+
+		return _getCollaboratorByEmailAddress(
+			emailAddress, _getObjectEntry(externalReferenceCode, scopeKey));
+	}
+
+	@Override
+	public Collaborator
+			getScopeScopeKeyByExternalReferenceCodeCollaboratorByTypeCollaborator(
+				String scopeKey, String externalReferenceCode, String type,
+				Long collaboratorId)
+		throws Exception {
+
+		return _getCollaborator(
+			collaboratorId, _getObjectEntry(externalReferenceCode, scopeKey),
+			type);
+	}
+
+	@Override
+	public Page<Collaborator>
+			getScopeScopeKeyByExternalReferenceCodeCollaboratorsPage(
+				String scopeKey, String externalReferenceCode,
+				Pagination pagination)
+		throws Exception {
+
+		return _getCollaborators(
+			_getObjectEntry(externalReferenceCode, scopeKey), pagination);
+	}
+
+	@Override
+	public Page<Collaborator> postObjectEntryCollaboratorsPage(
+			Long objectEntryId, Collaborator[] collaborators)
+		throws Exception {
+
+		return _addOrUpdateCollaborators(
+			collaborators,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
+	}
+
+	@Override
+	public Page<Collaborator>
+			postScopeScopeKeyByExternalReferenceCodeCollaboratorsPage(
+				String scopeKey, String externalReferenceCode,
+				Collaborator[] collaborators)
+		throws Exception {
+
+		return _addOrUpdateCollaborators(
+			collaborators, _getObjectEntry(externalReferenceCode, scopeKey));
+	}
+
+	@Override
+	public Collaborator putObjectEntryCollaboratorByEmailAddress(
+			Long objectEntryId, String emailAddress, Collaborator collaborator)
+		throws Exception {
+
+		return _addOrUpdateCollaboratorByEmailAddress(
+			collaborator, emailAddress,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
+	}
+
+	@Override
+	public Collaborator putObjectEntryCollaboratorByTypeCollaborator(
+			Long objectEntryId, String type, Long collaboratorId,
+			Collaborator collaborator)
+		throws Exception {
+
+		return _addOrUpdateCollaborator(
+			collaborator, collaboratorId,
+			_objectEntryLocalService.getObjectEntry(objectEntryId), type);
+	}
+
+	@Override
+	public Collaborator
+			putScopeScopeKeyByExternalReferenceCodeCollaboratorByEmailAddress(
+				String scopeKey, String externalReferenceCode,
+				String emailAddress, Collaborator collaborator)
+		throws Exception {
+
+		return _addOrUpdateCollaboratorByEmailAddress(
+			collaborator, emailAddress,
+			_getObjectEntry(externalReferenceCode, scopeKey));
+	}
+
+	@Override
+	public Collaborator
+			putScopeScopeKeyByExternalReferenceCodeCollaboratorByTypeCollaborator(
+				String scopeKey, String externalReferenceCode, String type,
+				Long collaboratorId, Collaborator collaborator)
+		throws Exception {
+
+		return _addOrUpdateCollaborator(
+			collaborator, collaboratorId,
+			_getObjectEntry(externalReferenceCode, scopeKey), type);
+	}
+
+	public void setObjectDefinition(ObjectDefinition objectDefinition) {
+		_objectDefinition = objectDefinition;
+	}
+
+	private Collaborator _addOrUpdateCollaborator(
+			Collaborator collaborator, Long collaboratorId,
+			ObjectEntry objectEntry, String type)
+		throws Exception {
+
+		_initThemeDisplay(objectEntry.getGroupId());
+
+		return CollaboratorUtil.addOrUpdateCollaborator(
+			contextAcceptLanguage, objectEntry.getModelClassName(),
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaborator, collaboratorId,
+			contextCompany.getCompanyId(), _configurationProvider,
+			_collaboratorDTOConverter, _dtoConverterRegistry,
+			objectEntry.getGroupId(), contextHttpServletRequest,
+			_sharingEntryService, _ticketLocalService, type, contextUriInfo,
+			contextUser, _userGroupLocalService, _userLocalService);
+	}
+
+	private Collaborator _addOrUpdateCollaboratorByEmailAddress(
+			Collaborator collaborator, String emailAddress,
+			ObjectEntry objectEntry)
+		throws Exception {
+
+		_initThemeDisplay(objectEntry.getGroupId());
+
+		return CollaboratorUtil.addOrUpdateCollaboratorByEmailAddress(
+			contextAcceptLanguage, objectEntry.getModelClassName(),
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaborator,
+			contextCompany.getCompanyId(), _configurationProvider,
+			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
+			objectEntry.getGroupId(), contextHttpServletRequest,
+			_sharingEntryService, _ticketLocalService, contextUriInfo,
+			contextUser, _userGroupLocalService, _userLocalService);
+	}
+
+	private Page<Collaborator> _addOrUpdateCollaborators(
+			Collaborator[] collaborators, ObjectEntry objectEntry)
+		throws Exception {
+
+		_initThemeDisplay(objectEntry.getGroupId());
+
+		return CollaboratorUtil.addOrUpdateCollaborators(
+			contextAcceptLanguage, objectEntry.getModelClassName(),
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaborators,
+			contextCompany.getCompanyId(), _configurationProvider,
+			_collaboratorDTOConverter, _dtoConverterRegistry,
+			objectEntry.getGroupId(), contextHttpServletRequest,
+			_sharingEntryService, _ticketLocalService, contextUriInfo,
+			contextUser, _userGroupLocalService, _userLocalService);
+	}
+
+	private void _deleteCollaborator(
+			Long collaboratorId, ObjectEntry objectEntry, String type)
+		throws Exception {
+
+		CollaboratorUtil.deleteCollaborator(
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaboratorId,
+			contextCompany.getCompanyId(), _sharingEntryService, type);
+	}
+
+	private void _deleteCollaboratorByEmailAddress(
+			String emailAddress, ObjectEntry objectEntry)
+		throws Exception {
 
 		CollaboratorUtil.deleteCollaboratorByEmailAddress(
 			objectEntry.getModelClassName(),
@@ -118,51 +320,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			contextUser, _userLocalService);
 	}
 
-	@Override
-	public void
-			deleteScopeScopeKeyByExternalReferenceCodeCollaboratorByTypeCollaborator(
-				String scopeKey, String externalReferenceCode, String type,
-				Long collaboratorId)
+	private Collaborator _getCollaborator(
+			Long collaboratorId, ObjectEntry objectEntry, String type)
 		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		CollaboratorUtil.deleteCollaborator(
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaboratorId,
-			contextCompany.getCompanyId(), _sharingEntryService, type);
-	}
-
-	@Override
-	public Collaborator getObjectEntryCollaboratorByEmailAddress(
-			Long objectEntryId, String emailAddress)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		return CollaboratorUtil.getCollaboratorByEmailAddress(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
-			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userLocalService);
-	}
-
-	@Override
-	public Collaborator getObjectEntryCollaboratorByTypeCollaborator(
-			Long objectEntryId, String type, Long collaboratorId)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
 
 		return CollaboratorUtil.getCollaborator(
 			contextAcceptLanguage,
@@ -174,36 +334,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			contextUser);
 	}
 
-	@Override
-	public Page<Collaborator> getObjectEntryCollaboratorsPage(
-			Long objectEntryId, Pagination pagination)
+	private Collaborator _getCollaboratorByEmailAddress(
+			String emailAddress, ObjectEntry objectEntry)
 		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		return CollaboratorUtil.getCollaborators(
-			contextAcceptLanguage,
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), _collaboratorDTOConverter,
-			_dtoConverterRegistry, objectEntry.getGroupId(), pagination,
-			_sharingEntryLocalService, _sharingEntryService, contextUriInfo,
-			contextUser);
-	}
-
-	@Override
-	public Collaborator
-			getScopeScopeKeyByExternalReferenceCodeCollaboratorByEmailAddress(
-				String scopeKey, String externalReferenceCode,
-				String emailAddress)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
 
 		return CollaboratorUtil.getCollaboratorByEmailAddress(
 			contextAcceptLanguage, objectEntry.getModelClassName(),
@@ -215,41 +348,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			contextUser, _userLocalService);
 	}
 
-	@Override
-	public Collaborator
-			getScopeScopeKeyByExternalReferenceCodeCollaboratorByTypeCollaborator(
-				String scopeKey, String externalReferenceCode, String type,
-				Long collaboratorId)
+	private Page<Collaborator> _getCollaborators(
+			ObjectEntry objectEntry, Pagination pagination)
 		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		return CollaboratorUtil.getCollaborator(
-			contextAcceptLanguage,
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaboratorId,
-			contextCompany.getCompanyId(), _collaboratorDTOConverter,
-			_dtoConverterRegistry, _sharingEntryService, type, contextUriInfo,
-			contextUser);
-	}
-
-	@Override
-	public Page<Collaborator>
-			getScopeScopeKeyByExternalReferenceCodeCollaboratorsPage(
-				String scopeKey, String externalReferenceCode,
-				Pagination pagination)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
 
 		return CollaboratorUtil.getCollaborators(
 			contextAcceptLanguage,
@@ -261,156 +362,15 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			contextUser);
 	}
 
-	@Override
-	public Page<Collaborator> postObjectEntryCollaboratorsPage(
-			Long objectEntryId, Collaborator[] collaborators)
+	private ObjectEntry _getObjectEntry(
+			String externalReferenceCode, String scopeKey)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaborators(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborators,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
-	}
-
-	@Override
-	public Page<Collaborator>
-			postScopeScopeKeyByExternalReferenceCodeCollaboratorsPage(
-				String scopeKey, String externalReferenceCode,
-				Collaborator[] collaborators)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
+		return _objectEntryLocalService.getObjectEntry(
 			externalReferenceCode,
 			CollaboratorUtil.getGroupId(
 				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
 			_objectDefinition.getObjectDefinitionId());
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaborators(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborators,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
-	}
-
-	@Override
-	public Collaborator putObjectEntryCollaboratorByEmailAddress(
-			Long objectEntryId, String emailAddress, Collaborator collaborator)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaboratorByEmailAddress(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborator,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
-	}
-
-	@Override
-	public Collaborator putObjectEntryCollaboratorByTypeCollaborator(
-			Long objectEntryId, String type, Long collaboratorId,
-			Collaborator collaborator)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaborator(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborator, collaboratorId,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, type, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
-	}
-
-	@Override
-	public Collaborator
-			putScopeScopeKeyByExternalReferenceCodeCollaboratorByEmailAddress(
-				String scopeKey, String externalReferenceCode,
-				String emailAddress, Collaborator collaborator)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaboratorByEmailAddress(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborator,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
-	}
-
-	@Override
-	public Collaborator
-			putScopeScopeKeyByExternalReferenceCodeCollaboratorByTypeCollaborator(
-				String scopeKey, String externalReferenceCode, String type,
-				Long collaboratorId, Collaborator collaborator)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaborator(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborator, collaboratorId,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, type, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
-	}
-
-	public void setObjectDefinition(ObjectDefinition objectDefinition) {
-		_objectDefinition = objectDefinition;
 	}
 
 	private void _initThemeDisplay(long groupId) throws Exception {

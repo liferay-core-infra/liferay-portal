@@ -706,7 +706,6 @@ public class ImportTaskResourceImpl extends BaseImportTaskResourceImpl {
 				}
 
 				_pendingImportTasksCount++;
-
 				_userPendingImportTasksCounts.put(
 					userId, userPendingImportTasksCount + 1);
 			}

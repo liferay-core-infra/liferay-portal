@@ -546,8 +546,6 @@ public class ImportTaskResourceTest {
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
 			if (httpCode == 429) {
-				LogEntry logEntry = logEntries.get(0);
-
 				Assert.assertEquals(
 					logEntries.toString(), 1, logEntries.size());
 
@@ -557,6 +555,8 @@ public class ImportTaskResourceTest {
 				if (maxPendingImportTasks == 0) {
 					message += " for user " + TestPropsValues.getUserId();
 				}
+
+				LogEntry logEntry = logEntries.get(0);
 
 				Assert.assertEquals(message, logEntry.getMessage());
 			}

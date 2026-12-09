@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.jar.Attributes;
@@ -42,9 +43,10 @@ import org.junit.runner.RunWith;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.BundleEvent;
-import org.osgi.framework.BundleException;
 import org.osgi.framework.BundleListener;
 import org.osgi.framework.Constants;
+import org.osgi.framework.FrameworkEvent;
+import org.osgi.framework.FrameworkListener;
 import org.osgi.framework.FrameworkUtil;
 
 /**
@@ -68,18 +70,25 @@ public class PortalFragmentBundleWatcherTest {
 		_testFragmentBundleListener = new TestFragmentBundleListener();
 
 		_bundleContext.addBundleListener(_testFragmentBundleListener);
+		_bundleContext.addFrameworkListener(_testFragmentBundleListener);
 
 		_installedBundles = Collections.newSetFromMap(
 			new ConcurrentHashMap<>());
 	}
 
 	@After
-	public void tearDown() throws BundleException {
+	public void tearDown() throws Exception {
+		boolean hostRefreshed =
+			_testFragmentBundleListener.waitForHostRefreshed();
+
 		_bundleContext.removeBundleListener(_testFragmentBundleListener);
+		_bundleContext.removeFrameworkListener(_testFragmentBundleListener);
 
 		for (Bundle bundle : _installedBundles) {
 			bundle.uninstall();
 		}
+
+		Assert.assertTrue(hostRefreshed);
 	}
 
 	@Test
@@ -404,7 +413,8 @@ public class PortalFragmentBundleWatcherTest {
 	private Set<Bundle> _installedBundles;
 	private TestFragmentBundleListener _testFragmentBundleListener;
 
-	private class TestFragmentBundleListener implements BundleListener {
+	private class TestFragmentBundleListener
+		implements BundleListener, FrameworkListener {
 
 		@Override
 		public void bundleChanged(BundleEvent bundleEvent) {
@@ -430,6 +440,13 @@ public class PortalFragmentBundleWatcherTest {
 			}
 		}
 
+		@Override
+		public void frameworkEvent(FrameworkEvent frameworkEvent) {
+			if (frameworkEvent.getType() == FrameworkEvent.PACKAGES_REFRESHED) {
+				_packagesRefreshedSemaphore.release();
+			}
+		}
+
 		public int getHostRefreshedCount() {
 			return _hostRefreshCount.get();
 		}
@@ -442,11 +459,17 @@ public class PortalFragmentBundleWatcherTest {
 			return _fragmentBResolvedCountDownLatch.await(1, TimeUnit.SECONDS);
 		}
 
+		public boolean waitForHostRefreshed() throws Exception {
+			return _packagesRefreshedSemaphore.tryAcquire(
+				_hostRefreshCount.get(), 10, TimeUnit.SECONDS);
+		}
+
 		private final CountDownLatch _fragmentAResolvedCountDownLatch =
 			new CountDownLatch(1);
 		private final CountDownLatch _fragmentBResolvedCountDownLatch =
 			new CountDownLatch(1);
 		private final AtomicInteger _hostRefreshCount = new AtomicInteger();
+		private final Semaphore _packagesRefreshedSemaphore = new Semaphore(0);
 
 	}
 

@@ -625,6 +625,9 @@ public class CTCollectionLocalServiceImpl
 		Map<Long, List<CTEntry>> relateCTEntriesMap = getRelatedCTEntriesMap(
 			ctCollection.getCtCollectionId(), ctEntries);
 
+		_ctServiceRegistry.onBeforeDiscard(
+			ctCollection.getCtCollectionId(), relateCTEntriesMap);
+
 		for (Map.Entry<Long, List<CTEntry>> entry :
 				relateCTEntriesMap.entrySet()) {
 

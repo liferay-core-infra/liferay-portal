@@ -5,7 +5,11 @@
 
 package com.liferay.change.tracking.spi.listener;
 
+import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.spi.exception.CTEventException;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * CT event listeners are used for extending change tracking behavior into
@@ -40,6 +44,23 @@ public interface CTEventListener {
 	 * @throws CTEventException if an exception occurred
 	 */
 	public default void onAfterPublish(long ctCollectionId)
+		throws CTEventException {
+	}
+
+	/**
+	 * Called before discarding the change tracking entries from the {@link
+	 * com.liferay.change.tracking.model.CTCollection}.
+	 *
+	 * @param  ctCollectionId the collection ID of the {@link
+	 *         com.liferay.change.tracking.model.CTCollection} whose changes are
+	 *         being discarded
+	 * @param  relatedCTEntriesMap the map of related change tracking entries
+	 *         being discarded, keyed by model class name ID, the selected
+	 *         entries included
+	 * @throws CTEventException if an exception occurred
+	 */
+	public default void onBeforeDiscard(
+			long ctCollectionId, Map<Long, List<CTEntry>> relatedCTEntriesMap)
 		throws CTEventException {
 	}
 

@@ -7,6 +7,7 @@ package com.liferay.change.tracking.internal;
 
 import com.liferay.change.tracking.internal.helper.CTTableMapperHelper;
 import com.liferay.change.tracking.model.CTCollection;
+import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.spi.exception.CTEventException;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
@@ -136,6 +137,25 @@ public class CTServiceRegistry {
 				_log.error(
 					StringBundler.concat(
 						"On after publish callback failure for change ",
+						"tracking collection ", ctCollectionId, " by ",
+						ctEventListener),
+					ctEventException);
+			}
+		}
+	}
+
+	public void onBeforeDiscard(
+		long ctCollectionId, Map<Long, List<CTEntry>> relatedCTEntriesMap) {
+
+		for (CTEventListener ctEventListener : _serviceTrackerList) {
+			try {
+				ctEventListener.onBeforeDiscard(
+					ctCollectionId, relatedCTEntriesMap);
+			}
+			catch (CTEventException ctEventException) {
+				_log.error(
+					StringBundler.concat(
+						"On before discard callback failure for change ",
 						"tracking collection ", ctCollectionId, " by ",
 						ctEventListener),
 					ctEventException);

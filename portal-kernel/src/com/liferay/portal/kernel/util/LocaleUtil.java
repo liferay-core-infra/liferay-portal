@@ -569,7 +569,11 @@ public class LocaleUtil {
 			}
 		}
 
-		_locales.put(languageId, locale);
+		if (_availableLocales.contains(locale) &&
+			languageId.equals(toLanguageId(locale))) {
+
+			_locales.put(languageId, locale);
+		}
 
 		return locale;
 	}
@@ -635,6 +639,8 @@ public class LocaleUtil {
 
 	private static final Log _log = LogFactoryUtil.getLog(LocaleUtil.class);
 
+	private static final Set<Locale> _availableLocales = SetUtil.fromArray(
+		Locale.getAvailableLocales());
 	private static final Map<Locale, String> _jsons = new ConcurrentHashMap<>();
 	private static final Map<Locale, String> _languageIds =
 		new ConcurrentHashMap<>();

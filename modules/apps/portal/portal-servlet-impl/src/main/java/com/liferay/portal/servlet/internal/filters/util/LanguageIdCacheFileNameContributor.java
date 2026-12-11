@@ -33,9 +33,15 @@ public class LanguageIdCacheFileNameContributor
 	public String getParameterValue(HttpServletRequest httpServletRequest) {
 		String languageId = httpServletRequest.getParameter(getParameterName());
 
+		Locale locale = LocaleUtil.fromLanguageId(languageId, true, false);
+
+		if (locale == null) {
+			return null;
+		}
+
 		Set<Locale> availableLocales = _language.getAvailableLocales();
 
-		if (availableLocales.contains(LocaleUtil.fromLanguageId(languageId))) {
+		if (availableLocales.contains(locale)) {
 			return languageId;
 		}
 

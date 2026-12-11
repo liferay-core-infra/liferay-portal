@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.servlet.InitialRequestSyncUtil;
 import com.liferay.portal.kernel.servlet.LiferayFilter;
 import com.liferay.portal.kernel.servlet.PluginContextListener;
 import com.liferay.portal.kernel.servlet.ServletContextPool;
+import com.liferay.portal.kernel.template.TemplateRestricted;
 import com.liferay.portal.kernel.util.AggregateClassLoader;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.InstanceFactory;
@@ -60,6 +61,7 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
  * @author Mika Koivisto
  * @author Brian Wing Shun Chan
  */
+@TemplateRestricted
 public class InvokerFilterHelper {
 
 	public void clearFilterChainsCache() {

@@ -7,6 +7,7 @@ package com.liferay.taglib.util;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 
 import java.util.Map;
@@ -45,7 +46,7 @@ public class InlineUtil {
 
 			sb.append(attributeName);
 			sb.append("=\"");
-			sb.append(attributeValue);
+			sb.append(HtmlUtil.escapeAttribute(attributeValue));
 			sb.append("\" ");
 		}
 

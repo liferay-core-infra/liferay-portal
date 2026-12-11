@@ -8,6 +8,7 @@ package com.liferay.portal.template.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.servlet.filters.invoker.InvokerFilterHelper;
 import com.liferay.portal.kernel.template.StringTemplateResource;
 import com.liferay.portal.kernel.template.Template;
 import com.liferay.portal.kernel.template.TemplateConstants;
@@ -48,6 +49,9 @@ public class TemplateRestrictedMethodsTest {
 		_testGetRestrictedMethods(user, "${object.persist()}");
 		_testGetRestrictedMethods(user, "${object.toCacheModel()}");
 		_testGetRestrictedMethods(user, "${object.toEscapedModel().persist()}");
+
+		_testGetRestrictedMethods(
+			new InvokerFilterHelper(), "${object.destroy()}");
 	}
 
 	private void _testGetRestrictedMethods(

@@ -8,6 +8,7 @@ package com.liferay.portal.tools.db.partition.migration.validator;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -169,6 +170,14 @@ public class DBPartitionMigrationValidatorTest extends BaseTestCase {
 	}
 
 	@Test
+	@TestInfo("LPD-120151")
+	public void testLauncherJVMOptions() throws Exception {
+		Assert.assertEquals(
+			_getLauncherJVMOptions("db_partition_migration_validator.sh"),
+			_getLauncherJVMOptions("db_partition_migration_validator.bat"));
+	}
+
+	@Test
 	@TestInfo("LPD-6742")
 	public void testValidateFailure() throws Exception {
 		String[] messages = {
@@ -280,6 +289,8 @@ public class DBPartitionMigrationValidatorTest extends BaseTestCase {
 			StringBundler.concat(
 				System.getProperty("java.home"), File.separator, "bin",
 				File.separator, "java"));
+		commands.addAll(
+			_getLauncherJVMOptions("db_partition_migration_validator.sh"));
 		commands.addAll(jvmArgs);
 		commands.add("-cp");
 		commands.add(System.getProperty("java.class.path"));
@@ -299,6 +310,22 @@ public class DBPartitionMigrationValidatorTest extends BaseTestCase {
 
 	private String _getJVMArg(String key, String value) {
 		return StringBundler.concat("-D", key, StringPool.EQUAL, value);
+	}
+
+	private List<String> _getLauncherJVMOptions(String fileName)
+		throws Exception {
+
+		return TransformUtil.transform(
+			Files.readAllLines(Paths.get("scripts", fileName)),
+			line -> {
+				String jvmOption = line.trim();
+
+				if (!jvmOption.startsWith("--")) {
+					return null;
+				}
+
+				return StringUtil.removeSubstrings(jvmOption, " \\", " ^");
+			});
 	}
 
 	private String _getPathString(String fileName) throws Exception {

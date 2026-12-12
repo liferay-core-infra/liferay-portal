@@ -64,10 +64,6 @@ public class SearchResultsPortletDisplayContext implements Serializable {
 	}
 
 	public int getPaginationResultEnd() {
-		if (!isMaximumSearchDepthFeatureFlagEnabled()) {
-			return 0;
-		}
-
 		List<Document> results = _searchContainer.getResults();
 
 		return _searchContainer.getStart() + results.size();
@@ -121,11 +117,6 @@ public class SearchResultsPortletDisplayContext implements Serializable {
 	public boolean isLimitResultCountAccuracyFeatureFlagEnabled() {
 		return FeatureFlagManagerUtil.isEnabled(
 			_themeDisplay.getCompanyId(), "LPD-98858");
-	}
-
-	public boolean isMaximumSearchDepthFeatureFlagEnabled() {
-		return FeatureFlagManagerUtil.isEnabled(
-			_themeDisplay.getCompanyId(), "LPD-64988");
 	}
 
 	public boolean isPaginationStartAdjusted() {

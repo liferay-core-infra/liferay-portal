@@ -362,20 +362,27 @@ public class OAuthClientEntryLocalServiceImpl
 				return false;
 			}
 
-			InetAddress inetAddress = InetAddressUtil.getInetAddressByName(
-				host);
+			InetAddress[] inetAddresses =
+				InetAddressUtil.getInetAddressesByName(host);
 
-			if (inetAddress.isMulticastAddress()) {
+			if (ArrayUtil.isEmpty(inetAddresses)) {
 				return false;
 			}
 
-			if (oAuthClientCompanyConfiguration.
-					authServerLocalNetworkAccessEnabled()) {
+			boolean authServerLocalNetworkAccessEnabled =
+				oAuthClientCompanyConfiguration.
+					authServerLocalNetworkAccessEnabled();
 
-				return true;
+			for (InetAddress inetAddress : inetAddresses) {
+				if (inetAddress.isMulticastAddress() ||
+					(!authServerLocalNetworkAccessEnabled &&
+					 InetAddressUtil.isLocalInetAddress(inetAddress))) {
+
+					return false;
+				}
 			}
 
-			return !InetAddressUtil.isLocalInetAddress(inetAddress);
+			return true;
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

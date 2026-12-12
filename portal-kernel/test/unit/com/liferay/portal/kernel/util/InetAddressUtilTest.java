@@ -23,6 +23,12 @@ public class InetAddressUtilTest {
 	@BeforeClass
 	public static void setUpClass() {
 		_propsUtilMockedStatic.when(
+			() -> PropsUtil.get(PropsKeys.DNS_SECURITY_ADDRESS_TIMEOUT_SECONDS)
+		).thenReturn(
+			"2"
+		);
+
+		_propsUtilMockedStatic.when(
 			() -> PropsUtil.get(PropsKeys.DNS_SECURITY_THREAD_LIMIT)
 		).thenReturn(
 			"1"
@@ -38,6 +44,26 @@ public class InetAddressUtilTest {
 	@AfterClass
 	public static void tearDownClass() {
 		_propsUtilMockedStatic.close();
+	}
+
+	@Test
+	public void testGetInetAddressByName() throws Exception {
+		Assert.assertEquals(
+			InetAddress.getByName("127.0.0.1"),
+			InetAddressUtil.getInetAddressByName("127.0.0.1"));
+		Assert.assertEquals(
+			InetAddress.getByName("localhost"),
+			InetAddressUtil.getInetAddressByName("localhost"));
+	}
+
+	@Test
+	public void testGetInetAddressesByName() throws Exception {
+		Assert.assertArrayEquals(
+			new InetAddress[] {InetAddress.getByName("127.0.0.1")},
+			InetAddressUtil.getInetAddressesByName("127.0.0.1"));
+		Assert.assertArrayEquals(
+			InetAddress.getAllByName("localhost"),
+			InetAddressUtil.getInetAddressesByName("localhost"));
 	}
 
 	@Test

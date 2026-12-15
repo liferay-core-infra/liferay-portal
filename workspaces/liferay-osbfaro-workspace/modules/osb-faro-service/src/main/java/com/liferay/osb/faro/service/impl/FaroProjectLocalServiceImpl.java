@@ -39,6 +39,7 @@ import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
@@ -126,11 +127,14 @@ public class FaroProjectLocalServiceImpl
 		_faroProjectEmailDomainLocalService.addFaroProjectEmailDomains(
 			groupId, faroProjectId, emailAddressDomains);
 
-		faroProject = faroProjectPersistence.update(faroProject);
+		TransactionCallbackUtil.registerCommitCallback(
+			() -> {
+				_workspaceSiteHelper.initialize(faroProject);
 
-		_workspaceSiteHelper.initialize(faroProject);
+				return null;
+			});
 
-		return faroProject;
+		return faroProjectPersistence.update(faroProject);
 	}
 
 	@Indexable(type = IndexableType.DELETE)

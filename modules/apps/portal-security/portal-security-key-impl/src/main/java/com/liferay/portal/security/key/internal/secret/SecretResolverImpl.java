@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
@@ -408,7 +409,10 @@ public class SecretResolverImpl implements SecretResolver {
 						GroupServiceSettingsLocator
 							groupServiceSettingsLocator) {
 
-				Group group = _groupLocalService.getGroup(
+				GroupLocalService groupLocalService =
+					_groupLocalServiceSnapshot.get();
+
+				Group group = groupLocalService.getGroup(
 					groupServiceSettingsLocator.getGroupId());
 
 				_putGroupScopes(
@@ -459,12 +463,15 @@ public class SecretResolverImpl implements SecretResolver {
 						portletId),
 					CompanyConstants.SYSTEM);
 
+				GroupLocalService groupLocalService =
+					_groupLocalServiceSnapshot.get();
+
 				String portletName = PortletIdCodec.decodePortletName(
 					portletId);
 
 				_putGroupScopes(
 					configurationPid,
-					_groupLocalService.getGroup(layout.getGroupId()),
+					groupLocalService.getGroup(layout.getGroupId()),
 					secretContext.getKey(), secretIdentifiers, portletName);
 
 				_putCompanyScopes(
@@ -566,8 +573,16 @@ public class SecretResolverImpl implements SecretResolver {
 		String configurationPid, String key,
 		Map<String, Long> secretIdentifiers) {
 
-		ConfigurationPidMapping configurationPidMapping =
-			_settingsLocatorHelper.getConfigurationPidMapping(configurationPid);
+		ConfigurationPidMapping configurationPidMapping = null;
+
+		SettingsLocatorHelper settingsLocatorHelper =
+			_settingsLocatorHelperSnapshot.get();
+
+		if (settingsLocatorHelper != null) {
+			configurationPidMapping =
+				settingsLocatorHelper.getConfigurationPidMapping(
+					configurationPid);
+		}
 
 		if (configurationPidMapping != null) {
 			Class<?> clazz =
@@ -644,8 +659,12 @@ public class SecretResolverImpl implements SecretResolver {
 	private static final Log _log = LogFactoryUtil.getLog(
 		SecretResolverImpl.class);
 
-	@Reference
-	private GroupLocalService _groupLocalService;
+	private static final Snapshot<GroupLocalService>
+		_groupLocalServiceSnapshot = new Snapshot<>(
+			SecretResolverImpl.class, GroupLocalService.class);
+	private static final Snapshot<SettingsLocatorHelper>
+		_settingsLocatorHelperSnapshot = new Snapshot<>(
+			SecretResolverImpl.class, SettingsLocatorHelper.class);
 
 	private volatile KeyManagerConfiguration _keyManagerConfiguration;
 
@@ -656,8 +675,5 @@ public class SecretResolverImpl implements SecretResolver {
 
 	@Reference
 	private SecretManager _secretManager;
-
-	@Reference
-	private SettingsLocatorHelper _settingsLocatorHelper;
 
 }

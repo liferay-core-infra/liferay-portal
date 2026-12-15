@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
 import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
@@ -94,7 +95,17 @@ public class SecretResolverImplTest {
 				).build()));
 
 		ReflectionTestUtil.setFieldValue(
-			_secretResolverImpl, "_groupLocalService", _groupLocalService);
+			SecretResolverImpl.class, "_groupLocalServiceSnapshot",
+			new Snapshot<GroupLocalService>(
+				SecretResolverImpl.class, GroupLocalService.class) {
+
+				@Override
+				public GroupLocalService get() {
+					return _groupLocalService;
+				}
+
+			});
+
 		ReflectionTestUtil.setFieldValue(
 			_secretResolverImpl, "_keyManagerProfileRegistry",
 			_keyManagerProfileRegistry);
@@ -102,9 +113,18 @@ public class SecretResolverImplTest {
 			_secretResolverImpl, "_portalCache", _portalCache);
 		ReflectionTestUtil.setFieldValue(
 			_secretResolverImpl, "_secretManager", _secretManager);
+
 		ReflectionTestUtil.setFieldValue(
-			_secretResolverImpl, "_settingsLocatorHelper",
-			_settingsLocatorHelper);
+			SecretResolverImpl.class, "_settingsLocatorHelperSnapshot",
+			new Snapshot<SettingsLocatorHelper>(
+				SecretResolverImpl.class, SettingsLocatorHelper.class) {
+
+				@Override
+				public SettingsLocatorHelper get() {
+					return _settingsLocatorHelper;
+				}
+
+			});
 	}
 
 	@Test
@@ -152,6 +172,7 @@ public class SecretResolverImplTest {
 		_testResolveWithSecretContextWhenPortletIsEmbedded();
 		_testResolveWithSecretContextWhenPortletIsUserPortlet();
 		_testResolveWithSecretContextWhenSecretContextIsPortalPreferences();
+		_testResolveWithSecretContextWhenSettingsLocatorHelperIsUnavailable();
 		_testResolveWithSecretContextWhenSettingsLocatorIsGroup();
 		_testResolveWithSecretContextWhenSettingsLocatorIsPortletInstance();
 		_testResolveWithSecretContextWhenSettingsLocatorIsSystem();
@@ -1123,6 +1144,30 @@ public class SecretResolverImplTest {
 				"preference/portal/", RandomTestUtil.randomLong(),
 				StringPool.SLASH, key),
 			secretContext);
+	}
+
+	private void _testResolveWithSecretContextWhenSettingsLocatorHelperIsUnavailable()
+		throws Exception {
+
+		SettingsLocatorHelper settingsLocatorHelper = _settingsLocatorHelper;
+
+		try {
+			_settingsLocatorHelper = null;
+
+			String configurationPid = RandomTestUtil.randomString();
+			String key = RandomTestUtil.randomString();
+
+			_assertResolve(
+				RandomTestUtil.randomLong(),
+				StringBundler.concat(
+					"config/", configurationPid, "/system/0/", key),
+				CompanyConstants.SYSTEM,
+				SecretContextFactory.fromSettings(
+					key, new SystemSettingsLocator(configurationPid)));
+		}
+		finally {
+			_settingsLocatorHelper = settingsLocatorHelper;
+		}
 	}
 
 	private void _testResolveWithSecretContextWhenSettingsLocatorIsGroup()

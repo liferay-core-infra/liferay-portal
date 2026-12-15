@@ -1300,7 +1300,10 @@ public class ObjectDefinitionLocalServiceImpl
 
 		long oldObjectFolderId = objectDefinition.getObjectFolderId();
 
-		objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		if (Validator.isNotNull(externalReferenceCode)) {
+			objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		}
+
 		objectDefinition.setObjectFolderId(
 			_getObjectFolderId(
 				objectDefinition.getCompanyId(), objectFolderId));
@@ -2762,7 +2765,10 @@ public class ObjectDefinitionLocalServiceImpl
 				accountEntryRestrictedObjectFieldId, true);
 		}
 
-		objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		if (Validator.isNotNull(externalReferenceCode)) {
+			objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		}
+
 		objectDefinition.setAccountEntryRestrictedObjectFieldId(
 			accountEntryRestrictedObjectFieldId);
 		objectDefinition.setDescriptionObjectFieldId(descriptionObjectFieldId);

@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.audit.AuditRouter;
 import com.liferay.portal.kernel.events.Action;
 import com.liferay.portal.kernel.events.ActionException;
 import com.liferay.portal.kernel.events.LifecycleAction;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.servlet.filters.invoker.InvokerFilterChain;
 import com.liferay.portal.kernel.util.Portal;
@@ -79,16 +78,11 @@ public class LoginPostAction extends Action {
 			User.class.getName(), String.valueOf(user.getUserId()),
 			EventTypes.LOGIN);
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				user.getCompanyId(), "LPD-113659")) {
-
-			auditMessage.setUserAccountEntryIds(
-				TransformUtil.transformToLongArray(
-					_accountEntryUserRelLocalService.
-						getAccountEntryUserRelsByAccountUserId(
-							user.getUserId()),
-					AccountEntryUserRel::getAccountEntryId));
-		}
+		auditMessage.setUserAccountEntryIds(
+			TransformUtil.transformToLongArray(
+				_accountEntryUserRelLocalService.
+					getAccountEntryUserRelsByAccountUserId(user.getUserId()),
+				AccountEntryUserRel::getAccountEntryId));
 
 		_auditRouter.route(auditMessage);
 	}

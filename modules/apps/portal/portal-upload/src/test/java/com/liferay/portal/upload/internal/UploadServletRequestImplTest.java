@@ -7,6 +7,7 @@ package com.liferay.portal.upload.internal;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.servlet.ServletInputStreamAdapter;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.upload.FileItem;
 import com.liferay.portal.kernel.upload.UploadException;
@@ -14,6 +15,7 @@ import com.liferay.portal.kernel.upload.configuration.UploadServletRequestConfig
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.ProgressTracker;
 import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -25,13 +27,18 @@ import com.liferay.portal.util.FastDateFormatFactoryImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import org.junit.After;
@@ -140,6 +147,66 @@ public class UploadServletRequestImplTest {
 	}
 
 	@Test
+	public void testDeletesTempFileWhenParsingThrowsRuntimeException()
+		throws Exception {
+
+		Mockito.when(
+			_httpServletRequest.getContentLength()
+		).thenReturn(
+			Integer.MAX_VALUE
+		);
+
+		Mockito.when(
+			_httpServletRequest.getInputStream()
+		).thenReturn(
+			new ServletInputStreamAdapter(
+				new ByteArrayInputStream(_VALUE.getBytes()))
+		);
+
+		HttpSession httpSession = Mockito.mock(HttpSession.class);
+
+		Mockito.when(
+			httpSession.getAttribute(ProgressTracker.PERCENT)
+		).thenThrow(
+			new IllegalStateException()
+		);
+
+		Mockito.when(
+			_httpServletRequest.getSession()
+		).thenReturn(
+			httpSession
+		);
+
+		AtomicReference<File> tempFileAtomicReference = new AtomicReference<>();
+
+		Assert.assertThrows(
+			IllegalStateException.class,
+			() -> _createUploadServletRequestImpl(
+				_MAX_SIZE,
+				(httpServletRequest, location, fileSizeThreshold) -> {
+					try {
+						InputStream inputStream =
+							httpServletRequest.getInputStream();
+
+						tempFileAtomicReference.set(
+							ReflectionTestUtil.getFieldValue(
+								inputStream, "_tempFile"));
+
+						inputStream.read(new byte[1], 0, 1);
+					}
+					catch (IOException ioException) {
+						throw new UploadException(ioException);
+					}
+
+					return Collections.emptyList();
+				}));
+
+		File tempFile = tempFileAtomicReference.get();
+
+		Assert.assertFalse(tempFile.exists());
+	}
+
+	@Test
 	public void testSort() {
 		List<FileItem> sortedFileItems = ReflectionTestUtil.invoke(
 			new UploadServletRequestImpl(
@@ -212,12 +279,18 @@ public class UploadServletRequestImplTest {
 			long maxSize, FileItem... fileItems)
 		throws Exception {
 
+		return _createUploadServletRequestImpl(
+			maxSize,
+			(httpServletRequest, location, fileSizeThreshold) -> Arrays.asList(
+				fileItems));
+	}
+
+	private UploadServletRequestImpl _createUploadServletRequestImpl(
+			long maxSize, ServletFileUpload servletFileUpload)
+		throws Exception {
+
 		Snapshot<ServletFileUpload> snapshot = new Snapshot<>(
 			UploadServletRequestImpl.class, ServletFileUpload.class);
-
-		ServletFileUpload servletFileUpload =
-			(httpServletRequest, location, fileSizeThreshold) -> Arrays.asList(
-				fileItems);
 
 		ReflectionTestUtil.setFieldValue(
 			snapshot, "_serviceSupplier",

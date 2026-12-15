@@ -172,6 +172,13 @@ public class UploadServletRequestImpl
 				_fileParameters.put(fileItem.getFieldName(), fileItems);
 			}
 		}
+		catch (RuntimeException runtimeException) {
+			if (liferayServletRequest != null) {
+				liferayServletRequest.cleanUp();
+			}
+
+			throw runtimeException;
+		}
 		catch (UploadException uploadException) {
 			httpServletRequest.setAttribute(
 				WebKeys.UPLOAD_EXCEPTION, uploadException);

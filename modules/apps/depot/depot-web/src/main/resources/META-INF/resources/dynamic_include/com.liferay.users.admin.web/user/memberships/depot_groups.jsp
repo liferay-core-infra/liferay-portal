@@ -99,13 +99,13 @@ currentURLObj.setParameter("historyKey", liferayPortletResponse.getNamespace() +
 		<c:if test="<%= depotAdminMembershipsDisplayContext.isDeletable() %>">
 			<liferay-ui:search-container-column-text>
 				<clay:button
-					aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(group.getDescriptiveName(locale))) %>'
+					aria-label='<%= LanguageUtil.format(request, "remove-x", group.getDescriptiveName(locale)) %>'
 					cssClass="lfr-portal-tooltip modify-link"
 					data-rowId="<%= group.getGroupId() %>"
 					displayType="unstyled"
 					icon="times-circle"
 					small="<%= true %>"
-					title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(group.getDescriptiveName(locale))) %>'
+					title='<%= LanguageUtil.format(request, "remove-x", group.getDescriptiveName(locale)) %>'
 				/>
 			</liferay-ui:search-container-column-text>
 		</c:if>

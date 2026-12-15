@@ -237,7 +237,7 @@ SitemapCompanyConfigurationDisplayContext sitemapCompanyConfigurationDisplayCont
 					<liferay-ui:search-container-column-text>
 						<c:if test="<%= !group.isGuest() %>">
 							<clay:button
-								aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(group.getDescriptiveName())) %>'
+								aria-label='<%= LanguageUtil.format(request, "remove-x", group.getDescriptiveName()) %>'
 								borderless="<%= true %>"
 								cssClass="lfr-portal-tooltip remove-button"
 								data-rowId="<%= group.getGroupId() %>"
@@ -245,7 +245,7 @@ SitemapCompanyConfigurationDisplayContext sitemapCompanyConfigurationDisplayCont
 								icon="times-circle"
 								monospaced="<%= true %>"
 								small="<%= true %>"
-								title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(group.getDescriptiveName())) %>'
+								title='<%= LanguageUtil.format(request, "remove-x", group.getDescriptiveName()) %>'
 								type="button"
 							/>
 						</c:if>
@@ -315,7 +315,7 @@ SitemapCompanyConfigurationDisplayContext sitemapCompanyConfigurationDisplayCont
 
 					<liferay-ui:search-container-column-text>
 						<clay:button
-							aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(objectDefinition.getLabel(locale))) %>'
+							aria-label='<%= LanguageUtil.format(request, "remove-x", objectDefinition.getLabel(locale)) %>'
 							borderless="<%= true %>"
 							cssClass="lfr-portal-tooltip remove-button"
 							data-rowId="<%= objectDefinition.getObjectDefinitionId() %>"
@@ -323,7 +323,7 @@ SitemapCompanyConfigurationDisplayContext sitemapCompanyConfigurationDisplayCont
 							icon="times-circle"
 							monospaced="<%= true %>"
 							small="<%= true %>"
-							title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(objectDefinition.getLabel(locale))) %>'
+							title='<%= LanguageUtil.format(request, "remove-x", objectDefinition.getLabel(locale)) %>'
 							type="button"
 						/>
 					</liferay-ui:search-container-column-text>

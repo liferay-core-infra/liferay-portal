@@ -56,7 +56,7 @@ DLBreadcrumbUtil.addPortletBreadcrumbEntries(ParamUtil.getString(request, "displ
 						href="<%= String.valueOf(dlSelectFolderDisplayContext.getRowPortletURL(curFolder, liferayPortletResponse)) %>"
 						icon="<%= dlSelectFolderDisplayContext.getIconCssClass(curFolder) %>"
 						label="<%= HtmlUtil.escape(curFolder.getName()) %>"
-						title="<%= HtmlUtil.escape(curFolder.getName()) %>"
+						title="<%= curFolder.getName() %>"
 					/>
 				</liferay-ui:search-container-column-text>
 

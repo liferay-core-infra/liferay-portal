@@ -91,13 +91,13 @@ currentURLObj.setParameter("historyKey", liferayPortletResponse.getNamespace() +
 		<c:if test="<%= !portletName.equals(myAccountPortletId) && !UserGroupMembershipPolicyUtil.isMembershipRequired((selUser != null) ? selUser.getUserId() : 0, userGroup.getUserGroupId()) %>">
 			<liferay-ui:search-container-column-text>
 				<clay:button
-					aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(userGroup.getName())) %>'
+					aria-label='<%= LanguageUtil.format(request, "remove-x", userGroup.getName()) %>'
 					cssClass="lfr-portal-tooltip modify-link"
 					data-rowId="<%= userGroup.getUserGroupId() %>"
 					displayType="unstyled"
 					icon="times-circle"
 					small="<%= true %>"
-					title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(userGroup.getName())) %>'
+					title='<%= LanguageUtil.format(request, "remove-x", userGroup.getName()) %>'
 				/>
 			</liferay-ui:search-container-column-text>
 		</c:if>

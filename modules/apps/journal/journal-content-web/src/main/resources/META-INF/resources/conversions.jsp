@@ -25,7 +25,7 @@ String viewMode = ParamUtil.getString(request, "viewMode");
 		</portlet:resourceURL>
 
 		<clay:link
-			aria-label='<%= LanguageUtil.format(request, "download-x-as-x", new Object[] {HtmlUtil.escape(articleDisplay.getTitle()), StringUtil.toUpperCase(HtmlUtil.escape(extension))}) %>'
+			aria-label='<%= LanguageUtil.format(request, "download-x-as-x", new Object[] {articleDisplay.getTitle(), StringUtil.toUpperCase(extension)}) %>'
 			borderless="<%= true %>"
 			displayType="secondary"
 			href="<%= exportArticleURL.toString() %>"

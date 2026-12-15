@@ -137,7 +137,7 @@ request.setAttribute("view.jsp-eventName", eventName);
 				%>
 
 				<clay:dropdown-actions
-					aria-label='<%= LanguageUtil.format(request, "show-more-options-for-x", HtmlUtil.escape(segmentsEntry.getName(locale))) %>'
+					aria-label='<%= LanguageUtil.format(request, "show-more-options-for-x", segmentsEntry.getName(locale)) %>'
 					dropdownItems="<%= segmentsEntryActionDropdownItemsProvider.getActionDropdownItems() %>"
 					propsTransformer="{SegmentsEntryDropdownDefaultPropsTransformer} from segments-web"
 				/>

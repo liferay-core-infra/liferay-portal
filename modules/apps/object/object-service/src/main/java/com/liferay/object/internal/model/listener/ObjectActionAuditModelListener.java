@@ -21,7 +21,9 @@ public class ObjectActionAuditModelListener
 	@Override
 	protected String[] getAttributeNames() {
 		return new String[] {
-			"active", "conditionExpression", "name", "parameters"
+			"active", "conditionExpression", "descriptionMap",
+			"errorMessageMap", "externalReferenceCode", "labelMap", "name",
+			"objectActionExecutorKey", "objectActionTriggerKey", "parameters"
 		};
 	}
 

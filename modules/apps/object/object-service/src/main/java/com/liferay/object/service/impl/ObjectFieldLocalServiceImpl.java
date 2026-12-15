@@ -1149,7 +1149,12 @@ public class ObjectFieldLocalServiceImpl
 				}
 			}
 
-			if (objectFieldSetting != null) {
+			if ((objectFieldSetting != null) ||
+				(newObjectField.isState() &&
+				 StringUtil.equals(
+					 oldObjectFieldSetting.getName(),
+					 ObjectFieldSettingConstants.NAME_STATE_FLOW))) {
+
 				continue;
 			}
 

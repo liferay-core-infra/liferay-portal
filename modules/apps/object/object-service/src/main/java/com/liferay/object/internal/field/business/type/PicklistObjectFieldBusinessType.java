@@ -248,7 +248,14 @@ public class PicklistObjectFieldBusinessType
 			return;
 		}
 
-		_objectStateFlowLocalService.addDefaultObjectStateFlow(newObjectField);
+		if (oldObjectField != null) {
+			_objectStateFlowLocalService.updateDefaultObjectStateFlow(
+				newObjectField, oldObjectField);
+		}
+		else {
+			_objectStateFlowLocalService.addDefaultObjectStateFlow(
+				newObjectField);
+		}
 	}
 
 	@Override

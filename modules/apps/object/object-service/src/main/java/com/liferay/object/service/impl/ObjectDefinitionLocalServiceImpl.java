@@ -2688,11 +2688,13 @@ public class ObjectDefinitionLocalServiceImpl
 			friendlyURLSeparator, objectDefinition.isModifiable(), name,
 			objectDefinition.getStorageType(), objectDefinition.isSystem());
 
-		long oldObjectFolderId = objectDefinition.getObjectFolderId();
+		long oldAccountEntryRestrictedObjectFieldId =
+			objectDefinition.getAccountEntryRestrictedObjectFieldId();
 		boolean oldActive = objectDefinition.isActive();
 		String oldClassName = objectDefinition.getClassName();
 		boolean oldEnableObjectEntrySubscription =
 			objectDefinition.isEnableObjectEntrySubscription();
+		long oldObjectFolderId = objectDefinition.getObjectFolderId();
 
 		boolean addSystemObjectFields = false;
 
@@ -2752,10 +2754,13 @@ public class ObjectDefinitionLocalServiceImpl
 		_validateWorkflowDefinitionLinks(
 			objectDefinitionSettings, scope, workflowDefinitionLinks);
 
-		if (objectDefinition.getAccountEntryRestrictedObjectFieldId() != 0) {
+		if ((oldAccountEntryRestrictedObjectFieldId != 0) &&
+			(!accountEntryRestricted ||
+			 (oldAccountEntryRestrictedObjectFieldId !=
+				 accountEntryRestrictedObjectFieldId))) {
+
 			_objectFieldLocalService.updateRequired(
-				objectDefinition.getAccountEntryRestrictedObjectFieldId(),
-				false);
+				oldAccountEntryRestrictedObjectFieldId, false);
 		}
 
 		if (accountEntryRestricted &&

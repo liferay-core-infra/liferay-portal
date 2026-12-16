@@ -75,6 +75,10 @@ public class UploadServletRequestImpl
 
 	@Override
 	public void cleanUp() {
+		for (FileItem fileItem : _fileItems) {
+			fileItem.delete();
+		}
+
 		if ((_fileParameters != null) && !_fileParameters.isEmpty()) {
 			for (FileItem[] liferayFileItems : _fileParameters.values()) {
 				for (FileItem liferayFileItem : liferayFileItems) {
@@ -431,6 +435,8 @@ public class UploadServletRequestImpl
 			List<FileItem> fileItemsList = servletFileUpload.parseRequest(
 				_liferayServletRequest, location, fileSizeThreshold);
 
+			_fileItems = fileItemsList;
+
 			_liferayServletRequest.setFinishedReadingOriginalStream(true);
 
 			int contentLength = httpServletRequest.getContentLength();
@@ -592,6 +598,7 @@ public class UploadServletRequestImpl
 		_servletFileUploadSnapshot = new Snapshot<>(
 			UploadServletRequestImpl.class, ServletFileUpload.class);
 
+	private List<FileItem> _fileItems = Collections.emptyList();
 	private final Map<String, FileItem[]> _fileParameters;
 	private LiferayServletRequest _liferayServletRequest;
 	private final Map<String, List<String>> _regularParameters;

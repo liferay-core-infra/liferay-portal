@@ -9,9 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upload.FileItem;
 import com.liferay.portal.kernel.upload.UploadPortletRequest;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.osgi.web.portlet.container.test.util.PortletContainerTestUtil;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.upload.LiferayServletRequest;
 import com.liferay.portal.upload.test.util.UploadTestUtil;
@@ -56,8 +54,8 @@ public class UploadPortletRequestWhenCreatingFromMainConstructorTest {
 
 		UploadPortletRequest uploadPortletRequest =
 			UploadTestUtil.createUploadPortletRequest(
-				_portal.getUploadServletRequest(httpServletRequest), null,
-				_portletNamespace);
+				UploadTestUtil.createUploadServletRequest(httpServletRequest),
+				null, _portletNamespace);
 
 		Map<String, FileItem[]> multipartParameterMap =
 			uploadPortletRequest.getMultipartParameterMap();
@@ -76,9 +74,6 @@ public class UploadPortletRequestWhenCreatingFromMainConstructorTest {
 
 	private static final byte[] _BYTES =
 		"Enterprise. Open Source. For Life.".getBytes();
-
-	@Inject
-	private Portal _portal;
 
 	private String _portletNamespace;
 

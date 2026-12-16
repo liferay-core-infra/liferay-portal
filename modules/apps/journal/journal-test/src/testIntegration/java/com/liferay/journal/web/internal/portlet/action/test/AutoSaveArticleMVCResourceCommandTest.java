@@ -394,7 +394,7 @@ public class AutoSaveArticleMVCResourceCommandTest {
 								mockLiferayResourceRequest);
 
 						return UploadTestUtil.createUploadPortletRequest(
-							_portal.getUploadServletRequest(
+							UploadTestUtil.createUploadServletRequest(
 								liferayPortletRequest.getHttpServletRequest()),
 							liferayPortletRequest,
 							_portal.getPortletNamespace(

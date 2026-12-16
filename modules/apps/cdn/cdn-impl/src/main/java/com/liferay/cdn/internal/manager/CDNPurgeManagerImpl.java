@@ -7,7 +7,6 @@ package com.liferay.cdn.internal.manager;
 
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.configuration.CDNPurgeManagerConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
 import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProviderRegistry;
 import com.liferay.cdn.manager.CDNPurgeManager;
@@ -54,8 +53,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -108,15 +107,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext)
-		throws ConfigurationException {
-
-		CDNPurgeManagerConfiguration cdnPurgeManagerConfiguration =
-			_configurationProvider.getSystemConfiguration(
-				CDNPurgeManagerConfiguration.class);
-
-		_scheduledExecutorService = new ScheduledThreadPoolExecutor(
-			Math.max(1, cdnPurgeManagerConfiguration.purgeThreadPoolSize()),
+	protected void activate(BundleContext bundleContext) {
+		_scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(
 			new NamedThreadFactory(
 				CDNPurgeManagerImpl.class.getName(), Thread.NORM_PRIORITY,
 				CDNPurgeManagerImpl.class.getClassLoader()));
@@ -508,10 +500,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	private void _schedule(
 		long delay, UnsafeRunnable<Exception> unsafeRunnable) {
-
-		if (_scheduledExecutorService.isShutdown()) {
-			return;
-		}
 
 		_scheduledExecutorService.schedule(
 			() -> {

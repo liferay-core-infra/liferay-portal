@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.upload.UploadPortletRequest;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.upload.UploadPortletRequestImpl;
+import com.liferay.portal.upload.UploadServletRequestImpl;
 
 import jakarta.portlet.PortletRequest;
 
@@ -33,6 +34,17 @@ public class UploadTestUtil {
 	}
 
 	public static UploadServletRequest createUploadServletRequest(
+		HttpServletRequest httpServletRequest) {
+
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(httpServletRequest);
+
+		uploadServletRequestImpl.parse(0, null);
+
+		return uploadServletRequestImpl;
+	}
+
+	public static UploadServletRequest createUploadServletRequest(
 		HttpServletRequest httpServletRequest,
 		Map<String, FileItem[]> fileParameters,
 		Map<String, List<String>> regularParameters) {
@@ -44,9 +56,6 @@ public class UploadTestUtil {
 			ReflectionTestUtil.setFieldValue(
 				uploadServletRequest, "_fileParameters", fileParameters);
 		}
-
-		ReflectionTestUtil.setFieldValue(
-			uploadServletRequest, "_liferayServletRequest", null);
 
 		if (regularParameters != null) {
 			ReflectionTestUtil.setFieldValue(

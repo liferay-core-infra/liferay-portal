@@ -86,7 +86,7 @@ public class AddTempAttachmentMVCActionCommandTest {
 							(PortletRequest)args[0]);
 
 					return UploadTestUtil.createUploadPortletRequest(
-						_portal.getUploadServletRequest(
+						UploadTestUtil.createUploadServletRequest(
 							liferayPortletRequest.getHttpServletRequest()),
 						liferayPortletRequest,
 						_portal.getPortletNamespace(

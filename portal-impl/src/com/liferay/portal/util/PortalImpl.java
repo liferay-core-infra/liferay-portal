@@ -5211,8 +5211,12 @@ public class PortalImpl implements Portal {
 			currentHttpServletRequest = httpServletRequestWrapper;
 		}
 
-		return new UploadServletRequestImpl(
-			currentHttpServletRequest, fileSizeThreshold, location);
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(currentHttpServletRequest);
+
+		uploadServletRequestImpl.parse(fileSizeThreshold, location);
+
+		return uploadServletRequestImpl;
 	}
 
 	@Override

@@ -51,144 +51,7 @@ public class UploadServletRequestImpl
 	extends HttpServletRequestWrapper implements UploadServletRequest {
 
 	public UploadServletRequestImpl(HttpServletRequest httpServletRequest) {
-		this(httpServletRequest, 0, null);
-	}
-
-	public UploadServletRequestImpl(
-		HttpServletRequest httpServletRequest, int fileSizeThreshold,
-		String location) {
-
-		super(httpServletRequest);
-
-		_fileParameters = new LinkedHashMap<>();
-		_regularParameters = new LinkedHashMap<>();
-
-		LiferayServletRequest liferayServletRequest = null;
-
-		try {
-			HttpSession httpSession = httpServletRequest.getSession();
-
-			httpSession.removeAttribute(ProgressTracker.PERCENT);
-
-			ServletFileUpload servletFileUpload =
-				_servletFileUploadSnapshot.get();
-
-			liferayServletRequest = new LiferayServletRequest(
-				httpServletRequest);
-
-			location = GetterUtil.getString(
-				location,
-				UploadServletRequestConfigurationProviderUtil.getTempDir());
-
-			List<FileItem> fileItemsList = servletFileUpload.parseRequest(
-				liferayServletRequest, location, fileSizeThreshold);
-
-			liferayServletRequest.setFinishedReadingOriginalStream(true);
-
-			int contentLength = httpServletRequest.getContentLength();
-			long uploadServletRequestImplMaxSize =
-				UploadServletRequestConfigurationProviderUtil.
-					getMaxSizeWithPadding();
-			long uploadServletRequestImplSize = 0;
-
-			if ((uploadServletRequestImplMaxSize > 0) &&
-				((contentLength == -1) ||
-				 (contentLength > uploadServletRequestImplMaxSize))) {
-
-				fileItemsList = _sort(fileItemsList);
-			}
-
-			for (FileItem fileItem : fileItemsList) {
-				if (uploadServletRequestImplMaxSize > 0) {
-					long itemSize = fileItem.getSize();
-
-					if ((uploadServletRequestImplSize + itemSize) >
-							uploadServletRequestImplMaxSize) {
-
-						UploadException uploadException = new UploadException(
-							StringBundler.concat(
-								"Request reached the maximum permitted size ",
-								"of ", uploadServletRequestImplMaxSize,
-								" bytes"));
-
-						uploadException.setExceededUploadRequestSizeLimit(true);
-
-						httpServletRequest.setAttribute(
-							WebKeys.UPLOAD_EXCEPTION, uploadException);
-
-						fileItem.delete();
-
-						continue;
-					}
-
-					uploadServletRequestImplSize += itemSize;
-				}
-
-				if (fileItem.isFormField()) {
-					String fieldName = fileItem.getFieldName();
-
-					List<String> values = _regularParameters.computeIfAbsent(
-						fieldName, key -> new ArrayList<>());
-
-					if (fileItem.getSize() > FileItem.THRESHOLD_SIZE) {
-						UploadException uploadException = new UploadException(
-							StringBundler.concat(
-								"The field ", fieldName,
-								" exceeds its maximum permitted size of ",
-								FileItem.THRESHOLD_SIZE, " bytes"));
-
-						uploadException.setExceededLiferayFileItemSizeLimit(
-							true);
-
-						httpServletRequest.setAttribute(
-							WebKeys.UPLOAD_EXCEPTION, uploadException);
-					}
-
-					values.add(fileItem.getString());
-
-					fileItem.delete();
-
-					continue;
-				}
-
-				FileItem[] fileItems = _fileParameters.get(
-					fileItem.getFieldName());
-
-				if (fileItems == null) {
-					fileItems = new FileItem[] {fileItem};
-				}
-				else {
-					FileItem[] newFileItems =
-						new FileItem[fileItems.length + 1];
-
-					System.arraycopy(
-						fileItems, 0, newFileItems, 0, fileItems.length);
-
-					newFileItems[newFileItems.length - 1] = fileItem;
-
-					fileItems = newFileItems;
-				}
-
-				_fileParameters.put(fileItem.getFieldName(), fileItems);
-			}
-		}
-		catch (UploadException uploadException) {
-			httpServletRequest.setAttribute(
-				WebKeys.UPLOAD_EXCEPTION, uploadException);
-
-			Throwable throwable = uploadException.getCause();
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(throwable);
-			}
-			else if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to parse upload request: " +
-						throwable.getMessage());
-			}
-		}
-
-		_liferayServletRequest = liferayServletRequest;
+		this(httpServletRequest, null, null);
 	}
 
 	public UploadServletRequestImpl(
@@ -208,8 +71,6 @@ public class UploadServletRequestImpl
 		if (regularParameters != null) {
 			_regularParameters.putAll(regularParameters);
 		}
-
-		_liferayServletRequest = null;
 	}
 
 	@Override
@@ -545,6 +406,137 @@ public class UploadServletRequestImpl
 		return null;
 	}
 
+	public void parse(int fileSizeThreshold, String location) {
+		if (_liferayServletRequest != null) {
+			return;
+		}
+
+		HttpServletRequest httpServletRequest =
+			(HttpServletRequest)getRequest();
+
+		_liferayServletRequest = new LiferayServletRequest(httpServletRequest);
+
+		try {
+			HttpSession httpSession = httpServletRequest.getSession();
+
+			httpSession.removeAttribute(ProgressTracker.PERCENT);
+
+			location = GetterUtil.getString(
+				location,
+				UploadServletRequestConfigurationProviderUtil.getTempDir());
+
+			ServletFileUpload servletFileUpload =
+				_servletFileUploadSnapshot.get();
+
+			List<FileItem> fileItemsList = servletFileUpload.parseRequest(
+				_liferayServletRequest, location, fileSizeThreshold);
+
+			_liferayServletRequest.setFinishedReadingOriginalStream(true);
+
+			int contentLength = httpServletRequest.getContentLength();
+			long uploadServletRequestImplMaxSize =
+				UploadServletRequestConfigurationProviderUtil.
+					getMaxSizeWithPadding();
+			long uploadServletRequestImplSize = 0;
+
+			if ((uploadServletRequestImplMaxSize > 0) &&
+				((contentLength == -1) ||
+				 (contentLength > uploadServletRequestImplMaxSize))) {
+
+				fileItemsList = _sort(fileItemsList);
+			}
+
+			for (FileItem fileItem : fileItemsList) {
+				if (uploadServletRequestImplMaxSize > 0) {
+					long itemSize = fileItem.getSize();
+
+					if ((uploadServletRequestImplSize + itemSize) >
+							uploadServletRequestImplMaxSize) {
+
+						UploadException uploadException = new UploadException(
+							StringBundler.concat(
+								"Request reached the maximum permitted size ",
+								"of ", uploadServletRequestImplMaxSize,
+								" bytes"));
+
+						uploadException.setExceededUploadRequestSizeLimit(true);
+
+						httpServletRequest.setAttribute(
+							WebKeys.UPLOAD_EXCEPTION, uploadException);
+
+						fileItem.delete();
+
+						continue;
+					}
+
+					uploadServletRequestImplSize += itemSize;
+				}
+
+				if (fileItem.isFormField()) {
+					String fieldName = fileItem.getFieldName();
+
+					List<String> values = _regularParameters.computeIfAbsent(
+						fieldName, key -> new ArrayList<>());
+
+					if (fileItem.getSize() > FileItem.THRESHOLD_SIZE) {
+						UploadException uploadException = new UploadException(
+							StringBundler.concat(
+								"The field ", fieldName,
+								" exceeds its maximum permitted size of ",
+								FileItem.THRESHOLD_SIZE, " bytes"));
+
+						uploadException.setExceededLiferayFileItemSizeLimit(
+							true);
+
+						httpServletRequest.setAttribute(
+							WebKeys.UPLOAD_EXCEPTION, uploadException);
+					}
+
+					values.add(fileItem.getString());
+
+					fileItem.delete();
+
+					continue;
+				}
+
+				FileItem[] fileItems = _fileParameters.get(
+					fileItem.getFieldName());
+
+				if (fileItems == null) {
+					fileItems = new FileItem[] {fileItem};
+				}
+				else {
+					FileItem[] newFileItems =
+						new FileItem[fileItems.length + 1];
+
+					System.arraycopy(
+						fileItems, 0, newFileItems, 0, fileItems.length);
+
+					newFileItems[newFileItems.length - 1] = fileItem;
+
+					fileItems = newFileItems;
+				}
+
+				_fileParameters.put(fileItem.getFieldName(), fileItems);
+			}
+		}
+		catch (UploadException uploadException) {
+			httpServletRequest.setAttribute(
+				WebKeys.UPLOAD_EXCEPTION, uploadException);
+
+			Throwable throwable = uploadException.getCause();
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(throwable);
+			}
+			else if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to parse upload request: " +
+						throwable.getMessage());
+			}
+		}
+	}
+
 	protected InputStream getInputStream(
 			FileItem liferayFileItem, boolean deleteOnClose)
 		throws IOException {
@@ -601,7 +593,7 @@ public class UploadServletRequestImpl
 			UploadServletRequestImpl.class, ServletFileUpload.class);
 
 	private final Map<String, FileItem[]> _fileParameters;
-	private final LiferayServletRequest _liferayServletRequest;
+	private LiferayServletRequest _liferayServletRequest;
 	private final Map<String, List<String>> _regularParameters;
 
 	private static class GroupedFileItems

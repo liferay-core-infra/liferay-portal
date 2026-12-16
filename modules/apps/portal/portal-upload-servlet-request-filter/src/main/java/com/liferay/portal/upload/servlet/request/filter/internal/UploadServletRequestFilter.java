@@ -11,9 +11,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.portlet.PortletInstanceFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.PortletLocalService;
-import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
-import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -46,16 +44,7 @@ public class UploadServletRequestFilter extends BasePortalFilter {
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse) {
 
-		String contentType = httpServletRequest.getHeader(
-			HttpHeaders.CONTENT_TYPE);
-
-		if ((contentType != null) &&
-			contentType.startsWith(ContentTypes.MULTIPART_FORM_DATA)) {
-
-			return true;
-		}
-
-		return false;
+		return _portal.isMultipartRequest(httpServletRequest);
 	}
 
 	@Override

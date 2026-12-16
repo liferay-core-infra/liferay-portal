@@ -5788,13 +5788,8 @@ public class PortalImpl implements Portal {
 		String contentType = httpServletRequest.getHeader(
 			HttpHeaders.CONTENT_TYPE);
 
-		if ((contentType != null) &&
-			contentType.startsWith(ContentTypes.MULTIPART_FORM_DATA)) {
-
-			return true;
-		}
-
-		return false;
+		return StringUtil.startsWith(
+			contentType, ContentTypes.MULTIPART_FORM_DATA);
 	}
 
 	@Override

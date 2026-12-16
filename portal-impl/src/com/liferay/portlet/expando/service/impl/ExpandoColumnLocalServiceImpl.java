@@ -18,6 +18,7 @@ import com.liferay.expando.kernel.model.adapter.StagedExpandoColumn;
 import com.liferay.expando.kernel.service.ExpandoValueLocalService;
 import com.liferay.expando.kernel.service.persistence.ExpandoTablePersistence;
 import com.liferay.exportimport.kernel.lar.StagedModelType;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanReference;
@@ -30,6 +31,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.SystemEventLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 import com.liferay.portlet.expando.model.impl.ExpandoValueImpl;
@@ -324,6 +326,17 @@ public class ExpandoColumnLocalServiceImpl
 
 		if (Validator.isNull(name)) {
 			throw new ColumnNameException("Name is null");
+		}
+
+		int index = StringUtil.indexOfAny(
+			name,
+			new char[] {
+				CharPool.GREATER_THAN, CharPool.LESS_THAN, CharPool.QUOTE
+			});
+
+		if (index != -1) {
+			throw new ColumnNameException(
+				"Name contains invalid character " + name.charAt(index));
 		}
 
 		ExpandoColumn column = expandoColumnPersistence.fetchByT_N(

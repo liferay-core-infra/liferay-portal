@@ -611,10 +611,10 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			return;
 		}
 
-		long delay = 0;
+		long delay;
 
 		if (retryAfterMillis > 0) {
-			delay = Math.min(retryAfterMillis, 60000);
+			delay = Math.min(retryAfterMillis, _RETRY_AFTER_MAX_MS);
 		}
 		else {
 			delay = _RETRY_DELAY_MS << attempt;
@@ -656,6 +656,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private static final int _COALESCE_WINDOWS_COUNT_MAX = 5;
+
+	private static final long _RETRY_AFTER_MAX_MS = 60000;
 
 	private static final int _RETRY_COUNT_MAX = 3;
 

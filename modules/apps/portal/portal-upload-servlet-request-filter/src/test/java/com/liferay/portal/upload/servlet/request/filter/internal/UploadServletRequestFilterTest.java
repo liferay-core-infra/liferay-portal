@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.portal.upload.UploadServletRequestImpl;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -22,6 +23,7 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
@@ -69,7 +71,44 @@ public class UploadServletRequestFilterTest {
 	}
 
 	@Test
-	public void testProcessFilterDoesNotUsePortletMultipartLocation()
+	public void testProcessFilter() throws Exception {
+		_testProcessFilterCleansUpWhenParseThrowsError();
+		_testProcessFilterDoesNotUsePortletMultipartLocation();
+	}
+
+	private void _testProcessFilterCleansUpWhenParseThrowsError() {
+		HttpServletRequest httpServletRequest = Mockito.mock(
+			HttpServletRequest.class);
+
+		UploadServletRequestImpl uploadServletRequestImpl = Mockito.mock(
+			UploadServletRequestImpl.class);
+
+		Mockito.doThrow(
+			new OutOfMemoryError()
+		).when(
+			uploadServletRequestImpl
+		).parse(
+			0, null
+		);
+
+		Mockito.when(
+			_portal.getUploadServletRequest(httpServletRequest)
+		).thenReturn(
+			uploadServletRequestImpl
+		);
+
+		Assert.assertThrows(
+			OutOfMemoryError.class,
+			() -> _uploadServletRequestFilter.processFilter(
+				httpServletRequest, Mockito.mock(HttpServletResponse.class),
+				Mockito.mock(FilterChain.class)));
+
+		Mockito.verify(
+			uploadServletRequestImpl
+		).cleanUp();
+	}
+
+	private void _testProcessFilterDoesNotUsePortletMultipartLocation()
 		throws Exception {
 
 		String portletId = RandomTestUtil.randomString();
@@ -106,14 +145,13 @@ public class UploadServletRequestFilterTest {
 			RandomTestUtil.randomString()
 		);
 
-		UploadServletRequest uploadServletRequest = Mockito.mock(
-			UploadServletRequest.class);
+		UploadServletRequestImpl uploadServletRequestImpl = Mockito.mock(
+			UploadServletRequestImpl.class);
 
 		Mockito.when(
-			_portal.getUploadServletRequest(
-				httpServletRequest, fileSizeThreshold, null)
+			_portal.getUploadServletRequest(httpServletRequest)
 		).thenReturn(
-			uploadServletRequest
+			uploadServletRequestImpl
 		);
 
 		try (MockedStatic<PortletInstanceFactoryUtil> mockedStatic =
@@ -143,9 +181,15 @@ public class UploadServletRequestFilterTest {
 		}
 
 		Mockito.verify(
-			_portal
-		).getUploadServletRequest(
-			httpServletRequest, fileSizeThreshold, null
+			httpServletRequest
+		).setAttribute(
+			UploadServletRequest.class.getName(), uploadServletRequestImpl
+		);
+
+		Mockito.verify(
+			uploadServletRequestImpl
+		).parse(
+			fileSizeThreshold, null
 		);
 	}
 

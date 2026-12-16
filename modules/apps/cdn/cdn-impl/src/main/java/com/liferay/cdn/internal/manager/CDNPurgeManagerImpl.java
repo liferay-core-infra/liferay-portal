@@ -549,7 +549,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			" from the CDN of company ", companyId);
 
 		Exception exception1 = null;
-		long retryAfterMillis = 0;
 
 		try {
 			CDNPurgeResponse cdnPurgeResponse = null;
@@ -580,8 +579,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 				return;
 			}
-
-			retryAfterMillis = cdnPurgeResponse.getRetryAfterMillis();
 		}
 		catch (Exception exception2) {
 			exception1 = exception2;
@@ -598,14 +595,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			return;
 		}
 
-		long delay;
-
-		if (retryAfterMillis > 0) {
-			delay = Math.min(retryAfterMillis, _RETRY_AFTER_MAX_MS);
-		}
-		else {
-			delay = _RETRY_DELAY_MS << attempt;
-		}
+		long delay = _RETRY_DELAY_MS << attempt;
 
 		if (_log.isWarnEnabled()) {
 			String retryMessage = StringBundler.concat(
@@ -639,8 +629,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private static final int _COALESCE_WINDOWS_COUNT_MAX = 5;
-
-	private static final long _RETRY_AFTER_MAX_MS = 60000;
 
 	private static final int _RETRY_COUNT_MAX = 3;
 

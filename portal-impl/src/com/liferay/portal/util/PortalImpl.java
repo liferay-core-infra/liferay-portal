@@ -5212,6 +5212,11 @@ public class PortalImpl implements Portal {
 		return new UploadServletRequestImpl(currentHttpServletRequest);
 	}
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 *             #getUploadServletRequest(HttpServletRequest)}
+	 */
+	@Deprecated
 	@Override
 	public UploadServletRequest getUploadServletRequest(
 		HttpServletRequest httpServletRequest, int fileSizeThreshold,

@@ -1534,6 +1534,11 @@ public class PortalUtil {
 		return _portal.getUploadServletRequest(httpServletRequest);
 	}
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 *             #getUploadServletRequest(HttpServletRequest)}
+	 */
+	@Deprecated
 	public static UploadServletRequest getUploadServletRequest(
 		HttpServletRequest httpServletRequest, int fileSizeThreshold,
 		String location) {

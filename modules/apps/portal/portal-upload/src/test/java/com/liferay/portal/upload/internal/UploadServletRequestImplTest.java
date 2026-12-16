@@ -7,6 +7,7 @@ package com.liferay.portal.upload.internal;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.servlet.ServletInputStreamAdapter;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.upload.FileItem;
 import com.liferay.portal.kernel.upload.UploadException;
@@ -14,6 +15,7 @@ import com.liferay.portal.kernel.upload.configuration.UploadServletRequestConfig
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.ProgressTracker;
 import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -25,11 +27,15 @@ import com.liferay.portal.util.FastDateFormatFactoryImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -89,6 +95,103 @@ public class UploadServletRequestImplTest {
 	@After
 	public void tearDown() {
 		FileUtil.deltree(_tempDir);
+	}
+
+	@Test
+	public void testCleanUpDeletesFileItemsWhenParseThrowsError()
+		throws Exception {
+
+		FileItem fileItem = Mockito.mock(FileItem.class);
+
+		Mockito.when(
+			fileItem.getSize()
+		).thenThrow(
+			new OutOfMemoryError()
+		);
+
+		LiferayFileItem liferayFileItem = _createLiferayFileItem(false, _VALUE);
+
+		File tempFile = liferayFileItem.getTempFile();
+
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(_httpServletRequest);
+
+		Assert.assertThrows(
+			OutOfMemoryError.class,
+			() -> _parse(
+				_MAX_SIZE,
+				(httpServletRequest, location, fileSizeThreshold) ->
+					Arrays.asList(fileItem, liferayFileItem),
+				uploadServletRequestImpl));
+
+		Assert.assertTrue(tempFile.exists());
+
+		uploadServletRequestImpl.cleanUp();
+
+		Assert.assertFalse(tempFile.exists());
+	}
+
+	@Test
+	public void testCleanUpDeletesTempFileWhenParseThrowsRuntimeException()
+		throws Exception {
+
+		HttpSession httpSession = Mockito.mock(HttpSession.class);
+
+		Mockito.when(
+			httpSession.getAttribute(ProgressTracker.PERCENT)
+		).thenThrow(
+			new IllegalStateException()
+		);
+
+		Mockito.when(
+			_httpServletRequest.getSession()
+		).thenReturn(
+			httpSession
+		);
+
+		Mockito.when(
+			_httpServletRequest.getInputStream()
+		).thenReturn(
+			new ServletInputStreamAdapter(
+				new ByteArrayInputStream(_VALUE.getBytes()))
+		);
+
+		Mockito.when(
+			_httpServletRequest.getContentLength()
+		).thenReturn(
+			Integer.MAX_VALUE
+		);
+
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(_httpServletRequest);
+
+		Assert.assertThrows(
+			IllegalStateException.class,
+			() -> _parse(
+				_MAX_SIZE,
+				(httpServletRequest, location, fileSizeThreshold) -> {
+					try {
+						InputStream inputStream =
+							httpServletRequest.getInputStream();
+
+						inputStream.read(new byte[1], 0, 1);
+					}
+					catch (IOException ioException) {
+						throw new UploadException(ioException);
+					}
+
+					return Collections.emptyList();
+				},
+				uploadServletRequestImpl));
+
+		File tempFile = ReflectionTestUtil.getFieldValue(
+			uploadServletRequestImpl.getInputStream(), "_tempFile");
+
+		Assert.assertTrue(tempFile.exists());
+
+		uploadServletRequestImpl.cleanUp();
+
+		Assert.assertFalse(tempFile.exists());
 	}
 
 	@Test
@@ -212,12 +315,34 @@ public class UploadServletRequestImplTest {
 			long maxSize, FileItem... fileItems)
 		throws Exception {
 
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(_httpServletRequest);
+
+		_parse(
+			maxSize,
+			(httpServletRequest, location, fileSizeThreshold) -> Arrays.asList(
+				fileItems),
+			uploadServletRequestImpl);
+
+		return uploadServletRequestImpl;
+	}
+
+	private FileItem _getFileItem(String fieldName, long size) {
+		FileItem fileItem = new LiferayFileItem(
+			fieldName, null, false, null, 0, null, null);
+
+		ReflectionTestUtil.setFieldValue(fileItem, "size", size);
+
+		return fileItem;
+	}
+
+	private void _parse(
+			long maxSize, ServletFileUpload servletFileUpload,
+			UploadServletRequestImpl uploadServletRequestImpl)
+		throws Exception {
+
 		Snapshot<ServletFileUpload> snapshot = new Snapshot<>(
 			UploadServletRequestImpl.class, ServletFileUpload.class);
-
-		ServletFileUpload servletFileUpload =
-			(httpServletRequest, location, fileSizeThreshold) -> Arrays.asList(
-				fileItems);
 
 		ReflectionTestUtil.setFieldValue(
 			snapshot, "_serviceSupplier",
@@ -238,17 +363,8 @@ public class UploadServletRequestImplTest {
 				maxSize
 			);
 
-			return new UploadServletRequestImpl(_httpServletRequest, 0, null);
+			uploadServletRequestImpl.parse(0, null);
 		}
-	}
-
-	private FileItem _getFileItem(String fieldName, long size) {
-		FileItem fileItem = new LiferayFileItem(
-			fieldName, null, false, null, 0, null, null);
-
-		ReflectionTestUtil.setFieldValue(fileItem, "size", size);
-
-		return fileItem;
 	}
 
 	private static final String _FIELD_NAME = "file";

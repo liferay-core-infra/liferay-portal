@@ -633,7 +633,7 @@ public class CDNPurgeManagerImplTest {
 
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeByCacheTagsWithOverlappingPurge() throws Exception {
+	public void testPurgeCompany() throws Exception {
 		Mockito.when(
 			_cdnProvider.purge(_COMPANY_ID)
 		).thenReturn(

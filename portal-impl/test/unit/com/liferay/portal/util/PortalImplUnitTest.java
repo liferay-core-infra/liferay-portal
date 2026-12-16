@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.security.auth.AlwaysAllowDoAsUser;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.DummyHttpServletResponse;
 import com.liferay.portal.kernel.servlet.DynamicServletRequest;
+import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.PersistentHttpServletRequestWrapper;
 import com.liferay.portal.kernel.servlet.PortalSessionThreadLocal;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -786,6 +787,21 @@ public class PortalImplUnitTest {
 		finally {
 			serviceRegistration.unregister();
 		}
+	}
+
+	@Test
+	public void testIsMultipartRequest() {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		Assert.assertFalse(
+			_portalImpl.isMultipartRequest(mockHttpServletRequest));
+
+		mockHttpServletRequest.addHeader(
+			HttpHeaders.CONTENT_TYPE, "Multipart/Form-Data; boundary=test");
+
+		Assert.assertTrue(
+			_portalImpl.isMultipartRequest(mockHttpServletRequest));
 	}
 
 	@Test

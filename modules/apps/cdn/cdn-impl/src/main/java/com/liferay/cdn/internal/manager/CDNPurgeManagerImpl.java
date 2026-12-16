@@ -13,7 +13,6 @@ import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
-import com.liferay.cdn.provider.CDNPurgeResponse;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
@@ -551,29 +550,26 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		Exception exception1 = null;
 
 		try {
-			CDNPurgeResponse cdnPurgeResponse = null;
+			int status = 0;
 
 			if (purgeAll) {
-				cdnPurgeResponse = currentCDNProvider.purgeAll(companyId);
+				status = currentCDNProvider.purgeAll(companyId);
 			}
 			else {
-				cdnPurgeResponse = currentCDNProvider.purgeByCacheTags(
+				status = currentCDNProvider.purgeByCacheTags(
 					cacheTags, companyId, softPurge);
 			}
 
-			int statusCode = cdnPurgeResponse.getStatusCode();
-
-			if ((statusCode >= HttpServletResponse.SC_OK) &&
-				(statusCode < HttpServletResponse.SC_MULTIPLE_CHOICES)) {
+			if ((status >= HttpServletResponse.SC_OK) &&
+				(status < HttpServletResponse.SC_MULTIPLE_CHOICES)) {
 
 				return;
 			}
 
-			message = StringBundler.concat(
-				message, " with status ", statusCode);
+			message = StringBundler.concat(message, " with status ", status);
 
-			if ((statusCode != _STATUS_CODE_TOO_MANY_REQUESTS) &&
-				(statusCode < HttpServletResponse.SC_INTERNAL_SERVER_ERROR)) {
+			if ((status != _STATUS_CODE_TOO_MANY_REQUESTS) &&
+				(status < HttpServletResponse.SC_INTERNAL_SERVER_ERROR)) {
 
 				_log.error(message);
 

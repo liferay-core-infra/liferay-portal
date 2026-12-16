@@ -13,7 +13,6 @@ import com.liferay.cdn.internal.cache.tag.provider.ClassedModelCDNCacheTagProvid
 import com.liferay.cdn.internal.provider.CDNProviderRegistryImpl;
 import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
-import com.liferay.cdn.provider.CDNPurgeResponse;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
@@ -150,7 +149,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		long plid = RandomTestUtil.randomLong();
@@ -184,7 +183,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		long groupId = RandomTestUtil.randomLong();
@@ -274,7 +273,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		long depotGroupId = RandomTestUtil.randomLong();
@@ -377,7 +376,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.when(
 			_cdnProvider.purgeAll(_COMPANY_ID)
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		_cdnPurgeManagerImpl.purgeByCacheTags(
@@ -411,7 +410,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		String cacheTag1 = RandomTestUtil.randomString();
@@ -468,7 +467,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean())
 		).thenReturn(
-			new CDNPurgeResponse(0, 503)
+			503
 		);
 
 		String cacheTag1 = RandomTestUtil.randomString();
@@ -495,9 +494,9 @@ public class CDNPurgeManagerImplTest {
 		).thenThrow(
 			new IOException()
 		).thenReturn(
-			new CDNPurgeResponse(0, 429)
+			429
 		).thenReturn(
-			new CDNPurgeResponse(0, 403)
+			403
 		);
 
 		String cacheTag2 = RandomTestUtil.randomString();
@@ -521,7 +520,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean())
 		).thenReturn(
-			new CDNPurgeResponse(0, 503)
+			503
 		);
 
 		String cacheTag3 = RandomTestUtil.randomString();
@@ -568,7 +567,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		String cacheTag1 = RandomTestUtil.randomString();
@@ -751,7 +750,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.anyBoolean())
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		long groupId = RandomTestUtil.randomLong();
@@ -807,7 +806,7 @@ public class CDNPurgeManagerImplTest {
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(false))
 		).thenReturn(
-			new CDNPurgeResponse(0, 200)
+			200
 		);
 
 		long plid = RandomTestUtil.randomLong();

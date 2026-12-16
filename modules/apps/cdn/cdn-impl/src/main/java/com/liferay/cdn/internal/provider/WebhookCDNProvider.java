@@ -7,7 +7,6 @@ package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
-import com.liferay.cdn.provider.CDNPurgeResponse;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
@@ -41,19 +40,19 @@ public class WebhookCDNProvider extends BaseCDNProvider {
 	}
 
 	@Override
-	public CDNPurgeResponse purgeAll(long companyId) throws Exception {
+	public int purgeAll(long companyId) throws Exception {
 		return _purge(Collections.emptyList(), companyId, true, false);
 	}
 
 	@Override
-	public CDNPurgeResponse purgeByCacheTags(
+	public int purgeByCacheTags(
 			Collection<String> cacheTags, long companyId, boolean softPurge)
 		throws Exception {
 
 		return _purge(cacheTags, companyId, false, softPurge);
 	}
 
-	private CDNPurgeResponse _purge(
+	private int _purge(
 			Collection<String> cacheTags, long companyId, boolean purgeAll,
 			boolean softPurge)
 		throws Exception {

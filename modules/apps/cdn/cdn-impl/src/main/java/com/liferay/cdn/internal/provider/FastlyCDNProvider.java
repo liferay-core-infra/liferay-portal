@@ -7,7 +7,6 @@ package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
-import com.liferay.cdn.provider.CDNPurgeResponse;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Http;
@@ -53,12 +52,12 @@ public class FastlyCDNProvider extends BaseCDNProvider {
 	}
 
 	@Override
-	public CDNPurgeResponse purgeAll(long companyId) throws Exception {
+	public int purgeAll(long companyId) throws Exception {
 		return purge(_getOptions(companyId, "/purge_all"));
 	}
 
 	@Override
-	public CDNPurgeResponse purgeByCacheTags(
+	public int purgeByCacheTags(
 			Collection<String> cacheTags, long companyId, boolean softPurge)
 		throws Exception {
 

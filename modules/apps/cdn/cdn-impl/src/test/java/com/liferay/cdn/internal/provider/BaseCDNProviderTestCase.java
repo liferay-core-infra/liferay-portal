@@ -7,7 +7,6 @@ package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
-import com.liferay.cdn.provider.CDNPurgeResponse;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -74,9 +73,9 @@ public abstract class BaseCDNProviderTestCase {
 	public void testPurgeAll() throws Exception {
 		CDNProvider cdnProvider = getCDNProvider();
 
-		CDNPurgeResponse cdnPurgeResponse = cdnProvider.purgeAll(companyId);
+		int actualResponseCode = cdnProvider.purgeAll(companyId);
 
-		Assert.assertEquals(responseCode, cdnPurgeResponse.getStatusCode());
+		Assert.assertEquals(responseCode, actualResponseCode);
 
 		assertPurgeOptions();
 	}
@@ -89,10 +88,10 @@ public abstract class BaseCDNProviderTestCase {
 		CDNProvider cdnProvider = getCDNProvider();
 		boolean softPurge = RandomTestUtil.randomBoolean();
 
-		CDNPurgeResponse cdnPurgeResponse = cdnProvider.purgeByCacheTags(
+		int actualResponseCode = cdnProvider.purgeByCacheTags(
 			cacheTags, companyId, softPurge);
 
-		Assert.assertEquals(responseCode, cdnPurgeResponse.getStatusCode());
+		Assert.assertEquals(responseCode, actualResponseCode);
 
 		assertPurgeOptions(cacheTags, softPurge);
 	}

@@ -8,6 +8,7 @@ package com.liferay.expando.service.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.expando.kernel.exception.ColumnNameException;
 import com.liferay.expando.kernel.exception.ValueDataException;
 import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
@@ -393,6 +394,19 @@ public class ExpandoValueLocalServiceTest {
 
 	@Test
 	public void testAddWrongValue() throws Exception {
+		try {
+			ExpandoTestUtil.addColumn(
+				_expandoTable, "<" + RandomTestUtil.randomString(),
+				ExpandoColumnConstants.STRING);
+
+			Assert.fail();
+		}
+		catch (ColumnNameException columnNameException) {
+			Assert.assertEquals(
+				"Name contains invalid character <",
+				columnNameException.getMessage());
+		}
+
 		ExpandoColumn column = ExpandoTestUtil.addColumn(
 			_expandoTable, RandomTestUtil.randomString(),
 			ExpandoColumnConstants.STRING);

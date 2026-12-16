@@ -41,7 +41,7 @@ if (Validator.isNotNull(backURL)) {
 			<liferay-ui:search-container-column-text
 				cssClass="table-cell-expand"
 			>
-				<p class="list-group-title"><%= assetTitle %></p>
+				<p class="list-group-title"><%= HtmlUtil.escape(assetTitle) %></p>
 				<p class="list-group-subtitle"><%= ResourceActionsUtil.getModelResource(locale, savedContentEntry.getClassName()) %></p>
 
 				<c:if test="<%= !mySavedContentDisplayContext.isVisible(assetRenderer) %>">
@@ -57,7 +57,7 @@ if (Validator.isNotNull(backURL)) {
 			>
 				<c:if test="<%= mySavedContentDisplayContext.isVisible(assetRenderer) %>">
 					<clay:link
-						aria-label='<%= LanguageUtil.format(request, "open-x-in-a-new-tab", HtmlUtil.escapeAttribute(assetTitle)) %>'
+						aria-label='<%= LanguageUtil.format(request, "open-x-in-a-new-tab", assetTitle) %>'
 						borderless="<%= true %>"
 						cssClass="lfr-portal-tooltip mr-2"
 						displayType="secondary"
@@ -66,13 +66,13 @@ if (Validator.isNotNull(backURL)) {
 						monospaced="<%= true %>"
 						small="<%= true %>"
 						target="_blank"
-						title='<%= LanguageUtil.format(request, "open-x-in-a-new-tab", HtmlUtil.escapeAttribute(assetTitle)) %>'
+						title='<%= LanguageUtil.format(request, "open-x-in-a-new-tab", assetTitle) %>'
 						type="button"
 					/>
 				</c:if>
 
 				<clay:link
-					aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escapeAttribute(assetTitle)) %>'
+					aria-label='<%= LanguageUtil.format(request, "remove-x", assetTitle) %>'
 					borderless="<%= true %>"
 					cssClass="lfr-portal-tooltip"
 					displayType="secondary"
@@ -80,7 +80,7 @@ if (Validator.isNotNull(backURL)) {
 					icon="trash"
 					monospaced="<%= true %>"
 					small="<%= true %>"
-					title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escapeAttribute(assetTitle)) %>'
+					title='<%= LanguageUtil.format(request, "remove-x", assetTitle) %>'
 					type="button"
 				/>
 			</liferay-ui:search-container-column-text>

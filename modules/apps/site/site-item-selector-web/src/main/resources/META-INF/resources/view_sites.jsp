@@ -216,7 +216,7 @@ String target = ParamUtil.getString(request, "target", groupItemSelectorCriterio
 									<c:if test="<%= groupItemSelectorCriterion.isAllowNavigation() && group.isActive() %>">
 										<clay:content-col>
 											<clay:link
-												aria-label='<%= LanguageUtil.format(request, "x-opens-new-window", siteVerticalCard.getTitle(), false) %>'
+												aria-label='<%= LanguageUtil.format(request, "x-opens-new-window", group.getDescriptiveName(locale), false) %>'
 												borderless="<%= true %>"
 												cssClass="lfr-portal-tooltip"
 												displayType="secondary"

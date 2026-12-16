@@ -118,13 +118,13 @@ boolean singleSelect = ParamUtil.getBoolean(request, "singleSelect", true);
 			<c:if test="<%= !portletName.equals(UsersAdminPortletKeys.MY_ACCOUNT) && AccountEntryPermission.contains(permissionChecker, accountEntryDisplay.getAccountEntryId(), AccountActionKeys.UNASSIGN_USERS) %>">
 				<liferay-ui:search-container-column-text>
 					<clay:button
-						aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(accountEntryDisplay.getName())) %>'
+						aria-label='<%= LanguageUtil.format(request, "remove-x", accountEntryDisplay.getName()) %>'
 						cssClass="lfr-portal-tooltip remove-link"
 						data-entityId="<%= accountEntryDisplay.getAccountEntryId() %>"
 						displayType="unstyled"
 						icon="times-circle"
 						small="<%= true %>"
-						title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(accountEntryDisplay.getName())) %>'
+						title='<%= LanguageUtil.format(request, "remove-x", accountEntryDisplay.getName()) %>'
 					/>
 				</liferay-ui:search-container-column-text>
 			</c:if>

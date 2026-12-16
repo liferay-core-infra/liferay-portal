@@ -83,7 +83,7 @@ Map<String, Object> componentContext = journalDisplayContext.getComponentContext
 											cssClass="d-block lfr-portal-tooltip text-dark text-truncate"
 											href="<%= editURL %>"
 											label="<%= title %>"
-											title="<%= HtmlUtil.escape(title) %>"
+											title="<%= title %>"
 											translated="<%= false %>"
 										/>
 									</c:when>
@@ -160,7 +160,7 @@ Map<String, Object> componentContext = journalDisplayContext.getComponentContext
 										"trashEnabled", componentContext.get("trashEnabled")
 									).build()
 								%>'
-								aria-label='<%= LanguageUtil.format(request, "actions-for-x", HtmlUtil.escape(title), false) %>'
+								aria-label='<%= LanguageUtil.format(request, "actions-for-x", title, false) %>'
 								dropdownItems="<%= journalDisplayContext.getArticleActionDropdownItems(curArticle) %>"
 								propsTransformer="{ElementsDefaultPropsTransformer} from journal-web"
 							/>
@@ -368,7 +368,7 @@ Map<String, Object> componentContext = journalDisplayContext.getComponentContext
 											cssClass="d-block lfr-portal-tooltip text-dark text-truncate"
 											href="<%= rowURL.toString() %>"
 											label="<%= HtmlUtil.escape(curFolder.getName()) %>"
-											title="<%= HtmlUtil.escape(curFolder.getName()) %>"
+											title="<%= curFolder.getName() %>"
 											translated="<%= false %>"
 										/>
 									</c:when>

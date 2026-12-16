@@ -139,7 +139,7 @@ PortalUtil.addPortletBreadcrumbEntry(request, LanguageUtil.get(request, "details
 					%>
 
 						<clay:link
-							aria-label='<%= LanguageUtil.format(request, "download-x-as-x", new Object[] {HtmlUtil.escape(wikiPage.getTitle()), StringUtil.toUpperCase(conversion)}) %>'
+							aria-label='<%= LanguageUtil.format(request, "download-x-as-x", new Object[] {wikiPage.getTitle(), StringUtil.toUpperCase(conversion)}) %>'
 							borderless="<%= true %>"
 							data-resource-href="<%= exportPageURL.toString() %>"
 							displayType="primary"

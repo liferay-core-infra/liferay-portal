@@ -113,13 +113,13 @@ currentURLObj.setParameter("historyKey", liferayPortletResponse.getNamespace() +
 			<liferay-ui:search-container-column-text>
 				<c:if test="<%= group.isManualMembership() %>">
 					<clay:button
-						aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(group.getDescriptiveName(locale))) %>'
+						aria-label='<%= LanguageUtil.format(request, "remove-x", group.getDescriptiveName(locale)) %>'
 						cssClass="lfr-portal-tooltip modify-link"
 						data-rowId="<%= group.getGroupId() %>"
 						displayType="unstyled"
 						icon="times-circle"
 						small="<%= true %>"
-						title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(group.getDescriptiveName(locale))) %>'
+						title='<%= LanguageUtil.format(request, "remove-x", group.getDescriptiveName(locale)) %>'
 					/>
 				</c:if
 			>

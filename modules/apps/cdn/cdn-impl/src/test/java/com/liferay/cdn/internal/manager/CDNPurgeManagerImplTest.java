@@ -375,7 +375,7 @@ public class CDNPurgeManagerImplTest {
 	@TestInfo("LPD-118900")
 	public void testPurgeAll() throws Exception {
 		Mockito.when(
-			_cdnProvider.purge(_COMPANY_ID)
+			_cdnProvider.purgeAll(_COMPANY_ID)
 		).thenReturn(
 			new CDNPurgeResponse(0, 200)
 		);
@@ -384,14 +384,14 @@ public class CDNPurgeManagerImplTest {
 			Arrays.asList(
 				RandomTestUtil.randomString(), RandomTestUtil.randomString()),
 			_COMPANY_ID);
-		_cdnPurgeManagerImpl.purge(_COMPANY_ID);
+		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 
 		_flushScheduledPurge(_COALESCE_WINDOW);
 		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
-		).purge(
+		).purgeAll(
 			_COMPANY_ID
 		);
 
@@ -581,7 +581,7 @@ public class CDNPurgeManagerImplTest {
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeByCacheTagsWithFeatureFlagDisabled() {
-		_cdnPurgeManagerImpl.purge(_COMPANY_ID);
+		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(
 				RandomTestUtil.randomString(), RandomTestUtil.randomString()),

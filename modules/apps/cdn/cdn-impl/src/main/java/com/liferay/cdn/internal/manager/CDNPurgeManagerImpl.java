@@ -94,7 +94,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	@Override
-	public void purge(long companyId) {
+	public void purgeAll(long companyId) {
 		_purge(Collections.emptySet(), companyId, 0, false, true);
 	}
 
@@ -568,7 +568,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			CDNPurgeResponse cdnPurgeResponse = null;
 
 			if (purgeAll) {
-				cdnPurgeResponse = currentCDNProvider.purge(companyId);
+				cdnPurgeResponse = currentCDNProvider.purgeAll(companyId);
 			}
 			else {
 				cdnPurgeResponse = currentCDNProvider.purgeByCacheTags(

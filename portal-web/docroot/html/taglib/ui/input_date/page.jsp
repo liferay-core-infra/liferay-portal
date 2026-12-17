@@ -179,97 +179,108 @@ else {
 		(function () {
 			var form = document.<%= namespace + formName %>;
 
-			var checkbox = document.getElementById('<%= namespace + randomNamespace + dateTogglerCheckboxName %>');
+			var checkbox = document.getElementById(
+				'<%= namespace + randomNamespace + dateTogglerCheckboxName %>'
+			);
 
 			if (checkbox) {
-				checkbox.addEventListener(
-					'click',
-					function () {
-						var checked = checkbox.checked;
+				checkbox.addEventListener('click', function () {
+					var checked = checkbox.checked;
 
-						if (!form) {
-							form = checkbox.form;
-						}
+					if (!form) {
+						form = checkbox.form;
+					}
 
-						var dayField = Liferay.Util.getFormElement(form, '<%= HtmlUtil.escapeJS(dayParam) %>');
+					var dayField = Liferay.Util.getFormElement(
+						form,
+						'<%= HtmlUtil.escapeJS(dayParam) %>'
+					);
 
-						if (dayField) {
-							dayField.disabled = checked;
+					if (dayField) {
+						dayField.disabled = checked;
 
-							if (checked) {
-								dayField.value = '';
-							}
-						}
-
-						var inputDateField = Liferay.Util.getFormElement(form, '<%= HtmlUtil.getAUICompatibleId(name) %>');
-
-						if (inputDateField) {
-							inputDateField.disabled = checked;
-
-							if (checked) {
-								inputDateField.value = '';
-							}
-						}
-
-						var monthField = Liferay.Util.getFormElement(form, '<%= HtmlUtil.escapeJS(monthParam) %>');
-
-						if (monthField) {
-							monthField.disabled = checked;
-
-							if (checked) {
-								monthField.value = '';
-							}
-						}
-
-						var yearField = Liferay.Util.getFormElement(form, '<%= HtmlUtil.escapeJS(yearParam) %>');
-
-						if (yearField) {
-							yearField.disabled = checked;
-
-							if (checked) {
-								yearField.value = '';
-							}
+						if (checked) {
+							dayField.value = '';
 						}
 					}
-				);
+
+					var inputDateField = Liferay.Util.getFormElement(
+						form,
+						'<%= HtmlUtil.getAUICompatibleId(name) %>'
+					);
+
+					if (inputDateField) {
+						inputDateField.disabled = checked;
+
+						if (checked) {
+							inputDateField.value = '';
+						}
+					}
+
+					var monthField = Liferay.Util.getFormElement(
+						form,
+						'<%= HtmlUtil.escapeJS(monthParam) %>'
+					);
+
+					if (monthField) {
+						monthField.disabled = checked;
+
+						if (checked) {
+							monthField.value = '';
+						}
+					}
+
+					var yearField = Liferay.Util.getFormElement(
+						form,
+						'<%= HtmlUtil.escapeJS(yearParam) %>'
+					);
+
+					if (yearField) {
+						yearField.disabled = checked;
+
+						if (checked) {
+							yearField.value = '';
+						}
+					}
+				});
 			}
 		})();
 	</aui:script>
 </c:if>
 
 <aui:script use='<%= "aui-datepicker" + (BrowserSnifferUtil.isMobile(request) ? "-native" : StringPool.BLANK) %>'>
-	Liferay.component(
-		'<%= nameId %>DatePicker',
-		function () {
-			var keysPressed = {};
+	Liferay.component('<%= nameId %>DatePicker', function () {
+		var keysPressed = {};
 
-			var onKeyDown = function (domEvent) {
-				if (domEvent.keyCode === 16) {
-					keysPressed[domEvent.keyCode] = true;
-				}
-			};
-
-			var onKeyUp = function (domEvent) {
-				if (domEvent.keyCode === 16) {
-					delete keysPressed[domEvent.keyCode];
-				}
-			};
-
-			var closePopoverOnKeyboardNavigation = function (instance) {
-				instance.hide();
-
-				keysPressed = {};
-
-				var trigger = A.one('#<%= nameId %>');
-
-				if (trigger) {
-					Liferay.Util.focusFormField(trigger);
-				}
+		var onKeyDown = function (domEvent) {
+			if (domEvent.keyCode === 16) {
+				keysPressed[domEvent.keyCode] = true;
 			}
+		};
 
-			var datePicker = new A.DatePicker<%= BrowserSnifferUtil.isMobile(request) ? "Native" : StringPool.BLANK %>(
+		var onKeyUp = function (domEvent) {
+			if (domEvent.keyCode === 16) {
+				delete keysPressed[domEvent.keyCode];
+			}
+		};
+
+		var closePopoverOnKeyboardNavigation = function (instance) {
+			instance.hide();
+
+			keysPressed = {};
+
+			var trigger = A.one('#<%= nameId %>');
+
+			if (trigger) {
+				Liferay.Util.focusFormField(trigger);
+			}
+		};
+
+		var datePicker =
+			new A.DatePicker<%= BrowserSnifferUtil.isMobile(request) ? "Native" : StringPool.BLANK %>(
 				{
 					calendar: {
+
 						<%
 						String calendarOptions = String.format("headerRenderer: '%s'", LanguageUtil.get(resourceBundle, "b-y"));
 
@@ -286,7 +297,7 @@ else {
 						}
 						%>
 
-						<%= calendarOptions %>
+						<%= calendarOptions %>,
 					},
 					container: '#<%= randomNamespace %>displayDate',
 					mask: '<%= mask %>',
@@ -295,24 +306,33 @@ else {
 							document.removeEventListener('keydown', onKeyDown);
 							document.removeEventListener('keyup', onKeyUp);
 						},
-						disabledChange: function(event) {
+						disabledChange: function (event) {
 							var instance = this;
 
 							var container = instance.get('container');
 
 							var newVal = event.newVal;
 
-							container.one('#<%= dayParamId %>').attr('disabled', newVal);
-							container.one('#<%= monthParamId %>').attr('disabled', newVal);
-							container.one('#<%= nameId %>').attr('disabled', newVal);
-							container.one('#<%= yearParamId %>').attr('disabled', newVal);
+							container
+								.one('#<%= dayParamId %>')
+								.attr('disabled', newVal);
+							container
+								.one('#<%= monthParamId %>')
+								.attr('disabled', newVal);
+							container
+								.one('#<%= nameId %>')
+								.attr('disabled', newVal);
+							container
+								.one('#<%= yearParamId %>')
+								.attr('disabled', newVal);
 						},
 						enterKey: function () {
 							var instance = this;
 
 							var inputVal = instance.get('activeInput').val();
 
-							var date = instance.getParsedDatesFromInputValue(inputVal);
+							var date =
+								instance.getParsedDatesFromInputValue(inputVal);
 
 							if (date) {
 								datePicker.updateValue(date[0]);
@@ -324,12 +344,15 @@ else {
 							var countInterval = 0;
 
 							var intervalId = setInterval(function () {
-								var trigger = A.one('.datepicker-popover:not(.popover-hidden) .yui3-calendarnav-prevmonth');
+								var trigger = A.one(
+									'.datepicker-popover:not(.popover-hidden) .yui3-calendarnav-prevmonth'
+								);
 
 								if (trigger) {
 									Liferay.Util.focusFormField(trigger);
 									clearInterval(intervalId);
-								} else if (countInterval > 10) {
+								}
+								else if (countInterval > 10) {
 									clearInterval(intervalId);
 								}
 
@@ -340,7 +363,7 @@ else {
 							document.addEventListener('keydown', onKeyDown);
 							document.addEventListener('keyup', onKeyUp);
 						},
-						selectionChange: function(event) {
+						selectionChange: function (event) {
 							var newSelection = event.newSelection[0];
 
 							var nullable = <%= nullable %>;
@@ -348,7 +371,14 @@ else {
 							var date = A.DataType.Date.parse(newSelection);
 							var invalidNumber = isNaN(newSelection);
 
-							if ((invalidNumber && !nullable) || (invalidNumber && !date && nullable && newSelection) || (newSelection.getFullYear() > 9999)) {
+							if (
+								(invalidNumber && !nullable) ||
+								(invalidNumber &&
+									!date &&
+									nullable &&
+									newSelection) ||
+								newSelection.getFullYear() > 9999
+							) {
 								event.newSelection[0] = new Date();
 
 								const instance = this;
@@ -361,9 +391,12 @@ else {
 
 								year.val(fullYear);
 
-								const parentNode = A.one('#<%= nameId %>')._node.parentElement;
+								const parentNode =
+									A.one('#<%= nameId %>')._node.parentElement;
 
-								const feedbackElement = parentNode.querySelector('.form-feedback-item');
+								const feedbackElement = parentNode.querySelector(
+									'.form-feedback-item'
+								);
 
 								if (!feedbackElement) {
 									let input = A.one('#<%= nameId %>');
@@ -375,13 +408,18 @@ else {
 									changeAlert.className = 'form-feedback-item';
 									changeAlert.role = 'alert';
 									feedback.className = 'form-feedback-indicator';
-									feedback.innerHTML = 'The Date has been corrected.';
-									sr.className = 'sr-only'
-									sr.className = 'New Date: ' + event.newSelection[0];
+									feedback.innerHTML =
+										'The Date has been corrected.';
+									sr.className = 'sr-only';
+									sr.className =
+										'New Date: ' + event.newSelection[0];
 
 									changeAlert.append(feedback);
 									changeAlert.append(sr);
-									input._node.insertAdjacentElement('afterEnd', changeAlert);
+									input._node.insertAdjacentElement(
+										'afterEnd',
+										changeAlert
+									);
 								}
 							}
 
@@ -392,131 +430,151 @@ else {
 							}
 
 							datePicker.updateValue(updatedVal);
-						}
+						},
 					},
 					popover: {
 						on: {
-							keydown: function(event) {
+							keydown: function (event) {
 								var instance = this;
 
 								var domEvent = event.domEvent;
 
 								keysPressed[domEvent.keyCode] = true;
 
-								var isTabPressed = domEvent.keyCode === 9 || keysPressed[9];
+								var isTabPressed =
+									domEvent.keyCode === 9 || keysPressed[9];
 
-								var isShiftPressed = domEvent.keyCode === 16 || keysPressed[16];
+								var isShiftPressed =
+									domEvent.keyCode === 16 || keysPressed[16];
 
-								var isForwardNavigation = isTabPressed && !isShiftPressed;
+								var isForwardNavigation =
+									isTabPressed && !isShiftPressed;
 
-								var isEscapePressed = domEvent.keyCode === 27 || keysPressed[27];
+								var isEscapePressed =
+									domEvent.keyCode === 27 || keysPressed[27];
 
-								var hasClassName = domEvent.target.hasClass('yui3-calendar-grid') ||
-								domEvent.target.hasClass('yui3-calendar-day');
+								var hasClassName =
+									domEvent.target.hasClass(
+										'yui3-calendar-grid'
+									) ||
+									domEvent.target.hasClass('yui3-calendar-day');
 
-								if ((isForwardNavigation && hasClassName) || isEscapePressed) {
+								if (
+									(isForwardNavigation && hasClassName) ||
+									isEscapePressed
+								) {
 									closePopoverOnKeyboardNavigation(instance);
 								}
 							},
-							keyup: function(event) {
+							keyup: function (event) {
 								var instance = this;
 
 								var domEvent = event.domEvent;
 
-								var isTabPressed = domEvent.keyCode === 9 || keysPressed[9];
+								var isTabPressed =
+									domEvent.keyCode === 9 || keysPressed[9];
 
-								var isShiftPressed = domEvent.keyCode === 16 || keysPressed[16];
+								var isShiftPressed =
+									domEvent.keyCode === 16 || keysPressed[16];
 
-								var isBackwardNavigation = isTabPressed && isShiftPressed;
+								var isBackwardNavigation =
+									isTabPressed && isShiftPressed;
 
-								var hasClassName = domEvent.target.hasClass('yui3-calendar-focused');
+								var hasClassName = domEvent.target.hasClass(
+									'yui3-calendar-focused'
+								);
 
 								if (isBackwardNavigation && hasClassName) {
 									closePopoverOnKeyboardNavigation(instance);
 								}
 
 								delete keysPressed[domEvent.keyCode];
-							}
+							},
 						},
-						zIndex: Liferay.zIndex.POPOVER
+						zIndex: Liferay.zIndex.POPOVER,
 					},
-					trigger: '#<%= nameId %>'
+					trigger: '#<%= nameId %>',
 				}
 			);
 
-			datePicker.getDate = function () {
-				var instance = this;
+		datePicker.getDate = function () {
+			var instance = this;
 
-				var container = instance.get('container');
+			var container = instance.get('container');
 
-				return new Date(container.one('#<%= yearParamId %>').val(), container.one('#<%= monthParamId %>').val(), container.one('#<%= dayParamId %>').val());
-			};
+			return new Date(
+				container.one('#<%= yearParamId %>').val(),
+				container.one('#<%= monthParamId %>').val(),
+				container.one('#<%= dayParamId %>').val()
+			);
+		};
 
-			datePicker.updateValue = function(date) {
-				const instance = this;
+		datePicker.updateValue = function (date) {
+			const instance = this;
 
-				const container = instance.get('container');
+			const container = instance.get('container');
 
-				let dateVal = '';
-				let monthVal = '';
-				let yearVal = '';
+			let dateVal = '';
+			let monthVal = '';
+			let yearVal = '';
 
-				if (date && !isNaN(date)) {
-					dateVal = date.getDate();
-					monthVal = date.getMonth();
-					yearVal = date.getFullYear();
-				}
+			if (date && !isNaN(date)) {
+				dateVal = date.getDate();
+				monthVal = date.getMonth();
+				yearVal = date.getFullYear();
+			}
 
-				let day = container.one('#<%= dayParamId %>');
-				let month = container.one('#<%= monthParamId %>');
-				let year = container.one('#<%= yearParamId %>');
+			let day = container.one('#<%= dayParamId %>');
+			let month = container.one('#<%= monthParamId %>');
+			let year = container.one('#<%= yearParamId %>');
 
-				if (!(yearVal < 9999 && year._node.value > 9999)) {
-					if (day._node.value != dateVal || month._node.value != monthVal || year._node.value !=yearVal) {
-						const parentNode = A.one('#<%= nameId %>')._node.parentElement;
+			if (!(yearVal < 9999 && year._node.value > 9999)) {
+				if (
+					day._node.value != dateVal ||
+					month._node.value != monthVal ||
+					year._node.value != yearVal
+				) {
+					const parentNode = A.one('#<%= nameId %>')._node.parentElement;
 
-						const feedbackElement = parentNode.querySelector('.form-feedback-item');
+					const feedbackElement = parentNode.querySelector(
+						'.form-feedback-item'
+					);
 
-						if (feedbackElement) {
-							parentNode.removeChild(feedbackElement);
-						}
+					if (feedbackElement) {
+						parentNode.removeChild(feedbackElement);
 					}
 				}
+			}
 
-				day.val(dateVal);
-				month.val(monthVal);
-				year.val(yearVal);
-			};
+			day.val(dateVal);
+			month.val(monthVal);
+			year.val(yearVal);
+		};
 
-			datePicker.after(
-				'selectionChange',
-				function () {
-					var input = A.one('#<%= nameId %>');
+		datePicker.after('selectionChange', function () {
+			var input = A.one('#<%= nameId %>');
 
-					if (input) {
-						var form = input.get('form');
+			if (input) {
+				var form = input.get('form');
 
-						var formId = form.get('id');
+				var formId = form.get('id');
 
-						var formInstance = Liferay.Form.get(formId);
+				var formInstance = Liferay.Form.get(formId);
 
-						if (formInstance && formInstance.formValidator) {
-							formInstance.formValidator.validateField('<%= namespace + HtmlUtil.escapeJS(HtmlUtil.escapeAttribute(name)) %>');
-						}
-					}
+				if (formInstance && formInstance.formValidator) {
+					formInstance.formValidator.validateField(
+						'<%= namespace + HtmlUtil.escapeJS(HtmlUtil.escapeAttribute(name)) %>'
+					);
 				}
-			);
+			}
+		});
 
-			Liferay.once(
-				'screenLoad',
-				function () {
-					datePicker.destroy();
-				}
-			);
+		Liferay.once('screenLoad', function () {
+			datePicker.destroy();
+		});
 
-			return datePicker;
-		}
-	);
+		return datePicker;
+	});
 
 	Liferay.component('<%= nameId %>DatePicker');
 </aui:script>

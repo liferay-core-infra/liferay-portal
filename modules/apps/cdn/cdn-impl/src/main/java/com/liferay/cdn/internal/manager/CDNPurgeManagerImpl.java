@@ -108,19 +108,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext)
-		throws ConfigurationException {
-
-		CDNPurgeManagerConfiguration cdnPurgeManagerConfiguration =
-			_configurationProvider.getSystemConfiguration(
-				CDNPurgeManagerConfiguration.class);
-
-		_scheduledExecutorService = new ScheduledThreadPoolExecutor(
-			Math.max(1, cdnPurgeManagerConfiguration.purgeThreadPoolSize()),
-			new NamedThreadFactory(
-				CDNPurgeManagerImpl.class.getName(), Thread.NORM_PRIORITY,
-				CDNPurgeManagerImpl.class.getClassLoader()));
-
+	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap =
 			(ServiceTrackerMap<String, List<CDNCacheTagsContributor>>)
 				(ServiceTrackerMap)ServiceTrackerMapFactory.openMultiValueMap(
@@ -141,7 +129,13 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	@Deactivate
 	protected void deactivate() {
-		_scheduledExecutorService.shutdownNow();
+		synchronized (this) {
+			_deactivated = true;
+
+			if (_scheduledExecutorService != null) {
+				_scheduledExecutorService.shutdownNow();
+			}
+		}
 
 		_serviceTrackerMap.close();
 	}
@@ -339,6 +333,50 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		return new ArrayList<>(cacheTags);
 	}
 
+	private ScheduledExecutorService _getScheduledExecutorService() {
+		ScheduledExecutorService scheduledExecutorService =
+			_scheduledExecutorService;
+
+		if (scheduledExecutorService == null) {
+			synchronized (this) {
+				if (_deactivated) {
+					return null;
+				}
+
+				scheduledExecutorService = _scheduledExecutorService;
+
+				if (scheduledExecutorService == null) {
+					CDNPurgeManagerConfiguration cdnPurgeManagerConfiguration =
+						null;
+
+					try {
+						cdnPurgeManagerConfiguration =
+							_configurationProvider.getSystemConfiguration(
+								CDNPurgeManagerConfiguration.class);
+					}
+					catch (ConfigurationException configurationException) {
+						_log.error(configurationException);
+
+						return null;
+					}
+
+					scheduledExecutorService = new ScheduledThreadPoolExecutor(
+						Math.max(
+							1,
+							cdnPurgeManagerConfiguration.purgeThreadPoolSize()),
+						new NamedThreadFactory(
+							CDNPurgeManagerImpl.class.getName(),
+							Thread.NORM_PRIORITY,
+							CDNPurgeManagerImpl.class.getClassLoader()));
+
+					_scheduledExecutorService = scheduledExecutorService;
+				}
+			}
+		}
+
+		return scheduledExecutorService;
+	}
+
 	private boolean _isStagingGroup(long groupId) {
 		if (groupId <= 0) {
 			return false;
@@ -509,11 +547,16 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	private void _schedule(
 		long delay, UnsafeRunnable<Exception> unsafeRunnable) {
 
-		if (_scheduledExecutorService.isShutdown()) {
+		ScheduledExecutorService scheduledExecutorService =
+			_getScheduledExecutorService();
+
+		if ((scheduledExecutorService == null) ||
+			scheduledExecutorService.isShutdown()) {
+
 			return;
 		}
 
-		_scheduledExecutorService.schedule(
+		scheduledExecutorService.schedule(
 			() -> {
 				try {
 					unsafeRunnable.run();
@@ -683,6 +726,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	@Reference
 	private ConfigurationProvider _configurationProvider;
 
+	private volatile boolean _deactivated;
+
 	@Reference
 	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
 
@@ -696,7 +741,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	private final Map<Long, Map<Long, Set<String>>> _hardPurgeCacheTagsMaps =
 		new HashMap<>();
-	private ScheduledExecutorService _scheduledExecutorService;
+	private volatile ScheduledExecutorService _scheduledExecutorService;
 	private ServiceTrackerMap<String, List<CDNCacheTagsContributor>>
 		_serviceTrackerMap;
 

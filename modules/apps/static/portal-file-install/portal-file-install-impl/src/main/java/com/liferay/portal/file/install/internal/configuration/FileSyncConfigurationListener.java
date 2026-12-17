@@ -8,6 +8,7 @@ package com.liferay.portal.file.install.internal.configuration;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.file.install.constants.FileInstallConstants;
+import com.liferay.portal.file.install.internal.Util;
 import com.liferay.portal.file.install.internal.activator.FileInstallImplBundleActivator;
 import com.liferay.portal.file.install.properties.ConfigurationProperties;
 import com.liferay.portal.kernel.log.Log;
@@ -48,6 +49,9 @@ public class FileSyncConfigurationListener implements ConfigurationListener {
 		_configurationAdmin = configurationAdmin;
 		_fileInstallImplBundleActivator = fileInstallImplBundleActivator;
 		_encoding = encoding;
+
+		_configsDirPath = Util.getFilePath(
+			PropsValues.MODULE_FRAMEWORK_CONFIGS_DIR);
 
 		try {
 			Configuration[] configurations =
@@ -210,12 +214,29 @@ public class FileSyncConfigurationListener implements ConfigurationListener {
 	}
 
 	private File _fromConfigKey(String key) {
-		return new File(PropsValues.MODULE_FRAMEWORK_CONFIGS_DIR, key);
+		File file = new File(PropsValues.MODULE_FRAMEWORK_CONFIGS_DIR, key);
+
+		if (!Objects.equals(
+				_configsDirPath, Util.getFilePath(file.getParent()))) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Ignoring file ", file.getAbsolutePath(),
+						" because it is not in ",
+						PropsValues.MODULE_FRAMEWORK_CONFIGS_DIR));
+			}
+
+			return null;
+		}
+
+		return file;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		FileSyncConfigurationListener.class);
 
+	private final String _configsDirPath;
 	private final ConfigurationAdmin _configurationAdmin;
 	private final String _encoding;
 	private final FileInstallImplBundleActivator

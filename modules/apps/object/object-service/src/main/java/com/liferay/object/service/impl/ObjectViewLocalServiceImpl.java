@@ -43,6 +43,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
@@ -270,8 +271,6 @@ public class ObjectViewLocalServiceImpl extends ObjectViewLocalServiceBaseImpl {
 				objectViewId, objectView.getObjectDefinitionId());
 		}
 
-		_objectViewColumnPersistence.removeByObjectViewId(objectViewId);
-
 		_objectViewFilterColumnPersistence.removeByObjectViewId(objectViewId);
 
 		_objectViewSortColumnPersistence.removeByObjectViewId(objectViewId);
@@ -287,8 +286,50 @@ public class ObjectViewLocalServiceImpl extends ObjectViewLocalServiceBaseImpl {
 
 		User user = _userLocalService.getUser(objectView.getUserId());
 
-		objectView.setObjectViewColumns(
-			_addObjectViewColumns(user, objectViewId, objectViewColumns));
+		List<ObjectViewColumn> existingObjectViewColumns =
+			_objectViewColumnPersistence.findByObjectViewId(objectViewId);
+
+		if (Objects.equals(
+				TransformUtil.transform(
+					existingObjectViewColumns,
+					ObjectViewColumn::getObjectFieldName),
+				TransformUtil.transform(
+					objectViewColumns, ObjectViewColumn::getObjectFieldName))) {
+
+			_validateObjectViewColumns(objectViewId, objectViewColumns);
+
+			objectView.setObjectViewColumns(
+				TransformUtil.transform(
+					existingObjectViewColumns,
+					existingObjectViewColumn -> {
+						for (ObjectViewColumn objectViewColumn :
+								objectViewColumns) {
+
+							if (Objects.equals(
+									existingObjectViewColumn.
+										getObjectFieldName(),
+									objectViewColumn.getObjectFieldName())) {
+
+								existingObjectViewColumn.setLabelMap(
+									objectViewColumn.getLabelMap());
+								existingObjectViewColumn.setPriority(
+									objectViewColumn.getPriority());
+
+								break;
+							}
+						}
+
+						return _objectViewColumnPersistence.update(
+							existingObjectViewColumn);
+					}));
+		}
+		else {
+			_objectViewColumnPersistence.removeByObjectViewId(objectViewId);
+
+			objectView.setObjectViewColumns(
+				_addObjectViewColumns(user, objectViewId, objectViewColumns));
+		}
+
 		objectView.setObjectViewFilterColumns(
 			_objectViewFilterColumnLocalService.addObjectViewFilterColumns(
 				user, objectView, objectViewFilterColumns));

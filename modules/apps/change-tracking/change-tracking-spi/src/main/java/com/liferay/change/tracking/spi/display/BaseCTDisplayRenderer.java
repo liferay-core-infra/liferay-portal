@@ -503,7 +503,7 @@ public abstract class BaseCTDisplayRenderer<T extends BaseModel<T>>
 					writer.write("null");
 				}
 				else {
-					writer.write(String.valueOf(value));
+					writer.write(HtmlUtil.escape(String.valueOf(value)));
 				}
 
 				writer.write("</td></tr>");

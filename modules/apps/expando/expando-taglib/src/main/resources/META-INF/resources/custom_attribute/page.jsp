@@ -41,7 +41,7 @@ ExpandoBridge expandoBridge = ExpandoBridgeFactoryUtil.getExpandoBridge(company.
 		propertyHidden = !ExpandoColumnPermissionUtil.contains(permissionChecker, company.getCompanyId(), className, ExpandoTableConstants.DEFAULT_TABLE_NAME, name, ActionKeys.UPDATE);
 	}
 
-	String localizedName = name;
+	String localizedName = HtmlUtil.escape(name);
 
 	if (propertyLocalizeFieldName) {
 		localizedName = LanguageUtil.get(resourceBundle, name);

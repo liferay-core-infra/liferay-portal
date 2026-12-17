@@ -11,7 +11,10 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
+import com.liferay.portal.file.install.constants.FileInstallConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -201,6 +204,38 @@ public class FileInstallConfigTest {
 		Dictionary<String, Object> dictionary = _configuration.getProperties();
 
 		Assert.assertEquals("${testValue}", dictionary.get(testKey));
+	}
+
+	@Test
+	public void testConfigurationFileNameOutsideConfigsDir() throws Exception {
+		_configurationPath = Files.createTempFile(
+			FileInstallConfigTest.class.getSimpleName(), ".config");
+
+		String content = StringBundler.concat(
+			"testKey=\"", RandomTestUtil.randomString(), "\"");
+
+		Files.write(_configurationPath, content.getBytes());
+
+		_configuration = _configurationAdmin.getConfiguration(
+			_CONFIGURATION_PID_PREFIX.concat(
+				".testConfigurationFileNameOutsideConfigsDir"),
+			StringPool.QUESTION);
+
+		Path path = Paths.get(PropsValues.MODULE_FRAMEWORK_CONFIGS_DIR);
+
+		Path configsDirPath = path.toAbsolutePath();
+
+		ConfigurationTestUtil.saveConfiguration(
+			_configuration,
+			HashMapDictionaryBuilder.<String, Object>put(
+				FileInstallConstants.FELIX_FILE_INSTALL_FILENAME,
+				String.valueOf(configsDirPath.relativize(_configurationPath))
+			).put(
+				"testKey", RandomTestUtil.randomString()
+			).build());
+
+		Assert.assertEquals(
+			content, new String(Files.readAllBytes(_configurationPath)));
 	}
 
 	@Test

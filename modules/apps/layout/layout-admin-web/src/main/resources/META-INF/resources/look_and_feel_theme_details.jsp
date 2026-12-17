@@ -104,7 +104,7 @@ String styleBookWarningMessage = layoutsAdminDisplayContext.getStyleBookWarningM
 					}
 				}
 
-				String propertyName = HtmlUtil.escapeAttribute("regularThemeSettingsProperties--" + entry.getKey() + StringPool.DOUBLE_DASH);
+				String propertyName = "regularThemeSettingsProperties--" + entry.getKey() + StringPool.DOUBLE_DASH;
 			%>
 
 				<c:choose>

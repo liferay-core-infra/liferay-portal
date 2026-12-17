@@ -41,7 +41,7 @@ String aggregationType = customFacetDisplayContext.getAggregationType();
 
 <c:choose>
 	<c:when test="<%= customFacetDisplayContext.isRenderNothing() %>">
-		<aui:input name="<%= HtmlUtil.escapeAttribute(customFacetDisplayContext.getParameterName()) %>" type="hidden" value="<%= customFacetDisplayContext.getParameterValue() %>" />
+		<aui:input name="<%= customFacetDisplayContext.getParameterName() %>" type="hidden" value="<%= customFacetDisplayContext.getParameterValue() %>" />
 	</c:when>
 	<c:otherwise>
 		<aui:form action="#" autocomplete="off" method="get" name="fm">

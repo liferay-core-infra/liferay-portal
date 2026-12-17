@@ -108,7 +108,7 @@ renderResponse.setTitle(LanguageUtil.get(request, "new-report-entry"));
 									<clay:col
 										md="4"
 									>
-										<aui:select label="" name='<%= "useVariable" + HtmlUtil.escapeAttribute(key) %>' onChange='<%= "useVariable" + keyJSId + "();" %>' showEmptyOption="<%= true %>">
+										<aui:select label="" name='<%= "useVariable" + key %>' onChange='<%= "useVariable" + keyJSId + "();" %>' showEmptyOption="<%= true %>">
 											<aui:option label="start-date" value="startDate" />
 											<aui:option label="end-date" value="endDate" />
 										</aui:select>

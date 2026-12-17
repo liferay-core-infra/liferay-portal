@@ -70,7 +70,7 @@ loggerSearchContainer.setResultsAndTotal(ListUtil.fromCollection(currentPrioriti
 				String priority = (String)entry.getValue();
 				%>
 
-				<aui:select label="" name='<%= liferayPortletResponse.getNamespace() + "logLevel" + HtmlUtil.escapeAttribute(name) %>' useNamespace="<%= false %>" wrapperCssClass="mb-0">
+				<aui:select label="" name='<%= liferayPortletResponse.getNamespace() + "logLevel" + name %>' useNamespace="<%= false %>" wrapperCssClass="mb-0">
 
 					<%
 					for (int j = 0; j < _ALL_PRIORITIES.length; j++) {

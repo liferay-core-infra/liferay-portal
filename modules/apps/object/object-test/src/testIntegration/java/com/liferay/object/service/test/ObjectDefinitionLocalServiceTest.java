@@ -2809,12 +2809,26 @@ public class ObjectDefinitionLocalServiceTest {
 						"newValue", "true"
 					).put(
 						"oldValue", "false"
+					),
+					JSONUtil.put(
+						"name", "status"
+					).put(
+						"newValue",
+						String.valueOf(WorkflowConstants.STATUS_APPROVED)
+					).put(
+						"oldValue",
+						String.valueOf(WorkflowConstants.STATUS_DRAFT)
 					))
 			).toString(),
 			String.valueOf(auditMessage.getAdditionalInfo()),
 			JSONCompareMode.STRICT_ORDER);
 
 		auditMessages.clear();
+
+		objectDefinition = _objectDefinitionLocalService.updateObjectDefinition(
+			objectDefinition);
+
+		Assert.assertEquals(auditMessages.toString(), 0, auditMessages.size());
 
 		objectDefinition = _objectDefinitionLocalService.deleteObjectDefinition(
 			objectDefinition.getObjectDefinitionId());
@@ -4488,9 +4502,51 @@ public class ObjectDefinitionLocalServiceTest {
 		Assert.assertTrue(objectDefinition.isEnableObjectEntrySubscription());
 		Assert.assertTrue(objectDefinition.isEnableObjectEntryVersioning());
 		Assert.assertEquals(
+			externalReferenceCode, objectDefinition.getExternalReferenceCode());
+		Assert.assertEquals(
 			FriendlyURLResolverConstants.URL_SEPARATOR_Y_OBJECT_ENTRY,
 			objectDefinition.getFriendlyURLSeparator());
 		Assert.assertEquals("C_Baker", objectDefinition.getName());
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService,
+				_objectDefinitionLocalService.fetchSystemObjectDefinition(
+					TestPropsValues.getCompanyId(), "AccountEntry"),
+				objectDefinition);
+
+		objectDefinition.setAccountEntryRestrictedObjectFieldId(
+			objectRelationship.getObjectFieldId2());
+
+		objectDefinition.setAccountEntryRestricted(true);
+
+		objectDefinition = _updateCustomObjectDefinition(
+			objectDefinition.getClassName(), objectDefinition);
+
+		objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship.getObjectFieldId2());
+
+		Assert.assertTrue(objectField.isRequired());
+
+		long mvccVersion = objectField.getMvccVersion();
+
+		objectDefinition = _updateCustomObjectDefinition(
+			objectDefinition.getClassName(), objectDefinition);
+
+		objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship.getObjectFieldId2());
+
+		Assert.assertEquals(mvccVersion, objectField.getMvccVersion());
+
+		objectDefinition.setAccountEntryRestricted(false);
+
+		objectDefinition = _updateCustomObjectDefinition(
+			objectDefinition.getClassName(), objectDefinition);
+
+		objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship.getObjectFieldId2());
+
+		Assert.assertFalse(objectField.isRequired());
 
 		objectDefinition =
 			_objectDefinitionLocalService.publishCustomObjectDefinition(
@@ -5260,6 +5316,17 @@ public class ObjectDefinitionLocalServiceTest {
 		Assert.assertEquals(
 			objectField.getObjectFieldId(),
 			objectDefinition2.getTitleObjectFieldId());
+
+		objectDefinition2 =
+			_objectDefinitionLocalService.updateSystemObjectDefinition(
+				null, objectDefinition2.getObjectDefinitionId(),
+				objectFolder.getObjectFolderId(),
+				objectField.getObjectFieldId(), Collections.emptyList(),
+				Collections.emptyList(), Collections.emptyList());
+
+		Assert.assertEquals(
+			externalReferenceCode,
+			objectDefinition2.getExternalReferenceCode());
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition2);
 

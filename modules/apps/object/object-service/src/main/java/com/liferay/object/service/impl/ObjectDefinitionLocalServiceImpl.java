@@ -1300,7 +1300,10 @@ public class ObjectDefinitionLocalServiceImpl
 
 		long oldObjectFolderId = objectDefinition.getObjectFolderId();
 
-		objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		if (Validator.isNotNull(externalReferenceCode)) {
+			objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		}
+
 		objectDefinition.setObjectFolderId(
 			_getObjectFolderId(
 				objectDefinition.getCompanyId(), objectFolderId));
@@ -2685,11 +2688,13 @@ public class ObjectDefinitionLocalServiceImpl
 			friendlyURLSeparator, objectDefinition.isModifiable(), name,
 			objectDefinition.getStorageType(), objectDefinition.isSystem());
 
-		long oldObjectFolderId = objectDefinition.getObjectFolderId();
+		long oldAccountEntryRestrictedObjectFieldId =
+			objectDefinition.getAccountEntryRestrictedObjectFieldId();
 		boolean oldActive = objectDefinition.isActive();
 		String oldClassName = objectDefinition.getClassName();
 		boolean oldEnableObjectEntrySubscription =
 			objectDefinition.isEnableObjectEntrySubscription();
+		long oldObjectFolderId = objectDefinition.getObjectFolderId();
 
 		boolean addSystemObjectFields = false;
 
@@ -2749,10 +2754,13 @@ public class ObjectDefinitionLocalServiceImpl
 		_validateWorkflowDefinitionLinks(
 			objectDefinitionSettings, scope, workflowDefinitionLinks);
 
-		if (objectDefinition.getAccountEntryRestrictedObjectFieldId() != 0) {
+		if ((oldAccountEntryRestrictedObjectFieldId != 0) &&
+			(!accountEntryRestricted ||
+			 (oldAccountEntryRestrictedObjectFieldId !=
+				 accountEntryRestrictedObjectFieldId))) {
+
 			_objectFieldLocalService.updateRequired(
-				objectDefinition.getAccountEntryRestrictedObjectFieldId(),
-				false);
+				oldAccountEntryRestrictedObjectFieldId, false);
 		}
 
 		if (accountEntryRestricted &&
@@ -2762,7 +2770,10 @@ public class ObjectDefinitionLocalServiceImpl
 				accountEntryRestrictedObjectFieldId, true);
 		}
 
-		objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		if (Validator.isNotNull(externalReferenceCode)) {
+			objectDefinition.setExternalReferenceCode(externalReferenceCode);
+		}
+
 		objectDefinition.setAccountEntryRestrictedObjectFieldId(
 			accountEntryRestrictedObjectFieldId);
 		objectDefinition.setDescriptionObjectFieldId(descriptionObjectFieldId);

@@ -12,8 +12,11 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.security.audit.event.generators.constants.EventTypes;
+import com.liferay.portal.security.audit.event.generators.util.Attribute;
 import com.liferay.portal.security.audit.event.generators.util.AttributesBuilder;
 import com.liferay.portal.security.audit.event.generators.util.AuditMessageBuilder;
+
+import java.util.List;
 
 import org.osgi.service.component.annotations.Reference;
 
@@ -45,10 +48,16 @@ public abstract class BaseAuditModelListener<T extends BaseModel<T>>
 				attributesBuilder.add(attributeName);
 			}
 
+			List<Attribute> attributes = attributesBuilder.getAttributes();
+
+			if (attributes.isEmpty()) {
+				return;
+			}
+
 			auditRouter.route(
 				AuditMessageBuilder.buildAuditMessage(
 					model.getModelClassName(), (Long)model.getPrimaryKeyObj(),
-					EventTypes.UPDATE, attributesBuilder.getAttributes()));
+					EventTypes.UPDATE, attributes));
 		}
 		catch (Exception exception) {
 			throw new ModelListenerException(exception);

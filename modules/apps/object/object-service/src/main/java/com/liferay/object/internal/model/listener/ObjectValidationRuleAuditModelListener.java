@@ -21,7 +21,8 @@ public class ObjectValidationRuleAuditModelListener
 	@Override
 	protected String[] getAttributeNames() {
 		return new String[] {
-			"active", "engine", "errorLabelMap", "nameMap", "script"
+			"active", "engine", "errorLabelMap", "externalReferenceCode",
+			"nameMap", "outputType", "script"
 		};
 	}
 

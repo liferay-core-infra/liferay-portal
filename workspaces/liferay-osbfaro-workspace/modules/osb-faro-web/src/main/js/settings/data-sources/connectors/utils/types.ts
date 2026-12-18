@@ -1,0 +1,33 @@
+export enum AuthSchemeType {
+	Credentials = 'CREDENTIALS',
+	OAuthAuthorizationCode = 'OAUTH_AUTHORIZATION_CODE',
+	OAuthClientCredentials = 'OAUTH_CLIENT_CREDENTIALS',
+}
+
+export interface AuthSchemeSummary {
+	key: string;
+	label: string;
+	type: AuthSchemeType;
+}
+
+export interface ConnectorInput {
+	hasValue: boolean;
+	helpText?: string;
+	key: string;
+	label: string;
+	required: boolean;
+	secret: boolean;
+	value?: string;
+}
+
+export interface ConnectorAuthScheme {
+	inputs: ConnectorInput[];
+	key: string;
+	label: string;
+	type: AuthSchemeType;
+}
+
+export interface GetDataSourceInputsResponse {
+	authScheme: AuthSchemeSummary;
+	inputs: ConnectorInput[];
+}

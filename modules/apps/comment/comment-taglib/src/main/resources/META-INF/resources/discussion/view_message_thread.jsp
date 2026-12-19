@@ -83,7 +83,7 @@ Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(locale, timeZone);
 
 									<span>
 										<clay:link
-											aria-label='<%= LanguageUtil.format(request, "in-reply-to-x", HtmlUtil.escape(parentDiscussionComment.getUserName()), false) %>'
+											aria-label='<%= LanguageUtil.format(request, "in-reply-to-x", parentDiscussionComment.getUserName(), false) %>'
 											cssClass="lfr-discussion-parent-link"
 											href='<%= "#" + randomNamespace + "message_" + parentDiscussionComment.getCommentId() %>'
 											icon="redo"

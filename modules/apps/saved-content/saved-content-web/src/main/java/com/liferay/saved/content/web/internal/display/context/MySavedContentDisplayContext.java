@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -99,8 +98,7 @@ public class MySavedContentDisplayContext {
 			return null;
 		}
 
-		return HtmlUtil.escape(
-			assetRenderer.getTitle(_themeDisplay.getLocale()));
+		return assetRenderer.getTitle(_themeDisplay.getLocale());
 	}
 
 	public String getRemoveSavedContentURL(String className, long classPK) {

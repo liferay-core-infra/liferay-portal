@@ -66,7 +66,7 @@ KBArticleViewDisplayContext kbArticleViewDisplayContext = new KBArticleViewDispl
 							</liferay-portlet:renderURL>
 
 							<clay:link
-								aria-label="<%= HtmlUtil.escape(kbFolder.getName()) %>"
+								aria-label="<%= kbFolder.getName() %>"
 								href="<%= rowURL.toString() %>"
 								label="<%= HtmlUtil.escape(kbFolder.getName()) %>"
 								translated="<%= false %>"
@@ -167,7 +167,7 @@ KBArticleViewDisplayContext kbArticleViewDisplayContext = new KBArticleViewDispl
 							%>
 
 							<clay:link
-								aria-label="<%= HtmlUtil.escape(kbArticle.getTitle()) %>"
+								aria-label="<%= kbArticle.getTitle() %>"
 								href="<%= viewURL.toString() %>"
 								label="<%= HtmlUtil.escape(kbArticle.getTitle()) %>"
 								translated="<%= false %>"

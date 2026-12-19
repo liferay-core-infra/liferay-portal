@@ -138,7 +138,7 @@ currentURLObj.setParameter("historyKey", liferayPortletResponse.getNamespace() +
 							displayType="null"
 							icon="times-circle"
 							small="<%= true %>"
-							title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(role.getTitle(locale))) %>'
+							title='<%= LanguageUtil.format(request, "remove-x", role.getTitle(locale)) %>'
 						/>
 					</c:if>
 				</liferay-ui:search-container-column-text>
@@ -394,7 +394,7 @@ currentURLObj.setParameter("historyKey", liferayPortletResponse.getNamespace() +
 								displayType="null"
 								icon="times-circle"
 								small="<%= true %>"
-								title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(userGroupRole.getGroup().getDescriptiveName(locale))) %>'
+								title='<%= LanguageUtil.format(request, "remove-x", userGroupRole.getGroup().getDescriptiveName(locale)) %>'
 							/>
 						</liferay-ui:search-container-column-text>
 					</c:if>
@@ -662,7 +662,7 @@ currentURLObj.setParameter("historyKey", liferayPortletResponse.getNamespace() +
 								displayType="null"
 								icon="times-circle"
 								small="<%= true %>"
-								title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(userGroupRole.getRole().getTitle(locale))) %>'
+								title='<%= LanguageUtil.format(request, "remove-x", userGroupRole.getRole().getTitle(locale)) %>'
 							/>
 						</liferay-ui:search-container-column-text>
 					</c:if>

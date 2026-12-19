@@ -111,13 +111,13 @@ currentURLObj.setParameter("historyKey", liferayPortletResponse.getNamespace() +
 		<c:if test="<%= !portletName.equals(myAccountPortletId) && ((selUser == null) || !OrganizationMembershipPolicyUtil.isMembershipProtected(permissionChecker, selUser.getUserId(), organization.getOrganizationId())) %>">
 			<liferay-ui:search-container-column-text>
 				<clay:button
-					aria-label='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(organization.getName())) %>'
+					aria-label='<%= LanguageUtil.format(request, "remove-x", organization.getName()) %>'
 					cssClass="lfr-portal-tooltip modify-link"
 					data-rowId="<%= organization.getOrganizationId() %>"
 					displayType="unstyled"
 					icon="times-circle"
 					small="<%= true %>"
-					title='<%= LanguageUtil.format(request, "remove-x", HtmlUtil.escape(organization.getName())) %>'
+					title='<%= LanguageUtil.format(request, "remove-x", organization.getName()) %>'
 				/>
 			</liferay-ui:search-container-column-text>
 		</c:if>

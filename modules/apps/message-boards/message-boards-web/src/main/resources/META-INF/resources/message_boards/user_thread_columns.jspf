@@ -17,7 +17,7 @@
 	<c:if test="<%= (threadPriority != null) && (thread.getPriority() > 0) %>">
 		<span class="lfr-portal-tooltip" title="<%= HtmlUtil.escapeAttribute(threadPriority[0]) %>">
 			<clay:icon
-				aria-label="<%= HtmlUtil.escapeAttribute(threadPriority[0]) %>"
+				aria-label="<%= threadPriority[0] %>"
 				symbol="<%= threadPriority[1] %>"
 			/>
 		</span>

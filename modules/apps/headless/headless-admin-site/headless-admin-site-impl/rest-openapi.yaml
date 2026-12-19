@@ -5822,6 +5822,35 @@ paths:
             tags:
                 -   DisplayPageTemplate
             x-feature-flag: LPD-57283
+    "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/discard-draft":
+        post:
+            # @review
+            description:
+                Replaces the draft of a display page template of a design library with its published version.
+            operationId: postDesignLibraryDisplayPageTemplateDiscardDraft
+            parameters:
+                -   in: path
+                    name: designLibraryExternalReferenceCode
+                    required: true
+                    schema:
+                        type: string
+                -   in: path
+                    name: displayPageTemplateExternalReferenceCode
+                    required: true
+                    schema:
+                        type: string
+            responses:
+                200:
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/DisplayPageTemplate"
+                        application/xml:
+                            schema:
+                                $ref: "#/components/schemas/DisplayPageTemplate"
+            tags:
+                -   DisplayPageTemplate
+            x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/mark-as-default":
         post:
             # @review
@@ -6201,6 +6230,35 @@ paths:
             description:
                 Copies a specific master page of a design library, carrying the source's permissions into the copy.
             operationId: postDesignLibraryMasterPageCopyWithPermission
+            parameters:
+                -   in: path
+                    name: designLibraryExternalReferenceCode
+                    required: true
+                    schema:
+                        type: string
+                -   in: path
+                    name: masterPageExternalReferenceCode
+                    required: true
+                    schema:
+                        type: string
+            responses:
+                200:
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/MasterPage"
+                        application/xml:
+                            schema:
+                                $ref: "#/components/schemas/MasterPage"
+            tags:
+                -   MasterPage
+            x-feature-flag: LPD-57283
+    "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/discard-draft":
+        post:
+            # @review
+            description:
+                Replaces the draft of a master page of a design library with its published version.
+            operationId: postDesignLibraryMasterPageDiscardDraft
             parameters:
                 -   in: path
                     name: designLibraryExternalReferenceCode

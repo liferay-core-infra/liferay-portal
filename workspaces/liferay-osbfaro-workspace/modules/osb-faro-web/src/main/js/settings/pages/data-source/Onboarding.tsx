@@ -1,9 +1,9 @@
 import ConnectConnector from './ConnectConnector';
 import ConnectLiferayDXP from './ConnectLiferayDXP';
 import ConnectMarketoCampaign from './ConnectMarketoCampaign';
+import ConnectorOnboarding from 'settings/data-sources/connectors/ConnectorOnboarding';
 import ConnectSalesforce from './ConnectSalesforce';
 import React from 'react';
-import RouteNotFound from 'shared/components/RouteNotFound';
 import {DataSourceTypes} from 'shared/util/constants';
 import {getConnectorConfig} from 'settings/components/3rd-party-connector/registry';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -16,6 +16,7 @@ const PAGE_MAP = {
 
 const DataSourceOnboarding = () => {
 	const {
+		groupId,
 		params: {id = ''},
 	} = usePageConfig();
 
@@ -25,15 +26,17 @@ const DataSourceOnboarding = () => {
 		return <ConnectConnector />;
 	}
 
-	const Component = (PAGE_MAP as {[key: string]: React.ComponentType})[
+	const OnboardingPage = (PAGE_MAP as {[key: string]: React.ComponentType})[
 		normalizedId
 	];
 
-	if (Component) {
-		return <Component />;
+	if (OnboardingPage) {
+		return <OnboardingPage />;
 	}
 
-	return <RouteNotFound />;
+	return (
+		<ConnectorOnboarding groupId={groupId} providerType={normalizedId} />
+	);
 };
 
 export default DataSourceOnboarding;

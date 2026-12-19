@@ -9,8 +9,10 @@ import com.liferay.headless.admin.site.internal.resource.v1_0.DisplayPageTemplat
 import com.liferay.layout.page.template.constants.LayoutPageTemplateActionKeys;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.util.ActionUtil;
@@ -72,6 +74,18 @@ public class DisplayPageTemplateActionUtil {
 			_addAction(
 				ActionKeys.DELETE, contextScopeChecker, layoutPageTemplateEntry,
 				"deleteDesignLibraryDisplayPageTemplate",
+				modelResourcePermission, templateParameterMap, uriInfo)
+		).put(
+			() -> {
+				if (_hasUnpublishedChanges(layoutPageTemplateEntry)) {
+					return "discardDraft";
+				}
+
+				return null;
+			},
+			() -> _addAction(
+				ActionKeys.UPDATE, contextScopeChecker, layoutPageTemplateEntry,
+				"postDesignLibraryDisplayPageTemplateDiscardDraft",
 				modelResourcePermission, templateParameterMap, uriInfo)
 		).put(
 			"get",
@@ -145,6 +159,19 @@ public class DisplayPageTemplateActionUtil {
 			contextScopeChecker, null, resourceName,
 			layoutPageTemplateEntry.getGroupId(), templateParameterMap,
 			uriInfo);
+	}
+
+	private static boolean _hasUnpublishedChanges(
+		LayoutPageTemplateEntry layoutPageTemplateEntry) {
+
+		Layout layout = LayoutLocalServiceUtil.fetchLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		if (layout == null) {
+			return false;
+		}
+
+		return LayoutUtil.hasUnpublishedChanges(layout);
 	}
 
 	private static boolean _isMarkableAsDefault(

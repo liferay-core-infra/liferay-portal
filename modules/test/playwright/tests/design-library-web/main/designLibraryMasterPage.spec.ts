@@ -477,3 +477,132 @@ test(
 		});
 	}
 );
+
+test(
+	'Can discard the draft of a library master page',
+	{tag: '@LPD-118790'},
+	async ({apiHelpers, designLibrariesPage, page, pageEditorPage}) => {
+
+		// Add a design library with a master page that was never published
+
+		const designLibrary =
+			await apiHelpers.headlessAssetLibrary.createDesignLibrary();
+
+		const masterPageName = getRandomString();
+
+		await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addLayoutPageTemplateEntry(
+			{
+				groupId: String(designLibrary.siteId),
+				name: masterPageName,
+				type: 'master-layout',
+			}
+		);
+
+		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
+
+		const masterPageRow = designLibrariesPage.resourcesTable.getByRole(
+			'row',
+			{name: masterPageName}
+		);
+
+		const discardDraftMenuItem = page.getByRole('menuitem', {
+			exact: true,
+			name: 'Discard Draft',
+		});
+
+		await masterPageRow.getByRole('button', {name: /Actions$/}).click();
+
+		await expect(
+			page.getByRole('menuitem', {exact: true, name: 'Edit'})
+		).toBeVisible();
+		await expect(discardDraftMenuItem).toBeHidden();
+
+		await page.keyboard.press('Escape');
+
+		// Publish the master page and check there is no draft to discard
+
+		await page
+			.getByRole('link', {exact: true, name: masterPageName})
+			.click();
+
+		await pageEditorPage.publishPage();
+
+		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
+
+		await masterPageRow.getByRole('button', {name: /Actions$/}).click();
+
+		await expect(
+			page.getByRole('menuitem', {exact: true, name: 'Edit'})
+		).toBeVisible();
+		await expect(discardDraftMenuItem).toBeHidden();
+
+		await page.keyboard.press('Escape');
+
+		// Add a heading to the draft
+
+		await page
+			.getByRole('link', {exact: true, name: masterPageName})
+			.click();
+
+		await pageEditorPage.addFragment('Basic Components', 'Heading');
+
+		const heading = page.getByText('Heading Example', {exact: true});
+
+		await expect(heading).toBeVisible();
+
+		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
+
+		// Cancel the confirmation and check the draft stays
+
+		await masterPageRow.getByRole('button', {name: /Actions$/}).click();
+
+		await discardDraftMenuItem.click();
+
+		const confirmModal = page.getByRole('dialog');
+
+		await expect(
+			confirmModal.getByText(
+				'Are you sure you want to discard the current draft and apply the latest published changes?'
+			)
+		).toBeVisible();
+
+		await confirmModal.getByRole('button', {name: 'Cancel'}).click();
+
+		await expect(confirmModal).toBeHidden();
+
+		await masterPageRow.getByRole('button', {name: /Actions$/}).click();
+
+		await expect(discardDraftMenuItem).toBeVisible();
+
+		// Confirm the discard and check the action disappears
+
+		await discardDraftMenuItem.click();
+
+		await confirmModal.getByRole('button', {name: 'Discard'}).click();
+
+		await expect(
+			page
+				.locator('.alert-success')
+				.filter({hasText: 'The draft was discarded successfully.'})
+		).toBeVisible();
+
+		await masterPageRow.getByRole('button', {name: /Actions$/}).click();
+
+		await expect(
+			page.getByRole('menuitem', {exact: true, name: 'Edit'})
+		).toBeVisible();
+		await expect(discardDraftMenuItem).toBeHidden();
+
+		await page.keyboard.press('Escape');
+
+		// Check the heading is gone from the draft
+
+		await page
+			.getByRole('link', {exact: true, name: masterPageName})
+			.click();
+
+		await expect(pageEditorPage.publishMasterButton).toBeVisible();
+
+		await expect(heading).toBeHidden();
+	}
+);

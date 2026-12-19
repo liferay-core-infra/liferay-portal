@@ -39,6 +39,7 @@ import com.liferay.headless.admin.site.dto.v1_0.util.URLUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.FileEntryUtil;
 import com.liferay.headless.admin.site.internal.dto.v1_0.util.ItemScopeUtil;
 import com.liferay.headless.admin.site.internal.util.LogUtil;
+import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.importer.util.PortletPermissionsImporterUtil;
@@ -51,6 +52,7 @@ import com.liferay.layout.util.UpdateLayoutModifiedDateThreadLocal;
 import com.liferay.layout.util.UpdateLayoutStatusThreadLocal;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
@@ -73,6 +75,9 @@ import com.liferay.portal.kernel.service.LayoutServiceUtil;
 import com.liferay.portal.kernel.service.LayoutTemplateLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -93,6 +98,8 @@ import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceLocalServiceUtil;
 import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.service.StyleBookEntryLocalServiceUtil;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
@@ -366,6 +373,40 @@ public class LayoutUtil {
 			widgetPageSpecification);
 	}
 
+	public static void discardDraft(
+			Layout draftLayout, HttpServletRequest httpServletRequest,
+			long userId)
+		throws Exception {
+
+		try {
+			Layout layout = LayoutLocalServiceUtil.getLayout(
+				draftLayout.getClassPK());
+
+			ServiceContext serviceContext = ServiceContextBuilder.create(
+				layout.getGroupId(), httpServletRequest, null
+			).build();
+
+			serviceContext.setAttribute(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED, isPublished(layout));
+			serviceContext.setUserId(userId);
+
+			TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> {
+					Layout copiedDraftLayout =
+						LayoutLocalServiceUtil.copyLayoutContent(
+							layout, draftLayout);
+
+					return LayoutLocalServiceUtil.updateStatus(
+						userId, copiedDraftLayout.getPlid(),
+						WorkflowConstants.STATUS_APPROVED, serviceContext);
+				});
+		}
+		catch (Throwable throwable) {
+			ReflectionUtil.throwException(throwable);
+		}
+	}
+
 	public static String getParentSectionId(Layout layout, String portletId) {
 		LayoutTypePortlet layoutTypePortlet =
 			(LayoutTypePortlet)layout.getLayoutType();
@@ -403,6 +444,14 @@ public class LayoutUtil {
 		}
 
 		return null;
+	}
+
+	public static boolean hasUnpublishedChanges(Layout layout) {
+		if (isPublished(layout) && isDraft(layout)) {
+			return true;
+		}
+
+		return false;
 	}
 
 	public static boolean isDraft(Layout layout) {
@@ -1586,6 +1635,9 @@ public class LayoutUtil {
 		ListUtil.fromArray(
 			"portletSetupUseCustomTitle", "portletSetupPortletDecoratorId",
 			"portletSetupCss");
+	private static final TransactionConfig _transactionConfig =
+		TransactionConfig.Factory.create(
+			Propagation.REQUIRED, new Class<?>[] {Exception.class});
 
 	private static class MasterLayoutPageTemplateEntryReference {
 

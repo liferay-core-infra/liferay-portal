@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -295,6 +296,39 @@ public class MasterPageResourceImpl
 		return _copyDesignLibraryMasterPage(
 			true, designLibraryExternalReferenceCode,
 			masterPageExternalReferenceCode);
+	}
+
+	@Override
+	public MasterPage postDesignLibraryMasterPageDiscardDraft(
+			String designLibraryExternalReferenceCode,
+			String masterPageExternalReferenceCode)
+		throws Exception {
+
+		EnabledUtil.checkDesignLibraryMasterPagesEnabled(contextCompany);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_getLayoutPageTemplateEntry(
+				masterPageExternalReferenceCode,
+				_getDesignLibraryGroupId(designLibraryExternalReferenceCode));
+
+		_layoutPageTemplateEntryModelResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(),
+			layoutPageTemplateEntry, ActionKeys.UPDATE);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		if (!LayoutUtil.hasUnpublishedChanges(layout)) {
+			throw new IllegalArgumentException(
+				"The master page does not have unpublished changes");
+		}
+
+		LayoutUtil.discardDraft(
+			layout.fetchDraftLayout(), contextHttpServletRequest,
+			contextUser.getUserId());
+
+		return _toDesignLibraryMasterPage(
+			designLibraryExternalReferenceCode, layoutPageTemplateEntry);
 	}
 
 	@Override

@@ -35,6 +35,7 @@ import com.liferay.headless.admin.site.resource.v1_0.test.util.ThumbnailHttpServ
 import com.liferay.headless.admin.site.resource.v1_0.test.util.ThumbnailURLReferenceTestUtil;
 import com.liferay.headless.admin.site.resource.v1_0.test.util.ThumbnailURLReferenceUtil;
 import com.liferay.headless.admin.site.resource.v1_0.test.util.URLFetchSecurityCompanyConfigurationUtil;
+import com.liferay.layout.manager.LayoutLockManager;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
@@ -541,6 +542,17 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 
 	@Override
 	@Test
+	@TestInfo("LPD-118790")
+	public void testPostDesignLibraryMasterPageDiscardDraft() throws Exception {
+		_testPostDesignLibraryMasterPageDiscardDraft();
+		_testPostDesignLibraryMasterPageDiscardDraftForbiddenProblemException();
+		_testPostDesignLibraryMasterPageDiscardDraftLockedProblemException();
+		_testPostDesignLibraryMasterPageDiscardDraftNotFoundProblemException();
+		_testPostDesignLibraryMasterPageDiscardDraftWithoutUnpublishedChangesProblemException();
+	}
+
+	@Override
+	@Test
 	@TestInfo("LPD-81022")
 	public void testPostDesignLibraryMasterPageMarkAsDefault()
 		throws Exception {
@@ -974,6 +986,50 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 			layoutPageTemplateEntry.getExternalReferenceCode());
 	}
 
+	private void _addFragmentEntryLinkToDraftLayout(
+			LayoutPageTemplateEntry layoutPageTemplateEntry)
+		throws Exception {
+
+		Layout draftLayout = _layoutLocalService.fetchDraftLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+			"{}", draftLayout,
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout.getPlid()));
+
+		draftLayout = _layoutLocalService.fetchDraftLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		draftLayout.setStatus(WorkflowConstants.STATUS_DRAFT);
+
+		_layoutLocalService.updateLayout(draftLayout);
+	}
+
+	private LayoutPageTemplateEntry _addPublishedLayoutPageTemplateEntry(
+			String designLibraryExternalReferenceCode)
+		throws Exception {
+
+		Group group = _groupLocalService.getGroupByExternalReferenceCode(
+			designLibraryExternalReferenceCode, TestPropsValues.getCompanyId());
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateEntryTestUtil.getMasterLayoutPageTemplateEntry(
+				ServiceContextTestUtil.getServiceContext(
+					group.getGroupId(), TestPropsValues.getUserId()),
+				WorkflowConstants.STATUS_DRAFT);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		ReflectionTestUtil.invoke(
+			_mvcActionCommand, "_publishLayoutPageTemplateEntry",
+			new Class<?>[] {Layout.class, Layout.class, long.class},
+			layout.fetchDraftLayout(), layout, TestPropsValues.getUserId());
+
+		return layoutPageTemplateEntry;
+	}
+
 	private void _addViewPermission(
 			String designLibraryExternalReferenceCode,
 			String masterPageExternalReferenceCode, Role role)
@@ -1252,6 +1308,11 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 		}
 
 		return _designLibraryGroup.getExternalReferenceCode();
+	}
+
+	private int _getFragmentEntryLinksCount(Layout layout) {
+		return _fragmentEntryLinkLocalService.getFragmentEntryLinksCountByPlid(
+			layout.getGroupId(), layout.getPlid());
 	}
 
 	private MasterPage _getMasterPage(
@@ -2099,6 +2160,246 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 					postDesignLibraryMasterPageCopyWithPermission(
 						designLibraryExternalReferenceCode,
 						draftMasterPage.getExternalReferenceCode()));
+	}
+
+	private void _testPostDesignLibraryMasterPageDiscardDraft()
+		throws Exception {
+
+		String designLibraryExternalReferenceCode =
+			_getDesignLibraryExternalReferenceCode();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addPublishedLayoutPageTemplateEntry(
+				designLibraryExternalReferenceCode);
+
+		MasterPage masterPage = masterPageResource.getDesignLibraryMasterPage(
+			designLibraryExternalReferenceCode,
+			layoutPageTemplateEntry.getExternalReferenceCode());
+
+		Map<String, Map<String, String>> masterPageActions =
+			masterPage.getActions();
+
+		Assert.assertFalse(masterPageActions.containsKey("discardDraft"));
+
+		masterPage =
+			masterPageResource.postDesignLibraryMasterPageMarkAsDefault(
+				designLibraryExternalReferenceCode,
+				layoutPageTemplateEntry.getExternalReferenceCode());
+
+		Assert.assertTrue(masterPage.getMarkedAsDefault());
+
+		_addFragmentEntryLinkToDraftLayout(layoutPageTemplateEntry);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Layout draftLayout = layout.fetchDraftLayout();
+		int publishedFragmentEntryLinksCount = _getFragmentEntryLinksCount(
+			layout);
+
+		Assert.assertEquals(
+			publishedFragmentEntryLinksCount + 1,
+			_getFragmentEntryLinksCount(draftLayout));
+
+		MasterPage draftMasterPage =
+			masterPageResource.getDesignLibraryMasterPage(
+				designLibraryExternalReferenceCode,
+				layoutPageTemplateEntry.getExternalReferenceCode());
+
+		Assert.assertEquals(
+			MasterPage.Status.DRAFT, draftMasterPage.getStatus());
+
+		Map<String, Map<String, String>> draftMasterPageActions =
+			draftMasterPage.getActions();
+
+		Assert.assertTrue(draftMasterPageActions.containsKey("discardDraft"));
+
+		Map<String, String> discardDraftAction = draftMasterPageActions.get(
+			"discardDraft");
+
+		Assert.assertTrue(
+			StringUtil.endsWith(
+				discardDraftAction.get("href"), "/discard-draft"));
+		Assert.assertEquals("POST", discardDraftAction.get("method"));
+
+		MasterPage discardedMasterPage =
+			masterPageResource.postDesignLibraryMasterPageDiscardDraft(
+				designLibraryExternalReferenceCode,
+				layoutPageTemplateEntry.getExternalReferenceCode());
+
+		Map<String, Map<String, String>> discardedMasterPageActions =
+			discardedMasterPage.getActions();
+
+		Assert.assertFalse(
+			discardedMasterPageActions.containsKey("discardDraft"));
+
+		Assert.assertEquals(
+			draftMasterPage.getExternalReferenceCode(),
+			discardedMasterPage.getExternalReferenceCode());
+		Assert.assertTrue(discardedMasterPage.getMarkedAsDefault());
+		Assert.assertEquals(
+			draftMasterPage.getName(), discardedMasterPage.getName());
+		Assert.assertEquals(
+			MasterPage.Status.APPROVED, discardedMasterPage.getStatus());
+
+		draftLayout = _layoutLocalService.getLayout(draftLayout.getPlid());
+		layout = _layoutLocalService.getLayout(layout.getPlid());
+
+		Assert.assertTrue(draftLayout.isApproved());
+		Assert.assertEquals(
+			publishedFragmentEntryLinksCount,
+			_getFragmentEntryLinksCount(draftLayout));
+		Assert.assertEquals(
+			publishedFragmentEntryLinksCount,
+			_getFragmentEntryLinksCount(layout));
+	}
+
+	private void _testPostDesignLibraryMasterPageDiscardDraftForbiddenProblemException()
+		throws Exception {
+
+		String designLibraryExternalReferenceCode =
+			_getDesignLibraryExternalReferenceCode();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addPublishedLayoutPageTemplateEntry(
+				designLibraryExternalReferenceCode);
+
+		_addFragmentEntryLinkToDraftLayout(layoutPageTemplateEntry);
+
+		MasterPageResource userWithoutPermissionsMasterPageResource =
+			_getUserWithoutPermissionsMasterPageResource();
+
+		MasterPage userMasterPage =
+			userWithoutPermissionsMasterPageResource.getDesignLibraryMasterPage(
+				designLibraryExternalReferenceCode,
+				layoutPageTemplateEntry.getExternalReferenceCode());
+
+		Map<String, Map<String, String>> actions = userMasterPage.getActions();
+
+		Assert.assertFalse(actions.containsKey("discardDraft"));
+
+		ProblemExceptionTestUtil.assertProblemException(
+			"FORBIDDEN", "Forbidden",
+			() ->
+				userWithoutPermissionsMasterPageResource.
+					postDesignLibraryMasterPageDiscardDraft(
+						designLibraryExternalReferenceCode,
+						layoutPageTemplateEntry.getExternalReferenceCode()));
+
+		Layout draftLayout = _layoutLocalService.fetchDraftLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Assert.assertTrue(draftLayout.isDraft());
+	}
+
+	private void _testPostDesignLibraryMasterPageDiscardDraftLockedProblemException()
+		throws Exception {
+
+		String designLibraryExternalReferenceCode =
+			_getDesignLibraryExternalReferenceCode();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addPublishedLayoutPageTemplateEntry(
+				designLibraryExternalReferenceCode);
+
+		_addFragmentEntryLinkToDraftLayout(layoutPageTemplateEntry);
+
+		Layout draftLayout = _layoutLocalService.fetchDraftLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		User user = UserTestUtil.addUser(testGroup.getGroupId());
+
+		_layoutLockManager.getLock(draftLayout, user.getUserId());
+
+		try {
+			ProblemExceptionTestUtil.assertProblemException(
+				"CONFLICT", "The page is locked by another user",
+				() ->
+					masterPageResource.postDesignLibraryMasterPageDiscardDraft(
+						designLibraryExternalReferenceCode,
+						layoutPageTemplateEntry.getExternalReferenceCode()));
+		}
+		finally {
+			_layoutLockManager.unlock(draftLayout, user.getUserId());
+		}
+
+		draftLayout = _layoutLocalService.getLayout(draftLayout.getPlid());
+
+		Assert.assertTrue(draftLayout.isDraft());
+
+		MasterPage draftMasterPage =
+			masterPageResource.getDesignLibraryMasterPage(
+				designLibraryExternalReferenceCode,
+				layoutPageTemplateEntry.getExternalReferenceCode());
+
+		Assert.assertEquals(
+			MasterPage.Status.DRAFT, draftMasterPage.getStatus());
+	}
+
+	private void _testPostDesignLibraryMasterPageDiscardDraftNotFoundProblemException()
+		throws Exception {
+
+		String designLibraryExternalReferenceCode =
+			_getDesignLibraryExternalReferenceCode();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addPublishedLayoutPageTemplateEntry(
+				designLibraryExternalReferenceCode);
+
+		_addFragmentEntryLinkToDraftLayout(layoutPageTemplateEntry);
+
+		ProblemExceptionTestUtil.assertProblemException(
+			"NOT_FOUND", null,
+			() -> masterPageResource.postDesignLibraryMasterPageDiscardDraft(
+				designLibraryExternalReferenceCode,
+				RandomTestUtil.randomString()));
+		ProblemExceptionTestUtil.assertProblemException(
+			"NOT_FOUND", null,
+			() -> masterPageResource.postDesignLibraryMasterPageDiscardDraft(
+				testGetDesignLibraryMasterPagesPage_getIrrelevantDesignLibraryExternalReferenceCode(),
+				layoutPageTemplateEntry.getExternalReferenceCode()));
+
+		Layout draftLayout = _layoutLocalService.fetchDraftLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Assert.assertTrue(draftLayout.isDraft());
+	}
+
+	private void _testPostDesignLibraryMasterPageDiscardDraftWithoutUnpublishedChangesProblemException()
+		throws Exception {
+
+		String designLibraryExternalReferenceCode =
+			_getDesignLibraryExternalReferenceCode();
+
+		MasterPage draftMasterPage = _addDesignLibraryMasterPage(
+			designLibraryExternalReferenceCode, WorkflowConstants.STATUS_DRAFT);
+
+		Map<String, Map<String, String>> draftMasterPageActions =
+			draftMasterPage.getActions();
+
+		Assert.assertFalse(draftMasterPageActions.containsKey("discardDraft"));
+
+		ProblemExceptionTestUtil.assertProblemException(
+			"BAD_REQUEST", "The master page does not have unpublished changes",
+			() -> masterPageResource.postDesignLibraryMasterPageDiscardDraft(
+				designLibraryExternalReferenceCode,
+				draftMasterPage.getExternalReferenceCode()));
+
+		MasterPage approvedMasterPage = _addDesignLibraryMasterPage(
+			designLibraryExternalReferenceCode,
+			WorkflowConstants.STATUS_APPROVED);
+
+		Map<String, Map<String, String>> approvedMasterPageActions =
+			approvedMasterPage.getActions();
+
+		Assert.assertFalse(
+			approvedMasterPageActions.containsKey("discardDraft"));
+
+		ProblemExceptionTestUtil.assertProblemException(
+			"BAD_REQUEST", "The master page does not have unpublished changes",
+			() -> masterPageResource.postDesignLibraryMasterPageDiscardDraft(
+				designLibraryExternalReferenceCode,
+				approvedMasterPage.getExternalReferenceCode()));
 	}
 
 	private void _testPostDesignLibraryMasterPageMarkAsDefault()
@@ -3000,6 +3301,9 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
+
+	@Inject
+	private LayoutLockManager _layoutLockManager;
 
 	@Inject
 	private LayoutPageTemplateEntryLocalService

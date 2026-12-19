@@ -168,8 +168,8 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 			String.valueOf(_editLiferayPortletURL), "pencil", "edit", "edit",
 			null, "get", "link");
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(1), null, null, "rename", "rename", null,
-			"update", null);
+			fdsActionDropdownItems.get(1), null, null, "discardDraft",
+			"discard-draft", null, "discardDraft", null);
 		_assertFDSActionDropdownItem(
 			fdsActionDropdownItems.get(2), "{actions.markAsDefault.href}",
 			"star", "markAsDefault", "mark-as-default", "post", "markAsDefault",
@@ -178,18 +178,31 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 			fdsActionDropdownItems.get(3), "{actions.unmarkAsDefault.href}",
 			"star-o", "unmarkAsDefault", "unmark-as-default", "post",
 			"unmarkAsDefault", "async");
-		_assertCopyMenuFDSActionDropdownItem(fdsActionDropdownItems.get(4));
 		_assertFDSActionDropdownItem(
-			fdsActionDropdownItems.get(5),
+			fdsActionDropdownItems.get(4), null, null, "rename", "rename", null,
+			"update", null);
+		_assertCopyMenuFDSActionDropdownItem(fdsActionDropdownItems.get(5));
+		_assertFDSActionDropdownItem(
+			fdsActionDropdownItems.get(6),
 			String.valueOf(_permissionsLiferayPortletURL), "password-policies",
 			"permissions", "permissions", null, "permissions",
 			"modal-permissions");
 
-		FDSActionDropdownItem renameFDSActionDropdownItem =
+		FDSActionDropdownItem discardDraftFDSActionDropdownItem =
 			fdsActionDropdownItems.get(1);
 
 		Map<String, Object> data =
-			(Map<String, Object>)renameFDSActionDropdownItem.get("data");
+			(Map<String, Object>)discardDraftFDSActionDropdownItem.get("data");
+
+		Assert.assertEquals(
+			"{DiscardDraftLayoutPageTemplateEntryDesignLibraryModalContent} " +
+				"from layout-page-template-admin-web",
+			data.get("module"));
+
+		FDSActionDropdownItem renameFDSActionDropdownItem =
+			fdsActionDropdownItems.get(4);
+
+		data = (Map<String, Object>)renameFDSActionDropdownItem.get("data");
 
 		Assert.assertEquals(
 			"{RenameLayoutPageTemplateEntryDesignLibraryModalContent} from " +
@@ -202,7 +215,7 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 		Assert.assertEquals("rename-master-page", moduleProps.get("title"));
 
 		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 6,
+			fdsActionDropdownItems.toString(), 7,
 			fdsActionDropdownItems.size());
 
 		_assertLiferayPortletURL(

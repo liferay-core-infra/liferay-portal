@@ -24,7 +24,6 @@ import com.liferay.headless.admin.site.internal.resource.v1_0.util.ServiceContex
 import com.liferay.headless.admin.site.internal.resource.v1_0.util.SettingsUtil;
 import com.liferay.headless.admin.site.internal.util.SitePageUtil;
 import com.liferay.headless.admin.site.resource.v1_0.PageSpecificationResource;
-import com.liferay.headless.common.spi.service.context.ServiceContextBuilder;
 import com.liferay.headless.common.spi.util.GroupUtil;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
@@ -104,7 +103,8 @@ public class PageSpecificationResourceImpl
 				"The page specification does not have unpublished changes");
 		}
 
-		_discardDraftLayout(layout);
+		LayoutUtil.discardDraft(
+			layout, contextHttpServletRequest, contextUser.getUserId());
 	}
 
 	@NestedField(
@@ -468,27 +468,6 @@ public class PageSpecificationResourceImpl
 		_preparePatch(
 			(ContentPageSpecification)pageSpecification,
 			(ContentPageSpecification)existingPageSpecification);
-	}
-
-	private void _discardDraftLayout(Layout draftLayout) throws Exception {
-		Layout layout = _layoutLocalService.getLayout(draftLayout.getClassPK());
-
-		boolean published = LayoutUtil.isPublished(layout);
-
-		draftLayout = _layoutLocalService.copyLayoutContent(
-			layout, draftLayout);
-
-		ServiceContext serviceContext = ServiceContextBuilder.create(
-			layout.getGroupId(), contextHttpServletRequest, null
-		).build();
-
-		serviceContext.setAttribute(
-			LayoutTypeSettingsConstants.KEY_PUBLISHED, published);
-		serviceContext.setUserId(contextUser.getUserId());
-
-		_layoutLocalService.updateStatus(
-			contextUser.getUserId(), draftLayout.getPlid(),
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
 	}
 
 	private long _getGroupId(String siteExternalReferenceCode)

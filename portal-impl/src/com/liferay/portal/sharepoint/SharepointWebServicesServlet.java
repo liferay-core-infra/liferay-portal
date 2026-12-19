@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,10 +54,6 @@ public class SharepointWebServicesServlet extends HttpServlet {
 
 		StringBundler sb = new StringBundler(12);
 
-		String url = StringBundler.concat(
-			"http://", httpServletRequest.getLocalAddr(), ":",
-			httpServletRequest.getServerPort(), "/sharepoint");
-
 		sb.append("<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"");
 		sb.append("http://schemas.xmlsoap.org/soap/envelope/\">");
 		sb.append("<SOAP-ENV:Header/>");
@@ -64,7 +61,12 @@ public class SharepointWebServicesServlet extends HttpServlet {
 		sb.append("<WebUrlFromPageUrlResponse xmlns=\"");
 		sb.append("http://schemas.microsoft.com/sharepoint/soap/\">");
 		sb.append("<WebUrlFromPageUrlResult>");
+
+		String url =
+			PortalUtil.getPortalURL(httpServletRequest) + "/sharepoint";
+
 		sb.append(url);
+
 		sb.append("</WebUrlFromPageUrlResult>");
 		sb.append("</WebUrlFromPageUrlResponse>");
 		sb.append("</SOAP-ENV:Body>");

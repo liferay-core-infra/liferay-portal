@@ -13,13 +13,11 @@ import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -36,7 +34,6 @@ import com.liferay.portal.security.audit.rest.client.pagination.Pagination;
 import com.liferay.portal.security.audit.rest.client.problem.Problem;
 import com.liferay.portal.security.audit.rest.client.resource.v1_0.AuditEventResource;
 import com.liferay.portal.security.audit.storage.service.AuditEventLocalService;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 
 import java.util.ArrayList;
@@ -66,7 +63,6 @@ public class AuditEventResourceTest extends BaseAuditEventResourceTestCase {
 		}
 	}
 
-	@FeatureFlag("LPD-113659")
 	@Override
 	@Test
 	public void testGetAuditEventsPage() throws Exception {
@@ -229,19 +225,6 @@ public class AuditEventResourceTest extends BaseAuditEventResourceTestCase {
 
 		assertContains(auditEvent1, (List<AuditEvent>)page.getItems());
 		assertContains(auditEvent4, (List<AuditEvent>)page.getItems());
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-113659")) {
-
-			page = auditEventResource.getAuditEventsPage(
-				new Long[] {accountEntry1.getAccountEntryId()}, contextName,
-				null, null, null, Pagination.of(1, 10), null);
-
-			Assert.assertEquals(1, page.getTotalCount());
-
-			assertContains(auditEvent1, (List<AuditEvent>)page.getItems());
-		}
 	}
 
 	@Override

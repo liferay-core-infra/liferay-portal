@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -91,47 +90,30 @@ public class LogoutPostActionTest {
 
 	@Test
 	public void testRun() throws Exception {
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					true, "LPD-113659")) {
+		_run();
 
-			_run();
+		AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGOUT);
 
-			AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGOUT);
+		Assert.assertArrayEquals(
+			new long[0], auditMessage.getUserAccountEntryIds());
 
-			Assert.assertArrayEquals(
-				new long[0], auditMessage.getUserAccountEntryIds());
+		AccountEntry accountEntry1 = _addAccountEntry();
+		AccountEntry accountEntry2 = _addAccountEntry();
 
-			AccountEntry accountEntry1 = _addAccountEntry();
-			AccountEntry accountEntry2 = _addAccountEntry();
+		_run();
 
-			_run();
+		auditMessage = _fetchAuditMessage(EventTypes.LOGOUT);
 
-			auditMessage = _fetchAuditMessage(EventTypes.LOGOUT);
+		long[] userAccountEntryIds = auditMessage.getUserAccountEntryIds();
 
-			long[] userAccountEntryIds = auditMessage.getUserAccountEntryIds();
+		Arrays.sort(userAccountEntryIds);
 
-			Arrays.sort(userAccountEntryIds);
-
-			Assert.assertArrayEquals(
-				new long[] {
-					accountEntry1.getAccountEntryId(),
-					accountEntry2.getAccountEntryId()
-				},
-				userAccountEntryIds);
-		}
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-113659")) {
-
-			_run();
-
-			AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGOUT);
-
-			Assert.assertArrayEquals(
-				new long[0], auditMessage.getUserAccountEntryIds());
-		}
+		Assert.assertArrayEquals(
+			new long[] {
+				accountEntry1.getAccountEntryId(),
+				accountEntry2.getAccountEntryId()
+			},
+			userAccountEntryIds);
 	}
 
 	private AccountEntry _addAccountEntry() throws Exception {

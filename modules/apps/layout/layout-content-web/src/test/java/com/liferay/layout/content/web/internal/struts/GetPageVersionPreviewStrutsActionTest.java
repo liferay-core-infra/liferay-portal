@@ -89,7 +89,7 @@ public class GetPageVersionPreviewStrutsActionTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-103339", "LPD-118219"})
+	@TestInfo({"LPD-103339", "LPD-118218", "LPD-118219"})
 	public void testExecute() throws Exception {
 		_testExecute(StringPool.BLANK, HttpServletResponse.SC_NOT_FOUND);
 
@@ -186,16 +186,22 @@ public class GetPageVersionPreviewStrutsActionTest {
 			languageId
 		);
 
-		Mockito.when(
-			_layoutContentVersionPreview.getStatus()
-		).thenReturn(
-			LayoutContentVersionPreviewConstants.STATUS_FAILED
-		);
+		_testExecuteWithStatus(
+			"the-preview-is-being-generated.-reload-the-page-to-see-it",
+			LayoutContentVersionPreviewConstants.STATUS_IN_PROGRESS);
 
-		_testExecute(
+		_testExecuteWithStatus(
+			"the-preview-is-being-generated.-reload-the-page-to-see-it",
+			LayoutContentVersionPreviewConstants.STATUS_PENDING);
+
+		_testExecuteWithStatus(
+			"the-preview-was-skipped-because-a-newer-version-is-available",
+			LayoutContentVersionPreviewConstants.STATUS_SKIPPED);
+
+		_testExecuteWithStatus(
 			"this-preview-is-not-available.-an-error-occurred-while-" +
 				"generating-the-preview-when-this-version-was-created",
-			HttpServletResponse.SC_OK);
+			LayoutContentVersionPreviewConstants.STATUS_FAILED);
 	}
 
 	private void _setUpDraftLayout() {
@@ -352,6 +358,19 @@ public class GetPageVersionPreviewStrutsActionTest {
 		Assert.assertTrue(body, body.contains(content));
 
 		Assert.assertEquals(status, mockHttpServletResponse.getStatus());
+	}
+
+	private void _testExecuteWithStatus(
+			String expectedContent, int previewStatus)
+		throws Exception {
+
+		Mockito.when(
+			_layoutContentVersionPreview.getStatus()
+		).thenReturn(
+			previewStatus
+		);
+
+		_testExecute(expectedContent, HttpServletResponse.SC_OK);
 	}
 
 	private final MockedStatic<FeatureFlagManagerUtil>

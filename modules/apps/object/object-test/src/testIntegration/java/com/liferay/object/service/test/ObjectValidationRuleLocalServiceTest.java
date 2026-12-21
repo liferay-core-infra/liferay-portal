@@ -995,8 +995,7 @@ public class ObjectValidationRuleLocalServiceTest {
 			objectValidationRule.getOutputType(),
 			objectValidationRule.getScript(),
 			_objectValidationRuleLocalService.updateObjectValidationRule(
-				objectValidationRule.getExternalReferenceCode(),
-				objectValidationRule.getObjectValidationRuleId(),
+				null, objectValidationRule.getObjectValidationRuleId(),
 				objectValidationRule.isActive(),
 				objectValidationRule.getEngine(), errorLabelMap,
 				objectValidationRule.getNameMap(),

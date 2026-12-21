@@ -69,9 +69,16 @@ public class ObjectDefinitionAuditModelListener
 	@Override
 	protected String[] getAttributeNames() {
 		return new String[] {
-			"active", "descriptionObjectFieldId", "labelMap", "name",
+			"accountEntryRestricted", "accountEntryRestrictedObjectFieldId",
+			"active", "descriptionMap", "descriptionObjectFieldId",
+			"enableCategorization", "enableComments", "enableFormContainer",
+			"enableFriendlyURLCustomization", "enableIndexSearch",
+			"enableObjectEntryDraft", "enableObjectEntryHistory",
+			"enableObjectEntrySchedule", "enableObjectEntrySubscription",
+			"enableObjectEntryVersioning", "externalReferenceCode",
+			"friendlyURLSeparator", "labelMap", "name", "objectFolderId",
 			"panelAppOrder", "panelCategoryKey", "pluralLabelMap", "portlet",
-			"scope", "titleObjectFieldId"
+			"scope", "status", "titleObjectFieldId", "version"
 		};
 	}
 

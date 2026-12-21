@@ -649,6 +649,17 @@ public class ObjectDefinitionResourceImpl
 			statusInt = objectDefinitionStatus.getCode();
 		}
 
+		long titleObjectFieldId = 0;
+
+		com.liferay.object.model.ObjectField serviceBuilderTitleObjectField =
+			_objectFieldLocalService.fetchObjectField(
+				objectDefinitionId, objectDefinition.getTitleObjectFieldName());
+
+		if (serviceBuilderTitleObjectField != null) {
+			titleObjectFieldId =
+				serviceBuilderTitleObjectField.getObjectFieldId();
+		}
+
 		try (SafeCloseable safeCloseable1 =
 				ObjectDefinitionValidationThreadLocal.
 					setAccumulateErrorWithSafeCloseable(_isAccumulateError());
@@ -664,7 +675,7 @@ public class ObjectDefinitionResourceImpl
 						_getObjectFolderId(
 							objectDefinition.
 								getObjectFolderExternalReferenceCode()),
-						0,
+						titleObjectFieldId,
 						ObjectDefinitionSettingUtil.toObjectDefinitionSettings(
 							contextUser.getCompanyId(), _groupLocalService,
 							objectDefinition.getObjectDefinitionSettings(),
@@ -714,7 +725,7 @@ public class ObjectDefinitionResourceImpl
 						_getObjectFolderId(
 							objectDefinition.
 								getObjectFolderExternalReferenceCode()),
-						0,
+						titleObjectFieldId,
 						GetterUtil.getBoolean(
 							objectDefinition.getAccountEntryRestricted()),
 						GetterUtil.getBoolean(
@@ -896,7 +907,7 @@ public class ObjectDefinitionResourceImpl
 				serviceBuilderObjectField);
 		}
 
-		com.liferay.object.model.ObjectField serviceBuilderTitleObjectField =
+		serviceBuilderTitleObjectField =
 			_objectFieldLocalService.fetchObjectField(
 				objectDefinitionId, objectDefinition.getTitleObjectFieldName());
 

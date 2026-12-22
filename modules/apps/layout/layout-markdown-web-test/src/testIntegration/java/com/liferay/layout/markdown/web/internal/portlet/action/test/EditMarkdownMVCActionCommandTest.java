@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -67,6 +68,7 @@ public class EditMarkdownMVCActionCommandTest {
 		_group = GroupTestUtil.addGroup();
 	}
 
+	@FeatureFlag("LPD-100037")
 	@Test
 	@TestInfo("LPD-114540")
 	public void testProcessAction() throws Exception {

@@ -48,6 +48,7 @@ import com.liferay.portal.model.impl.PortletImpl;
 import com.liferay.portal.model.impl.UserImpl;
 import com.liferay.portal.spring.context.PortalContextLoaderListener;
 import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.theme.ThemeDisplayFactory;
@@ -70,6 +71,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -731,6 +733,7 @@ public class PortalImplUnitTest {
 	@Test
 	public void testGetUploadServletRequest() {
 		_testGetUploadServletRequestWithHttpServletRequestWrapper();
+		_testGetUploadServletRequestWithUnparsedMultipartRequest();
 	}
 
 	@Test
@@ -1162,6 +1165,35 @@ public class PortalImplUnitTest {
 			uploadServletRequest,
 			_portalImpl.getUploadServletRequest(
 				new HttpServletRequestWrapper(uploadServletRequest)));
+	}
+
+	private void _testGetUploadServletRequestWithUnparsedMultipartRequest() {
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				PortalImpl.class.getName(), LoggerTestUtil.WARN)) {
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			_portalImpl.getUploadServletRequest(new MockHttpServletRequest());
+
+			Assert.assertTrue(logEntries.isEmpty());
+
+			MockHttpServletRequest mockHttpServletRequest =
+				new MockHttpServletRequest();
+
+			mockHttpServletRequest.addHeader(
+				HttpHeaders.CONTENT_TYPE, "multipart/related; boundary=test");
+
+			_portalImpl.getUploadServletRequest(mockHttpServletRequest);
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Upload request with content type multipart/related; " +
+					"boundary=test was not parsed",
+				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 	}
 
 	private void _testIsValidResourceIdWithMETAINF() {

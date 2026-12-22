@@ -98,196 +98,21 @@ public class UploadServletRequestImplTest {
 	}
 
 	@Test
-	public void testCleanUpDeletesFileItemsWhenParseThrowsError()
-		throws Exception {
-
-		FileItem fileItem = Mockito.mock(FileItem.class);
-
-		Mockito.when(
-			fileItem.getSize()
-		).thenThrow(
-			new OutOfMemoryError()
-		);
-
-		LiferayFileItem liferayFileItem = _createLiferayFileItem(false, _VALUE);
-
-		File tempFile = liferayFileItem.getTempFile();
-
-		UploadServletRequestImpl uploadServletRequestImpl =
-			new UploadServletRequestImpl(_httpServletRequest);
-
-		Assert.assertThrows(
-			OutOfMemoryError.class,
-			() -> _parse(
-				_MAX_SIZE,
-				(httpServletRequest, location, fileSizeThreshold) ->
-					Arrays.asList(fileItem, liferayFileItem),
-				uploadServletRequestImpl));
-
-		Assert.assertTrue(tempFile.exists());
-
-		uploadServletRequestImpl.cleanUp();
-
-		Assert.assertFalse(tempFile.exists());
+	public void testCleanUp() throws Exception {
+		_testCleanUpWithParseError();
+		_testCleanUpWithParseRuntimeException();
 	}
 
 	@Test
-	public void testCleanUpDeletesTempFileWhenParseThrowsRuntimeException()
-		throws Exception {
-
-		HttpSession httpSession = Mockito.mock(HttpSession.class);
-
-		Mockito.when(
-			httpSession.getAttribute(ProgressTracker.PERCENT)
-		).thenThrow(
-			new IllegalStateException()
-		);
-
-		Mockito.when(
-			_httpServletRequest.getSession()
-		).thenReturn(
-			httpSession
-		);
-
-		Mockito.when(
-			_httpServletRequest.getInputStream()
-		).thenReturn(
-			new ServletInputStreamAdapter(
-				new ByteArrayInputStream(_VALUE.getBytes()))
-		);
-
-		Mockito.when(
-			_httpServletRequest.getContentLength()
-		).thenReturn(
-			Integer.MAX_VALUE
-		);
-
-		UploadServletRequestImpl uploadServletRequestImpl =
-			new UploadServletRequestImpl(_httpServletRequest);
-
-		Assert.assertThrows(
-			IllegalStateException.class,
-			() -> _parse(
-				_MAX_SIZE,
-				(httpServletRequest, location, fileSizeThreshold) -> {
-					try {
-						InputStream inputStream =
-							httpServletRequest.getInputStream();
-
-						inputStream.read(new byte[1], 0, 1);
-					}
-					catch (IOException ioException) {
-						throw new UploadException(ioException);
-					}
-
-					return Collections.emptyList();
-				},
-				uploadServletRequestImpl));
-
-		File tempFile = ReflectionTestUtil.getFieldValue(
-			uploadServletRequestImpl.getInputStream(), "_tempFile");
-
-		Assert.assertTrue(tempFile.exists());
-
-		uploadServletRequestImpl.cleanUp();
-
-		Assert.assertFalse(tempFile.exists());
-	}
-
-	@Test
-	public void testDeletesFileItemExceedingMaximumUploadSize()
-		throws Exception {
-
-		LiferayFileItem liferayFileItem = _createLiferayFileItem(false, _VALUE);
-
-		File tempFile = liferayFileItem.getTempFile();
-
-		Assert.assertTrue(tempFile.getAbsolutePath(), tempFile.exists());
-
-		UploadServletRequestImpl uploadServletRequestImpl =
-			_createUploadServletRequestImpl(1, liferayFileItem);
-
-		Mockito.verify(
-			_httpServletRequest
-		).setAttribute(
-			Mockito.eq(WebKeys.UPLOAD_EXCEPTION),
-			Mockito.any(UploadException.class)
-		);
-
-		Map<String, FileItem[]> multipartParameterMap =
-			uploadServletRequestImpl.getMultipartParameterMap();
-
-		Assert.assertTrue(
-			multipartParameterMap.toString(), multipartParameterMap.isEmpty());
-
-		_assertTempDirIsEmpty();
-	}
-
-	@Test
-	public void testDeletesFormFieldFileItemAfterReadingItsValue()
-		throws Exception {
-
-		LiferayFileItem liferayFileItem = _createLiferayFileItem(true, _VALUE);
-
-		File tempFile = liferayFileItem.getTempFile();
-
-		Assert.assertTrue(tempFile.getAbsolutePath(), tempFile.exists());
-
-		UploadServletRequestImpl uploadServletRequestImpl =
-			_createUploadServletRequestImpl(_MAX_SIZE, liferayFileItem);
-
-		Assert.assertEquals(
-			_VALUE, uploadServletRequestImpl.getParameter(_FIELD_NAME));
-
-		_assertTempDirIsEmpty();
+	public void testParse() throws Exception {
+		_testParseWithFileItemExceedingMaximumUploadSize();
+		_testParseWithFormFieldFileItem();
 	}
 
 	@Test
 	public void testSort() {
-		List<FileItem> sortedFileItems = ReflectionTestUtil.invoke(
-			new UploadServletRequestImpl(
-				ProxyFactory.newDummyInstance(HttpServletRequest.class), null,
-				null),
-			"_sort", new Class<?>[] {List.class}, _fileItems);
-
-		Assert.assertEquals(
-			sortedFileItems.toString(), 10, sortedFileItems.size());
-
-		String previousFieldName = StringPool.BLANK;
-		long previousSize = 0;
-
-		for (FileItem sortedFileItem : sortedFileItems) {
-			String fieldName = sortedFileItem.getFieldName();
-			long size = sortedFileItem.getSize();
-
-			if (!previousFieldName.equals(fieldName)) {
-				Assert.assertTrue(previousSize <= size);
-			}
-
-			previousFieldName = fieldName;
-			previousSize = size;
-		}
-	}
-
-	@Test
-	public void testSortKeepsOriginalOrderWithSameParameterName() {
-		List<FileItem> sortedFileItems = ReflectionTestUtil.invoke(
-			new UploadServletRequestImpl(
-				ProxyFactory.newDummyInstance(HttpServletRequest.class), null,
-				null),
-			"_sort", new Class<?>[] {List.class}, _fileItems);
-
-		FileItem fileItem1 = sortedFileItems.get(1);
-
-		Assert.assertEquals(
-			"REPEATED_ELEMENT_FIELD_NAME", fileItem1.getFieldName());
-		Assert.assertEquals(2, fileItem1.getSize());
-
-		FileItem fileItem2 = sortedFileItems.get(2);
-
-		Assert.assertEquals(
-			"REPEATED_ELEMENT_FIELD_NAME", fileItem2.getFieldName());
-		Assert.assertEquals(1, fileItem2.getSize());
+		_testSortWithDifferentParameterNames();
+		_testSortWithSameParameterName();
 	}
 
 	private void _assertTempDirIsEmpty() {
@@ -365,6 +190,187 @@ public class UploadServletRequestImplTest {
 
 			uploadServletRequestImpl.parse(0, null);
 		}
+	}
+
+	private void _testCleanUpWithParseError() throws Exception {
+		FileItem fileItem = Mockito.mock(FileItem.class);
+
+		Mockito.when(
+			fileItem.getSize()
+		).thenThrow(
+			new OutOfMemoryError()
+		);
+
+		LiferayFileItem liferayFileItem = _createLiferayFileItem(false, _VALUE);
+
+		File tempFile = liferayFileItem.getTempFile();
+
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(_httpServletRequest);
+
+		Assert.assertThrows(
+			OutOfMemoryError.class,
+			() -> _parse(
+				_MAX_SIZE,
+				(httpServletRequest, location, fileSizeThreshold) ->
+					Arrays.asList(fileItem, liferayFileItem),
+				uploadServletRequestImpl));
+
+		Assert.assertTrue(tempFile.exists());
+
+		uploadServletRequestImpl.cleanUp();
+
+		Assert.assertFalse(tempFile.exists());
+	}
+
+	private void _testCleanUpWithParseRuntimeException() throws Exception {
+		HttpSession httpSession = Mockito.mock(HttpSession.class);
+
+		Mockito.when(
+			httpSession.getAttribute(ProgressTracker.PERCENT)
+		).thenThrow(
+			new IllegalStateException()
+		);
+
+		Mockito.when(
+			_httpServletRequest.getSession()
+		).thenReturn(
+			httpSession
+		);
+
+		Mockito.when(
+			_httpServletRequest.getInputStream()
+		).thenReturn(
+			new ServletInputStreamAdapter(
+				new ByteArrayInputStream(_VALUE.getBytes()))
+		);
+
+		Mockito.when(
+			_httpServletRequest.getContentLength()
+		).thenReturn(
+			Integer.MAX_VALUE
+		);
+
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(_httpServletRequest);
+
+		Assert.assertThrows(
+			IllegalStateException.class,
+			() -> _parse(
+				_MAX_SIZE,
+				(httpServletRequest, location, fileSizeThreshold) -> {
+					try {
+						InputStream inputStream =
+							httpServletRequest.getInputStream();
+
+						inputStream.read(new byte[1], 0, 1);
+					}
+					catch (IOException ioException) {
+						throw new UploadException(ioException);
+					}
+
+					return Collections.emptyList();
+				},
+				uploadServletRequestImpl));
+
+		File tempFile = ReflectionTestUtil.getFieldValue(
+			uploadServletRequestImpl.getInputStream(), "_tempFile");
+
+		Assert.assertTrue(tempFile.exists());
+
+		uploadServletRequestImpl.cleanUp();
+
+		Assert.assertFalse(tempFile.exists());
+	}
+
+	private void _testParseWithFileItemExceedingMaximumUploadSize()
+		throws Exception {
+
+		LiferayFileItem liferayFileItem = _createLiferayFileItem(false, _VALUE);
+
+		File tempFile = liferayFileItem.getTempFile();
+
+		Assert.assertTrue(tempFile.getAbsolutePath(), tempFile.exists());
+
+		UploadServletRequestImpl uploadServletRequestImpl =
+			_createUploadServletRequestImpl(1, liferayFileItem);
+
+		Mockito.verify(
+			_httpServletRequest
+		).setAttribute(
+			Mockito.eq(WebKeys.UPLOAD_EXCEPTION),
+			Mockito.any(UploadException.class)
+		);
+
+		Map<String, FileItem[]> multipartParameterMap =
+			uploadServletRequestImpl.getMultipartParameterMap();
+
+		Assert.assertTrue(
+			multipartParameterMap.toString(), multipartParameterMap.isEmpty());
+
+		_assertTempDirIsEmpty();
+	}
+
+	private void _testParseWithFormFieldFileItem() throws Exception {
+		LiferayFileItem liferayFileItem = _createLiferayFileItem(true, _VALUE);
+
+		File tempFile = liferayFileItem.getTempFile();
+
+		Assert.assertTrue(tempFile.getAbsolutePath(), tempFile.exists());
+
+		UploadServletRequestImpl uploadServletRequestImpl =
+			_createUploadServletRequestImpl(_MAX_SIZE, liferayFileItem);
+
+		Assert.assertEquals(
+			_VALUE, uploadServletRequestImpl.getParameter(_FIELD_NAME));
+
+		_assertTempDirIsEmpty();
+	}
+
+	private void _testSortWithDifferentParameterNames() {
+		List<FileItem> sortedFileItems = ReflectionTestUtil.invoke(
+			new UploadServletRequestImpl(
+				ProxyFactory.newDummyInstance(HttpServletRequest.class), null,
+				null),
+			"_sort", new Class<?>[] {List.class}, _fileItems);
+
+		Assert.assertEquals(
+			sortedFileItems.toString(), 10, sortedFileItems.size());
+
+		String previousFieldName = StringPool.BLANK;
+		long previousSize = 0;
+
+		for (FileItem sortedFileItem : sortedFileItems) {
+			String fieldName = sortedFileItem.getFieldName();
+			long size = sortedFileItem.getSize();
+
+			if (!previousFieldName.equals(fieldName)) {
+				Assert.assertTrue(previousSize <= size);
+			}
+
+			previousFieldName = fieldName;
+			previousSize = size;
+		}
+	}
+
+	private void _testSortWithSameParameterName() {
+		List<FileItem> sortedFileItems = ReflectionTestUtil.invoke(
+			new UploadServletRequestImpl(
+				ProxyFactory.newDummyInstance(HttpServletRequest.class), null,
+				null),
+			"_sort", new Class<?>[] {List.class}, _fileItems);
+
+		FileItem fileItem1 = sortedFileItems.get(1);
+
+		Assert.assertEquals(
+			"REPEATED_ELEMENT_FIELD_NAME", fileItem1.getFieldName());
+		Assert.assertEquals(2, fileItem1.getSize());
+
+		FileItem fileItem2 = sortedFileItems.get(2);
+
+		Assert.assertEquals(
+			"REPEATED_ELEMENT_FIELD_NAME", fileItem2.getFieldName());
+		Assert.assertEquals(1, fileItem2.getSize());
 	}
 
 	private static final String _FIELD_NAME = "file";

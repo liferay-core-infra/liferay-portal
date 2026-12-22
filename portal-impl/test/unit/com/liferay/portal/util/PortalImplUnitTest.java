@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upgrade.MockPortletPreferences;
+import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LayoutTypePortletFactoryUtil;
@@ -50,6 +51,7 @@ import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.theme.ThemeDisplayFactory;
+import com.liferay.portal.upload.UploadServletRequestImpl;
 import com.liferay.portlet.ActionRequestFactory;
 import com.liferay.portlet.ActionResponseFactory;
 import com.liferay.portlet.internal.MutableRenderParametersImpl;
@@ -727,6 +729,11 @@ public class PortalImplUnitTest {
 	}
 
 	@Test
+	public void testGetUploadServletRequest() {
+		_testGetUploadServletRequestWithHttpServletRequestWrapper();
+	}
+
+	@Test
 	public void testGetUserId() {
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 
@@ -1139,6 +1146,22 @@ public class PortalImplUnitTest {
 		setPropsValuesValue("WEB_SERVER_FORWARDED_HOST_ENABLED", true);
 		setPropsValuesValue(
 			"WEB_SERVER_FORWARDED_HOST_HEADER", forwaredHostHeader);
+	}
+
+	private void _testGetUploadServletRequestWithHttpServletRequestWrapper() {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		UploadServletRequest uploadServletRequest =
+			new UploadServletRequestImpl(mockHttpServletRequest);
+
+		mockHttpServletRequest.setAttribute(
+			UploadServletRequest.class.getName(), uploadServletRequest);
+
+		Assert.assertSame(
+			uploadServletRequest,
+			_portalImpl.getUploadServletRequest(
+				new HttpServletRequestWrapper(uploadServletRequest)));
 	}
 
 	private void _testIsValidResourceIdWithMETAINF() {

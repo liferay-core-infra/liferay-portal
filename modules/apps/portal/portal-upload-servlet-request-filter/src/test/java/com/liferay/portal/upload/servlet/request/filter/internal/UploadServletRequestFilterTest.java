@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.portlet.PortletInstanceFactoryUtil;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.upload.UploadServletRequestImpl;
@@ -73,6 +74,36 @@ public class UploadServletRequestFilterTest {
 	}
 
 	@Test
+	public void testIsFilterEnabled() {
+		HttpServletRequest httpServletRequest = Mockito.mock(
+			HttpServletRequest.class);
+
+		Mockito.when(
+			_portal.isMultipartRequest(httpServletRequest)
+		).thenReturn(
+			true
+		);
+
+		HttpServletResponse httpServletResponse = Mockito.mock(
+			HttpServletResponse.class);
+
+		Assert.assertTrue(
+			_uploadServletRequestFilter.isFilterEnabled(
+				httpServletRequest, httpServletResponse));
+
+		Mockito.when(
+			httpServletRequest.getAttribute(
+				UploadServletRequest.class.getName())
+		).thenReturn(
+			Mockito.mock(UploadServletRequest.class)
+		);
+
+		Assert.assertFalse(
+			_uploadServletRequestFilter.isFilterEnabled(
+				httpServletRequest, httpServletResponse));
+	}
+
+	@Test
 	public void testProcessFilter() throws Exception {
 		_testProcessFilterCleansUpWhenParseThrowsError();
 		_testProcessFilterDoesNotUsePortletMultipartLocation();
@@ -106,6 +137,12 @@ public class UploadServletRequestFilterTest {
 				uploadServletRequestImpls.get(0)
 			).cleanUp();
 		}
+
+		Mockito.verify(
+			httpServletRequest
+		).removeAttribute(
+			UploadServletRequest.class.getName()
+		);
 	}
 
 	private void _testProcessFilterDoesNotUsePortletMultipartLocation()
@@ -179,11 +216,23 @@ public class UploadServletRequestFilterTest {
 				uploadServletRequestImpls.get(0);
 
 			Mockito.verify(
+				httpServletRequest
+			).setAttribute(
+				UploadServletRequest.class.getName(), uploadServletRequestImpl
+			);
+
+			Mockito.verify(
 				uploadServletRequestImpl
 			).parse(
 				fileSizeThreshold, null
 			);
 		}
+
+		Mockito.verify(
+			httpServletRequest
+		).removeAttribute(
+			UploadServletRequest.class.getName()
+		);
 	}
 
 	private Portal _portal;

@@ -965,6 +965,11 @@ public interface Portal {
 	public UploadServletRequest getUploadServletRequest(
 		HttpServletRequest httpServletRequest);
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 *             #getUploadServletRequest(HttpServletRequest)}
+	 */
+	@Deprecated
 	public UploadServletRequest getUploadServletRequest(
 		HttpServletRequest httpServletRequest, int fileSizeThreshold,
 		String location);

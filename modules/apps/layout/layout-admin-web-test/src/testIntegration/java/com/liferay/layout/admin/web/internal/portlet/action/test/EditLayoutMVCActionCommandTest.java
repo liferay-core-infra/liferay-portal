@@ -217,7 +217,7 @@ public class EditLayoutMVCActionCommandTest {
 								mockLiferayPortletActionRequest);
 
 						return UploadTestUtil.createUploadPortletRequest(
-							_portal.getUploadServletRequest(
+							UploadTestUtil.createUploadServletRequest(
 								liferayPortletRequest.getHttpServletRequest()),
 							liferayPortletRequest,
 							_portal.getPortletNamespace(

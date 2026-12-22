@@ -1,0 +1,114 @@
+{{- if .Values.offlineActivationWorkflow.enabled -}}
+{{- $offlineActivationWorkflow := .Values.offlineActivationWorkflow -}}
+{{- $image := printf "%s:%s" $offlineActivationWorkflow.image.repository (toString $offlineActivationWorkflow.image.tag) -}}
+apiVersion: argoproj.io/v1alpha1
+kind: ClusterWorkflowTemplate
+metadata:
+    labels:
+        {{- include "dxp-operator.labels" . | nindent 8 }}
+    name: offline-activation-cluster-workflow-template
+spec:
+    arguments:
+        parameters:
+            -   description:
+                    The LiferayEnvironment to activate in this namespace.
+                name: liferay-environment-name
+                value: {{ $offlineActivationWorkflow.defaultEnvironmentName }}
+            -   description:
+                    File name of the offline activation bundle in this namespace's directory on the marketplace volume.
+                name: offline-activation-bundle
+    entrypoint: main
+    podGC:
+        strategy: OnWorkflowSuccess
+    serviceAccountName: {{ $offlineActivationWorkflow.serviceAccountName }}
+    templates:
+        -   name: main
+            steps:
+                -   -   name: validate
+                        template: validate
+                -   -   name: request-reconcile
+                        template: request-reconcile
+                -   -   arguments:
+                            parameters:
+                                -   name: previous-activation-requested-at
+                                    value: "{{ "{{" }}steps.validate.outputs.parameters.previous-activation-requested-at}}"
+                                -   name: previous-activation-requested-by
+                                    value: "{{ "{{" }}steps.validate.outputs.parameters.previous-activation-requested-by}}"
+                                -   name: previous-offline-activation-bundle
+                                    value: "{{ "{{" }}steps.validate.outputs.parameters.previous-offline-activation-bundle}}"
+                        name: wait
+                        template: wait
+        -   name: request-reconcile
+            resource:
+                action: patch
+                manifest: |
+                    apiVersion: licensing.liferay.com/v1alpha1
+                    kind: LiferayEnvironment
+                    metadata:
+                        annotations:
+                            licensing.liferay.com/activation-requested-at: "{{ "{{" }}workflow.creationTimestamp.RFC3339}}"
+                            licensing.liferay.com/activation-requested-by: "{{ "{{" }}workflow.name}}"
+                        name: "{{ "{{" }}workflow.parameters.liferay-environment-name}}"
+                    spec:
+                        offlineActivationBundle: "{{ "{{" }}workflow.parameters.offline-activation-bundle}}"
+                mergeStrategy: merge
+        -   name: validate
+            outputs:
+                parameters:
+                    -   name: previous-activation-requested-at
+                        valueFrom:
+                            default: ""
+                            path: /tmp/previous-activation-requested-at
+                    -   name: previous-activation-requested-by
+                        valueFrom:
+                            default: ""
+                            path: /tmp/previous-activation-requested-by
+                    -   name: previous-offline-activation-bundle
+                        valueFrom:
+                            default: ""
+                            path: /tmp/previous-offline-activation-bundle
+            script:
+                command:
+                    -   sh
+                env:
+                    -   name: LIFERAY_ENVIRONMENT_NAME
+                        value: "{{ "{{" }}workflow.parameters.liferay-environment-name}}"
+                    -   name: OFFLINE_ACTIVATION_BUNDLE
+                        value: "{{ "{{" }}workflow.parameters.offline-activation-bundle}}"
+                image: {{ $image | quote }}
+                resources:
+                    {{- $offlineActivationWorkflow.resources | toYaml | nindent 20 }}
+                source: |-
+                    {{- .Files.Get "scripts/offline_activation_validate.sh" | nindent 20 }}
+        -   inputs:
+                parameters:
+                    -   name: previous-activation-requested-at
+                    -   name: previous-activation-requested-by
+                    -   name: previous-offline-activation-bundle
+            name: wait
+            script:
+                command:
+                    -   sh
+                env:
+                    -   name: LIFERAY_ENVIRONMENT_NAME
+                        value: "{{ "{{" }}workflow.parameters.liferay-environment-name}}"
+                    -   name: OFFLINE_ACTIVATION_BUNDLE
+                        value: "{{ "{{" }}workflow.parameters.offline-activation-bundle}}"
+                    -   name: PREVIOUS_ACTIVATION_REQUESTED_AT
+                        value: "{{ "{{" }}inputs.parameters.previous-activation-requested-at}}"
+                    -   name: PREVIOUS_ACTIVATION_REQUESTED_BY
+                        value: "{{ "{{" }}inputs.parameters.previous-activation-requested-by}}"
+                    -   name: PREVIOUS_OFFLINE_ACTIVATION_BUNDLE
+                        value: "{{ "{{" }}inputs.parameters.previous-offline-activation-bundle}}"
+                    -   name: WAIT_TIMEOUT_SECONDS
+                        value: {{ $offlineActivationWorkflow.waitTimeoutSeconds | quote }}
+                    -   name: WORKFLOW_NAME
+                        value: "{{ "{{" }}workflow.name}}"
+                image: {{ $image | quote }}
+                resources:
+                    {{- $offlineActivationWorkflow.resources | toYaml | nindent 20 }}
+                source: |-
+                    {{- .Files.Get "scripts/offline_activation_wait.sh" | nindent 20 }}
+    ttlStrategy:
+        secondsAfterCompletion: {{ $offlineActivationWorkflow.ttlSecondsAfterCompletion }}
+{{- end -}}

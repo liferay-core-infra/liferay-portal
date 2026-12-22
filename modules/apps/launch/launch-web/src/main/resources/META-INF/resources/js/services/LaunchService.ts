@@ -3,53 +3,87 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {fetch} from 'frontend-js-web';
+import {Launch} from '../types/Launch';
+import {WORKFLOW_STATUS} from '../utils/constants';
+import ApiHelper, {RequestResult} from './ApiHelper';
 
-export type RequestResult =
-	| {data: {redirect?: string}; error: null}
-	| {data: null; error: string | null};
+const LAUNCH_SETS_URL = '/o/launch-sets';
 
-async function postLaunchAction(
-	url: string,
-	body: FormData
-): Promise<RequestResult> {
-	try {
-		const response = await fetch(url, {
-			body,
-			method: 'POST',
-		});
+function getItemSelectorURL(excludeLaunchIds: number[]): string {
+	let filter = `status in (${WORKFLOW_STATUS.DRAFT}, ${WORKFLOW_STATUS.SCHEDULED})`;
 
-		if (response.status === 401) {
-			window.location.reload();
-
-			return {data: null, error: null};
-		}
-
-		const {error, redirect, validationError} = await response.json();
-
-		if (error || validationError) {
-			return {data: null, error: error || validationError};
-		}
-
-		return {data: {redirect}, error: null};
+	if (excludeLaunchIds.length) {
+		filter += ` and not (id in (${excludeLaunchIds
+			.map((launchId) => `'${launchId}'`)
+			.join(', ')}))`;
 	}
-	catch (error) {
-		return {
-			data: null,
-			error: Liferay.Language.get('an-unexpected-error-occurred'),
-		};
+
+	return `${LAUNCH_SETS_URL}?filter=${encodeURIComponent(filter)}`;
+}
+
+function getLaunch(id: number, {signal}: {signal?: AbortSignal} = {}) {
+	return ApiHelper.get<Launch>(`${LAUNCH_SETS_URL}/${id}`, {
+		errorDefaultMessage: Liferay.Language.get('unable-to-load-a-launch'),
+		signal,
+	});
+}
+
+async function getLaunches({pageSize = 50}: {pageSize?: number} = {}): Promise<
+	RequestResult<Launch[]>
+> {
+	const result = await ApiHelper.get<{items?: Launch[]}>(
+		`${LAUNCH_SETS_URL}?pageSize=${pageSize}`,
+		{errorDefaultMessage: Liferay.Language.get('unable-to-list-launches')}
+	);
+
+	if (result.error !== null) {
+		return result;
 	}
+
+	return {data: result.data?.items ?? [], error: null};
+}
+
+function patchLaunch({
+	description,
+	id,
+	name,
+}: {
+	description: string;
+	id: number;
+	name: string;
+}) {
+	return ApiHelper.patch<Launch>(
+		`${LAUNCH_SETS_URL}/${id}`,
+		{description, name},
+		{errorDefaultMessage: Liferay.Language.get('unable-to-save-a-launch')}
+	);
+}
+
+function postLaunch({description, name}: {description: string; name: string}) {
+	return ApiHelper.post<Launch>(
+		LAUNCH_SETS_URL,
+		{description, name, status: {code: WORKFLOW_STATUS.DRAFT}},
+		{errorDefaultMessage: Liferay.Language.get('unable-to-create-a-launch')}
+	);
 }
 
 function scheduleLaunch(scheduleLaunchURL: string, body: FormData) {
-	return postLaunchAction(scheduleLaunchURL, body);
+	return ApiHelper.postFormData<{redirect?: string}>(scheduleLaunchURL, body);
 }
 
 function unscheduleLaunch(unscheduleLaunchURL: string) {
-	return postLaunchAction(unscheduleLaunchURL, new FormData());
+	return ApiHelper.postFormData<{redirect?: string}>(
+		unscheduleLaunchURL,
+		new FormData()
+	);
 }
 
 export default {
+	getItemSelectorURL,
+	getLaunch,
+	getLaunches,
+	patchLaunch,
+	postLaunch,
 	scheduleLaunch,
 	unscheduleLaunch,
 };

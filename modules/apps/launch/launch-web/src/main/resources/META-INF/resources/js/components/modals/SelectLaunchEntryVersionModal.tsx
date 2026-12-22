@@ -1,0 +1,146 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import ClayButton from '@clayui/button';
+import ClayModal from '@clayui/modal';
+import ClayTable from '@clayui/table';
+import React, {useState} from 'react';
+
+import {LaunchEntryVersion} from '../../types/LaunchEntry';
+import WorkflowStatusLabel from '../WorkflowStatusLabel';
+
+export interface SelectLaunchEntryVersionModalProps {
+	baseVersionKey?: string;
+	closeModal: () => void;
+	launchEntryVersions: LaunchEntryVersion[];
+	onSelect: (versionKey: string) => void;
+}
+
+export default function SelectLaunchEntryVersionModal({
+	baseVersionKey,
+	closeModal,
+	launchEntryVersions,
+	onSelect,
+}: SelectLaunchEntryVersionModalProps) {
+	const [versionKey, setVersionKey] = useState(() => {
+		if (
+			baseVersionKey &&
+			launchEntryVersions.some(
+				(launchEntryVersion) =>
+					launchEntryVersion.versionKey === baseVersionKey
+			)
+		) {
+			return baseVersionKey;
+		}
+
+		return launchEntryVersions[0]?.versionKey ?? '';
+	});
+
+	return (
+		<>
+			<ClayModal.Header>
+				{Liferay.Language.get('select-version')}
+			</ClayModal.Header>
+
+			<ClayModal.Body>
+				<ClayTable>
+					<ClayTable.Head>
+						<ClayTable.Row>
+							<ClayTable.Cell headingCell />
+
+							<ClayTable.Cell headingCell>
+								{Liferay.Language.get('version')}
+							</ClayTable.Cell>
+
+							<ClayTable.Cell headingCell>
+								{Liferay.Language.get('status')}
+							</ClayTable.Cell>
+
+							<ClayTable.Cell headingCell>
+								{Liferay.Language.get('author')}
+							</ClayTable.Cell>
+
+							<ClayTable.Cell headingCell>
+								{Liferay.Language.get('modified')}
+							</ClayTable.Cell>
+						</ClayTable.Row>
+					</ClayTable.Head>
+
+					<ClayTable.Body>
+						{launchEntryVersions.map((launchEntryVersion) => (
+							<ClayTable.Row
+								key={launchEntryVersion.versionKey}
+								onClick={() =>
+									setVersionKey(launchEntryVersion.versionKey)
+								}
+							>
+								<ClayTable.Cell>
+									<input
+										checked={
+											versionKey ===
+											launchEntryVersion.versionKey
+										}
+										onChange={() =>
+											setVersionKey(
+												launchEntryVersion.versionKey
+											)
+										}
+										type="radio"
+									/>
+								</ClayTable.Cell>
+
+								<ClayTable.Cell>
+									{launchEntryVersion.label}
+								</ClayTable.Cell>
+
+								<ClayTable.Cell>
+									<WorkflowStatusLabel
+										workflowStatus={
+											launchEntryVersion.status
+										}
+									/>
+								</ClayTable.Cell>
+
+								<ClayTable.Cell>
+									{launchEntryVersion.userName}
+								</ClayTable.Cell>
+
+								<ClayTable.Cell>
+									{new Date(
+										launchEntryVersion.modified
+									).toLocaleString()}
+								</ClayTable.Cell>
+							</ClayTable.Row>
+						))}
+					</ClayTable.Body>
+				</ClayTable>
+			</ClayModal.Body>
+
+			<ClayModal.Footer
+				last={
+					<ClayButton.Group spaced>
+						<ClayButton
+							displayType="secondary"
+							onClick={closeModal}
+						>
+							{Liferay.Language.get('cancel')}
+						</ClayButton>
+
+						<ClayButton
+							disabled={!versionKey}
+							onClick={() => {
+								onSelect(versionKey);
+
+								closeModal();
+							}}
+						>
+							{Liferay.Language.get('add')}
+						</ClayButton>
+					</ClayButton.Group>
+				}
+			/>
+		</>
+	);
+}

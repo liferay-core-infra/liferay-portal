@@ -3,15 +3,16 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import confirmAndUnscheduleLaunchAction from '../actions/confirmAndUnscheduleLaunchAction';
-import {Launch, getLaunchStatus} from '../api/launches';
-import openNewLaunchModal from '../modals/openNewLaunchModal';
-import openScheduleLaunchModal from '../modals/openScheduleLaunchModal';
-import LaunchStatusCell from '../renderers/LaunchStatusCell';
-import fillViewLaunchURL from '../util/fillViewLaunchURL';
-import {openSuccessToast} from '../util/toasts';
+import {Launch} from '../types/Launch';
+import fillViewLaunchURL from '../utils/fillViewLaunchURL';
+import getLaunchStatus from '../utils/getLaunchStatus';
+import {openSuccessToast} from '../utils/toasts';
+import confirmAndUnscheduleLaunchAction from './actions/confirmAndUnscheduleLaunchAction';
+import openNewLaunchModalAction from './actions/openNewLaunchModalAction';
+import openScheduleLaunchModalAction from './actions/openScheduleLaunchModalAction';
+import LaunchStatusRenderer from './cell_renderers/LaunchStatusRenderer';
 
-import type {TimeZoneOption} from '../util/dateTime';
+import type {TimeZoneOption} from '../utils/dateTime';
 
 interface CreationMenu {
 	primaryItems: Array<{[key: string]: unknown}>;
@@ -50,7 +51,7 @@ export default function LaunchesFDSPropsTransformer({
 			primaryItems: creationMenu.primaryItems.map((primaryItem) => ({
 				...primaryItem,
 				onClick: () =>
-					openNewLaunchModal({
+					openNewLaunchModalAction({
 						viewLaunchURL: additionalProps.viewLaunchURL,
 					}),
 			})),
@@ -58,7 +59,7 @@ export default function LaunchesFDSPropsTransformer({
 		customRenderers: {
 			tableCell: [
 				{
-					component: LaunchStatusCell,
+					component: LaunchStatusRenderer,
 					name: 'launchStatus',
 					type: 'internal',
 				},
@@ -106,7 +107,7 @@ export default function LaunchesFDSPropsTransformer({
 			loadData: () => void;
 		}) {
 			if (action.data?.id === 'schedule') {
-				openScheduleLaunchModal({
+				openScheduleLaunchModalAction({
 					launchName: itemData.name,
 					onScheduled: () => {
 						loadData();

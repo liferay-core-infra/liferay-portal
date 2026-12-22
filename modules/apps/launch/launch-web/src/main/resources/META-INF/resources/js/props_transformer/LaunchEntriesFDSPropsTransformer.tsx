@@ -3,18 +3,20 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {openToast} from 'frontend-js-components-web';
-import {escapeHTML} from 'frontend-js-web';
 import React from 'react';
 
-import {LaunchEntry, deleteLaunchEntry} from '../api/launches';
-import LaunchEntryBaseVersionCell from '../renderers/LaunchEntryBaseVersionCell';
-import LaunchEntryStatusCell from '../renderers/LaunchEntryStatusCell';
-import LaunchEntrySummaryCell, {
+import LaunchEntryService from '../services/LaunchEntryService';
+import {LaunchEntry} from '../types/LaunchEntry';
+import {openErrorToast} from '../utils/toasts';
+import addLaunchEntryAction, {
+	LaunchEntryManagerProps,
+} from './actions/addLaunchEntryAction';
+import LaunchEntryBaseVersionRenderer from './cell_renderers/LaunchEntryBaseVersionRenderer';
+import LaunchEntryStatusRenderer from './cell_renderers/LaunchEntryStatusRenderer';
+import LaunchEntrySummaryRenderer, {
 	LaunchEntrySummaryField,
-} from '../renderers/LaunchEntrySummaryCell';
-import LaunchEntryTitleCell from '../renderers/LaunchEntryTitleCell';
-import addLaunchEntry, {LaunchEntryManagerProps} from '../util/addLaunchEntry';
+} from './cell_renderers/LaunchEntrySummaryRenderer';
+import LaunchEntryTitleRenderer from './cell_renderers/LaunchEntryTitleRenderer';
 
 interface AdditionalProps {
 	getLaunchEntrySummaryURL: string;
@@ -57,7 +59,7 @@ export default function LaunchEntriesFDSPropsTransformer({
 				(primaryItem, index) => ({
 					...primaryItem,
 					onClick: ({loadData}: {loadData: () => void}) =>
-						addLaunchEntry({
+						addLaunchEntryAction({
 							itemSelectedEventName:
 								additionalProps.itemSelectedEventName,
 							launchEntryManager:
@@ -75,7 +77,7 @@ export default function LaunchEntriesFDSPropsTransformer({
 			tableCell: [
 				{
 					component: (cellProps: {itemData: LaunchEntry}) => (
-						<LaunchEntryTitleCell
+						<LaunchEntryTitleRenderer
 							{...cellProps}
 							{...summaryCellProps}
 						/>
@@ -88,7 +90,7 @@ export default function LaunchEntriesFDSPropsTransformer({
 						itemData: LaunchEntry;
 						loadData: () => void;
 					}) => (
-						<LaunchEntryBaseVersionCell
+						<LaunchEntryBaseVersionRenderer
 							{...cellProps}
 							getLaunchEntrySummaryURL={
 								additionalProps.getLaunchEntrySummaryURL
@@ -107,7 +109,7 @@ export default function LaunchEntriesFDSPropsTransformer({
 					['author', 'modified', 'space', 'type', 'version'] as const
 				).map((field: LaunchEntrySummaryField) => ({
 					component: (cellProps: {itemData: LaunchEntry}) => (
-						<LaunchEntrySummaryCell
+						<LaunchEntrySummaryRenderer
 							{...cellProps}
 							{...summaryCellProps}
 							field={field}
@@ -118,7 +120,7 @@ export default function LaunchEntriesFDSPropsTransformer({
 				})),
 				{
 					component: (cellProps: {itemData: LaunchEntry}) => (
-						<LaunchEntryStatusCell
+						<LaunchEntryStatusRenderer
 							{...cellProps}
 							{...summaryCellProps}
 						/>
@@ -141,14 +143,17 @@ export default function LaunchEntriesFDSPropsTransformer({
 				return;
 			}
 
-			deleteLaunchEntry(itemData.id)
-				.then(() => loadData())
-				.catch((exception: Error) =>
-					openToast({
-						message: escapeHTML(exception.message),
-						type: 'danger',
-					})
-				);
+			LaunchEntryService.deleteLaunchEntry(itemData.id).then(
+				({error}) => {
+					if (error) {
+						openErrorToast(error);
+
+						return;
+					}
+
+					loadData();
+				}
+			);
 		},
 		portletNamespace,
 	};

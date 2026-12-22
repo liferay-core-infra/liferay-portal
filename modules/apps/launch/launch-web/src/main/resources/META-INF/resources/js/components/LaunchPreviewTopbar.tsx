@@ -6,11 +6,12 @@
 import ClayButton from '@clayui/button';
 import ClayDropDown from '@clayui/drop-down';
 import ClayIcon from '@clayui/icon';
-import {openToast} from 'frontend-js-components-web';
-import {escapeHTML} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
-import {Launch, getLaunch, listLaunches} from '../api/launches';
+import useRequest from '../hooks/useRequest';
+import LaunchService from '../services/LaunchService';
+import {Launch} from '../types/Launch';
+import {openErrorToast} from '../utils/toasts';
 
 interface Props {
 	launchSetId: number;
@@ -18,34 +19,16 @@ interface Props {
 }
 
 export default function LaunchPreviewTopbar({launchSetId, noLaunchURL}: Props) {
-	const [launch, setLaunch] = useState<Launch | null>(null);
+	const {data: launch, error} = useRequest(
+		LaunchService.getLaunch,
+		launchSetId > 0 ? launchSetId : null
+	);
 
 	useEffect(() => {
-		if (launchSetId <= 0) {
-			setLaunch(null);
-
-			return;
+		if (error) {
+			openErrorToast(error);
 		}
-
-		let current = true;
-
-		getLaunch(launchSetId)
-			.then((nextLaunch) => {
-				if (current) {
-					setLaunch(nextLaunch);
-				}
-			})
-			.catch((exception: Error) =>
-				openToast({
-					message: escapeHTML(exception.message),
-					type: 'danger',
-				})
-			);
-
-		return () => {
-			current = false;
-		};
-	}, [launchSetId]);
+	}, [error]);
 
 	return (
 		<nav
@@ -92,14 +75,15 @@ function LaunchPicker({
 			return;
 		}
 
-		listLaunches()
-			.then(setLaunches)
-			.catch((exception: Error) =>
-				openToast({
-					message: escapeHTML(exception.message),
-					type: 'danger',
-				})
-			);
+		LaunchService.getLaunches().then(({data, error}) => {
+			if (error) {
+				openErrorToast(error);
+
+				return;
+			}
+
+			setLaunches(data ?? []);
+		});
 	}, [active, launches.length]);
 
 	return (

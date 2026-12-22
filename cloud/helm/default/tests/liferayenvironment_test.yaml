@@ -65,6 +65,13 @@ tests:
             licensing.enabled: true
     -   asserts:
             -   notExists:
+                    path: metadata.annotations["licensing.liferay.com/offline-activation-workflow-template"]
+        it: Names no offline workflow template unless the environment activates offline
+        set:
+            licensing.enabled: true
+            licensing.offlineActivationWorkflow.enabled: true
+    -   asserts:
+            -   notExists:
                     path: metadata.annotations["licensing.liferay.com/online-activation-workflow-template"]
         it: Names no workflow template unless the online activation workflow is enabled
         set:
@@ -97,6 +104,24 @@ tests:
             licensing.enabled: true
             licensing.offline: true
             licensing.offlineActivationBundle: activation-bundle.zip
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["licensing.liferay.com/dxp-service-account"]
+                    value: custom-service-account
+        it: Names the service account DXP submits workflows with
+        set:
+            global.liferayServiceAccount.name: custom-service-account
+            licensing.enabled: true
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["licensing.liferay.com/offline-activation-workflow-template"]
+                    value: custom-workflow-template
+        it: Names the workflow template DXP submits for offline activation
+        set:
+            licensing.enabled: true
+            licensing.offline: true
+            licensing.offlineActivationWorkflow.enabled: true
+            licensing.offlineActivationWorkflow.workflowTemplateName: custom-workflow-template
     -   asserts:
             -   equal:
                     path: metadata.annotations["licensing.liferay.com/online-activation-workflow-template"]

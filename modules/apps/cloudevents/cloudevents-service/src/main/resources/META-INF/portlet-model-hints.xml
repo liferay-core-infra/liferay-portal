@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+
+<model-hints>
+	<model name="com.liferay.cloudevents.model.CloudEventEntry">
+		<field name="mvccVersion" type="long" />
+		<field name="cloudEventEntryId" type="long" />
+		<field name="companyId" type="long" />
+		<field name="userId" type="long" />
+		<field name="createDate" type="Date" />
+		<field name="modifiedDate" type="Date" />
+		<field name="attempts" type="int" />
+		<field name="cloudEventJSON" type="String">
+			<hint-collection name="CLOB" />
+		</field>
+		<field name="eventId" type="String" />
+		<field name="failureReason" type="String">
+			<hint-collection name="CLOB" />
+		</field>
+		<field name="leaseExpirationDate" type="Date" />
+		<field name="leaseId" type="String" />
+		<field name="nextAttemptDate" type="Date" />
+		<field name="subject" type="String" />
+		<field name="type" type="String" />
+		<field name="status" type="int" />
+	</model>
+</model-hints>

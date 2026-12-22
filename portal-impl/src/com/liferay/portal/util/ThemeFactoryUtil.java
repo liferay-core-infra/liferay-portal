@@ -6,7 +6,6 @@
 package com.liferay.portal.util;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Theme;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PrefsPropsUtil;
@@ -29,9 +28,7 @@ public class ThemeFactoryUtil {
 			companyId, PropsKeys.DEFAULT_REGULAR_THEME_ID);
 
 		if (defaultRegularThemeId.equals(
-				PropsUtil.get(PropsKeys.DEFAULT_REGULAR_THEME_ID)) &&
-			(FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57922") ||
-			 FeatureFlagManagerUtil.isEnabled(companyId, "LPD-84497"))) {
+				PropsUtil.get(PropsKeys.DEFAULT_REGULAR_THEME_ID))) {
 
 			defaultRegularThemeId = "prism_WAR_prismtheme";
 		}

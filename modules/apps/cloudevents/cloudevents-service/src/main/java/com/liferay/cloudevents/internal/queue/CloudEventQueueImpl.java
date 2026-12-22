@@ -105,7 +105,7 @@ public class CloudEventQueueImpl implements CloudEventQueue {
 		if (!_isJSON(cloudEvent.getDataContentType())) {
 			throw new CloudEventValidationException(
 				"Cloud event \"datacontenttype\" must be " +
-					ContentTypes.APPLICATION_JSON + " or end with +json");
+					ContentTypes.APPLICATION_JSON + " or end with \"+json\"");
 		}
 
 		if (Validator.isNull(cloudEvent.getId())) {

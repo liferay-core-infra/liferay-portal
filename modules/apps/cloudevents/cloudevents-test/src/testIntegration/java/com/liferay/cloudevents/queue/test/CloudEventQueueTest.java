@@ -79,37 +79,20 @@ public class CloudEventQueueTest {
 	}
 
 	@Test
-	public void testEnqueueRejectsInvalidData() throws Exception {
-		try {
-			_cloudEventQueue.enqueue(
-				TestPropsValues.getUserId(),
-				_createBuilder(
-					RandomTestUtil.randomString()
-				).withData(
-					RandomTestUtil.randomBytes()
-				).build());
+	public void testEnqueueRejectsInvalidCloudEvent() throws Exception {
+		_testEnqueueRejects(
+			_createBuilder(
+				RandomTestUtil.randomString()
+			).withData(
+				RandomTestUtil.randomBytes()
+			));
 
-			Assert.fail();
-		}
-		catch (CloudEventValidationException cloudEventValidationException) {
-		}
-	}
-
-	@Test
-	public void testEnqueueRejectsTextContentType() throws Exception {
-		try {
-			_cloudEventQueue.enqueue(
-				TestPropsValues.getUserId(),
-				_createBuilder(
-					RandomTestUtil.randomString()
-				).withDataContentType(
-					ContentTypes.TEXT_PLAIN
-				).build());
-
-			Assert.fail();
-		}
-		catch (CloudEventValidationException cloudEventValidationException) {
-		}
+		_testEnqueueRejects(
+			_createBuilder(
+				RandomTestUtil.randomString()
+			).withDataContentType(
+				ContentTypes.TEXT_PLAIN
+			));
 	}
 
 	@Test
@@ -121,7 +104,9 @@ public class CloudEventQueueTest {
 
 		try {
 			TransactionTestUtil.invoke(
-				cloudEventEntryPersistence.getClass(), _transactionConfig,
+				cloudEventEntryPersistence.getClass(),
+				TransactionConfig.Factory.create(
+					Propagation.REQUIRED, new Class<?>[] {Exception.class}),
 				() -> {
 					cloudEventEntryIds[0] = _cloudEventQueue.enqueue(
 						TestPropsValues.getUserId(),
@@ -150,9 +135,8 @@ public class CloudEventQueueTest {
 	private CloudEventBuilder _createBuilder(String value) {
 		return CloudEventBuilder.v1(
 		).withData(
-			JSONUtil.put(
-				"value", value
-			).toString(
+			JSONUtil.toString(
+				JSONUtil.put("value", value)
 			).getBytes(
 				StandardCharsets.UTF_8
 			)
@@ -184,9 +168,18 @@ public class CloudEventQueueTest {
 		return cloudEventEntry;
 	}
 
-	private static final TransactionConfig _transactionConfig =
-		TransactionConfig.Factory.create(
-			Propagation.REQUIRED, new Class<?>[] {Exception.class});
+	private void _testEnqueueRejects(CloudEventBuilder cloudEventBuilder)
+		throws Exception {
+
+		try {
+			_cloudEventQueue.enqueue(
+				TestPropsValues.getUserId(), cloudEventBuilder.build());
+
+			Assert.fail();
+		}
+		catch (CloudEventValidationException cloudEventValidationException) {
+		}
+	}
 
 	@DeleteAfterTestRun
 	private final List<CloudEventEntry> _cloudEventEntries = new ArrayList<>();

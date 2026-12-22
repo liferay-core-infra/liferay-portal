@@ -34,12 +34,12 @@ public class CloudEventEntryLocalServiceImpl
 			String type)
 		throws PortalException {
 
+		CloudEventEntry cloudEventEntry = cloudEventEntryPersistence.create(
+			counterLocalService.increment());
+
 		User user = _userLocalService.getUser(userId);
 
 		Date date = new Date();
-
-		CloudEventEntry cloudEventEntry = cloudEventEntryPersistence.create(
-			counterLocalService.increment());
 
 		cloudEventEntry.setCompanyId(user.getCompanyId());
 		cloudEventEntry.setUserId(user.getUserId());

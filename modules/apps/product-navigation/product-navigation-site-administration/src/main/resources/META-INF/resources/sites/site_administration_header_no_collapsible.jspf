@@ -70,7 +70,7 @@
 			<clay:button
 				aria-label='<%= LanguageUtil.get(request, "close") %>'
 				borderless="<%= true %>"
-				cssClass="close lfr-portal-tooltip sidenav-close product-menu-close-button"
+				cssClass="close lfr-portal-tooltip product-menu-close-button sidenav-close"
 				displayType="secondary"
 				icon="times"
 				monospaced="<%= true %>"

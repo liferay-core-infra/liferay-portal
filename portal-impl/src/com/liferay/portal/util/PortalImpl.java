@@ -5195,6 +5195,14 @@ public class PortalImpl implements Portal {
 				(HttpServletRequest)httpServletRequestWrapper.getRequest();
 		}
 
+		UploadServletRequest uploadServletRequest =
+			(UploadServletRequest)httpServletRequest.getAttribute(
+				UploadServletRequest.class.getName());
+
+		if (uploadServletRequest != null) {
+			return uploadServletRequest;
+		}
+
 		if (ServerDetector.isWebLogic()) {
 			currentHttpServletRequest = new NonSerializableObjectRequestWrapper(
 				currentHttpServletRequest);

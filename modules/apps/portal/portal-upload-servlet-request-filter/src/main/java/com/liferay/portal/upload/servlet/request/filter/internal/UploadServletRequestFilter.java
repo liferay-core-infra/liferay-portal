@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.portlet.PortletInstanceFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.PortletLocalService;
+import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -43,6 +44,13 @@ public class UploadServletRequestFilter extends BasePortalFilter {
 	public boolean isFilterEnabled(
 		HttpServletRequest httpServletRequest,
 		HttpServletResponse httpServletResponse) {
+
+		Object uploadServletRequest = httpServletRequest.getAttribute(
+			UploadServletRequest.class.getName());
+
+		if (uploadServletRequest != null) {
+			return false;
+		}
 
 		return _portal.isMultipartRequest(httpServletRequest);
 	}
@@ -86,6 +94,9 @@ public class UploadServletRequestFilter extends BasePortalFilter {
 		UploadServletRequestImpl uploadServletRequestImpl =
 			new UploadServletRequestImpl(httpServletRequest);
 
+		httpServletRequest.setAttribute(
+			UploadServletRequest.class.getName(), uploadServletRequestImpl);
+
 		try {
 			uploadServletRequestImpl.parse(fileSizeThreshold, null);
 
@@ -95,6 +106,9 @@ public class UploadServletRequestFilter extends BasePortalFilter {
 		}
 		finally {
 			uploadServletRequestImpl.cleanUp();
+
+			httpServletRequest.removeAttribute(
+				UploadServletRequest.class.getName());
 		}
 	}
 

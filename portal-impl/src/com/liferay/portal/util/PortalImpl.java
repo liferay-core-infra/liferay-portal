@@ -5150,14 +5150,6 @@ public class PortalImpl implements Portal {
 	public UploadServletRequest getUploadServletRequest(
 		HttpServletRequest httpServletRequest) {
 
-		return getUploadServletRequest(httpServletRequest, 0, null);
-	}
-
-	@Override
-	public UploadServletRequest getUploadServletRequest(
-		HttpServletRequest httpServletRequest, int fileSizeThreshold,
-		String location) {
-
 		List<PersistentHttpServletRequestWrapper>
 			persistentHttpServletRequestWrappers = new ArrayList<>();
 
@@ -5203,6 +5195,17 @@ public class PortalImpl implements Portal {
 			return uploadServletRequest;
 		}
 
+		if (_log.isWarnEnabled()) {
+			String contentType = httpServletRequest.getHeader(
+				HttpHeaders.CONTENT_TYPE);
+
+			if (StringUtil.startsWith(contentType, ContentTypes.MULTIPART)) {
+				_log.warn(
+					"Upload request with content type " + contentType +
+						" was not parsed");
+			}
+		}
+
 		if (ServerDetector.isWebLogic()) {
 			currentHttpServletRequest = new NonSerializableObjectRequestWrapper(
 				currentHttpServletRequest);
@@ -5219,12 +5222,15 @@ public class PortalImpl implements Portal {
 			currentHttpServletRequest = httpServletRequestWrapper;
 		}
 
-		UploadServletRequestImpl uploadServletRequestImpl =
-			new UploadServletRequestImpl(currentHttpServletRequest);
+		return new UploadServletRequestImpl(currentHttpServletRequest);
+	}
 
-		uploadServletRequestImpl.parse(fileSizeThreshold, location);
+	@Override
+	public UploadServletRequest getUploadServletRequest(
+		HttpServletRequest httpServletRequest, int fileSizeThreshold,
+		String location) {
 
-		return uploadServletRequestImpl;
+		return getUploadServletRequest(httpServletRequest);
 	}
 
 	@Override

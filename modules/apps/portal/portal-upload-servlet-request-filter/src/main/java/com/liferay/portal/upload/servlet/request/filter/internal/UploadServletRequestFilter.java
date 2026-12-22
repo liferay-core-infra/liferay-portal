@@ -11,12 +11,12 @@ import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.portlet.PortletInstanceFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.PortletLocalService;
-import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.servlet.filters.BasePortalFilter;
 import com.liferay.portal.upload.LiferayInputStream;
+import com.liferay.portal.upload.UploadServletRequestImpl;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -83,17 +83,18 @@ public class UploadServletRequestFilter extends BasePortalFilter {
 			}
 		}
 
-		UploadServletRequest uploadServletRequest =
-			_portal.getUploadServletRequest(
-				httpServletRequest, fileSizeThreshold, null);
+		UploadServletRequestImpl uploadServletRequestImpl =
+			new UploadServletRequestImpl(httpServletRequest);
 
 		try {
+			uploadServletRequestImpl.parse(fileSizeThreshold, null);
+
 			processFilter(
 				UploadServletRequestFilter.class.getName(),
-				uploadServletRequest, httpServletResponse, filterChain);
+				uploadServletRequestImpl, httpServletResponse, filterChain);
 		}
 		finally {
-			uploadServletRequest.cleanUp();
+			uploadServletRequestImpl.cleanUp();
 		}
 	}
 

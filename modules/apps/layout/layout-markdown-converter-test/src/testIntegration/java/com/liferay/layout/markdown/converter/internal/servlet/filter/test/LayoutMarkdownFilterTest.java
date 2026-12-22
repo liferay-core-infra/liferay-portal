@@ -269,8 +269,8 @@ public class LayoutMarkdownFilterTest {
 			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
 			0, RandomTestUtil.randomString(), null);
 
-		String ctCollectionText = RandomTestUtil.randomString();
 		String content = null;
+		String ctCollectionText = RandomTestUtil.randomString();
 
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
@@ -378,8 +378,13 @@ public class LayoutMarkdownFilterTest {
 	}
 
 	private void _testDoFilterWithSystemLayout() throws Exception {
-		Layout layout = _addLayout(
-			"<h1>" + RandomTestUtil.randomString() + "</h1>", true);
+		String heading = RandomTestUtil.randomString();
+
+		Layout layout = _addLayout("<h1>" + heading + "</h1>", true);
+
+		String content = _getContent(_getRequestURI(layout));
+
+		Assert.assertTrue(content.contains("# " + heading));
 
 		layout.setSystem(true);
 
@@ -390,8 +395,13 @@ public class LayoutMarkdownFilterTest {
 	}
 
 	private void _testDoFilterWithoutGuestViewPermission() throws Exception {
-		Layout layout = _addLayout(
-			"<h1>" + RandomTestUtil.randomString() + "</h1>", true);
+		String heading = RandomTestUtil.randomString();
+
+		Layout layout = _addLayout("<h1>" + heading + "</h1>", true);
+
+		String content = _getContent(_getRequestURI(layout));
+
+		Assert.assertTrue(content.contains("# " + heading));
 
 		Role role = _roleLocalService.getRole(
 			layout.getCompanyId(), RoleConstants.GUEST);

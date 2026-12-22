@@ -7,7 +7,6 @@ package com.liferay.portal.search.web.internal.search.results.portlet.shared.sea
 
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.dao.search.SearchPaginationUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.search.SearchContext;
@@ -144,9 +143,7 @@ public class SearchResultsPortletSharedSearchContributor
 		searchContext.setAttribute(
 			_ATTRIBUTE_KEY_MAXIMUM_SEARCH_DEPTH, maximumSearchDepth);
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				searchContext.getCompanyId(), "LPD-98858") &&
-			searchResultsPortletInstanceConfiguration.
+		if (searchResultsPortletInstanceConfiguration.
 				limitResultCountAccuracy()) {
 
 			searchContext.setAttribute(

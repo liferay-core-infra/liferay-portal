@@ -22,8 +22,6 @@ import com.liferay.portal.util.PortalImpl;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Arrays;
-
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -98,34 +96,6 @@ public class SearchResultsPortletDisplayContextTest {
 			() -> GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
 				externalReferenceCode, _COMPANY_ID),
 			Mockito.times(1));
-	}
-
-	@Test
-	public void testGetPaginationResultEnd() throws Exception {
-		SearchContainer<Document> searchContainer = Mockito.mock(
-			SearchContainer.class);
-
-		Mockito.doReturn(
-			Arrays.asList(
-				Mockito.mock(Document.class), Mockito.mock(Document.class))
-		).when(
-			searchContainer
-		).getResults();
-
-		int start = RandomTestUtil.randomInt();
-
-		Mockito.doReturn(
-			start
-		).when(
-			searchContainer
-		).getStart();
-
-		SearchResultsPortletDisplayContext searchResultsPortletDisplayContext =
-			_createSearchResultsPortletDisplayContext(searchContainer);
-
-		Assert.assertEquals(
-			start + 2,
-			searchResultsPortletDisplayContext.getPaginationResultEnd());
 	}
 
 	@Test

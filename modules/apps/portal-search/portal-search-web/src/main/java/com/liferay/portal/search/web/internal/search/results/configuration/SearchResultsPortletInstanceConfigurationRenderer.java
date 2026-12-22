@@ -8,7 +8,6 @@ package com.liferay.portal.search.web.internal.search.results.configuration;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.configuration.admin.display.ConfigurationFormRenderer;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -57,7 +56,7 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 			ParamUtil.getLong(httpServletRequest, "displayStyleGroupId")
 		).put(
 			"limitResultCountAccuracy",
-			() -> _getLimitResultCountAccuracy(httpServletRequest)
+			ParamUtil.getBoolean(httpServletRequest, "limitResultCountAccuracy")
 		).put(
 			"maximumSearchDepth", _getMaximumSearchDepth(httpServletRequest)
 		).build();
@@ -77,23 +76,6 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 			httpServletRequest, httpServletResponse,
 			"/search/results/portlet_instance_configuration.jsp",
 			_servletContext);
-	}
-
-	private Boolean _getLimitResultCountAccuracy(
-		HttpServletRequest httpServletRequest) {
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-98858")) {
-
-			return null;
-		}
-
-		return ParamUtil.getBoolean(
-			httpServletRequest, "limitResultCountAccuracy");
 	}
 
 	private int _getMaximumSearchDepth(HttpServletRequest httpServletRequest) {

@@ -22,7 +22,6 @@ import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration;
 import com.liferay.portal.search.web.internal.search.results.portlet.SearchResultsPortletPreferences;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSettings;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.portlet.PortletPreferences;
@@ -86,14 +85,12 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		_testContribute(paginationDelta, String.valueOf(paginationDelta));
 	}
 
-	@FeatureFlag("LPD-98858")
 	@Test
 	public void testContributeFacetSampleSizeWithMultipleWidgets() {
 		_testContributeFacetSampleSizeWithMultipleWidgets(false, true);
 		_testContributeFacetSampleSizeWithMultipleWidgets(true, false);
 	}
 
-	@FeatureFlag("LPD-98858")
 	@Test
 	public void testContributeLimitResultCountAccuracyWithFederatedSearch() {
 		SearchRequestBuilder searchRequestBuilder =
@@ -209,16 +206,6 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		_testContributeMaximumSearchDepthWithMultipleWidgets(40, 10, 50, 100);
 	}
 
-	@FeatureFlag(enable = false, value = "LPD-98858")
-	@Test
-	public void testContributeTrackTotalHitsLimitWhenFeatureFlagIsDisabled() {
-		_testContributeTrackTotalHitsLimit(
-			null, false, RandomTestUtil.randomInt());
-		_testContributeTrackTotalHitsLimit(
-			null, true, RandomTestUtil.randomInt());
-	}
-
-	@FeatureFlag("LPD-98858")
 	@Test
 	public void testContributeTrackTotalHitsLimitWithIndexMaxResultWindow() {
 		_indexMaxResultWindow = 50;
@@ -232,7 +219,6 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		_testContributeTrackTotalHitsLimit(100, true, 100);
 	}
 
-	@FeatureFlag("LPD-98858")
 	@Test
 	public void testContributeTrackTotalHitsLimitWithMaximumSearchDepth() {
 		_testContributeTrackTotalHitsLimit(100, true, 100);
@@ -241,7 +227,6 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		_testContributeTrackTotalHitsLimit(null, false, 100);
 	}
 
-	@FeatureFlag("LPD-98858")
 	@Test
 	public void testContributeTrackTotalHitsLimitWithMultipleWidgets() {
 		_testContributeTrackTotalHitsLimitWithMultipleWidgets(100, 200);

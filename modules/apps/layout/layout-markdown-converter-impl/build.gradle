@@ -17,3 +17,7 @@ dependencies {
 	compileOnly project(":apps:layout:layout-markdown-converter-api")
 	compileOnly project(":core:petra:petra-string")
 }
+
+liferayOSGi {
+	expandCompileInclude = true
+}

@@ -35,7 +35,6 @@ describe('The heading of the node properties panel', () => {
 	let Sidebar;
 
 	beforeAll(() => {
-		Liferay.FeatureFlags['LPD-115774'] = true;
 		Liferay.FeatureFlags['LPD-62272'] = true;
 		Liferay.PropsValues = {
 			...Liferay.PropsValues,
@@ -59,7 +58,6 @@ describe('The heading of the node properties panel', () => {
 	});
 
 	afterAll(() => {
-		Liferay.FeatureFlags['LPD-115774'] = false;
 		Liferay.FeatureFlags['LPD-62272'] = false;
 
 		delete Liferay.PropsValues.ENTERPRISE_PRODUCT_AI_HUB_ENABLED;

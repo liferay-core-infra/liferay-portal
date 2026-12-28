@@ -1,0 +1,6 @@
+Bundle-Name: Liferay CloudEvents Service
+Bundle-SymbolicName: com.liferay.cloudevents.service
+Bundle-Version: 1.0.0
+Liferay-Require-SchemaVersion: 1.0.0
+Liferay-Service: true
+-dsannotations-options: inherit

@@ -1,0 +1,19 @@
+buildService {
+	apiDir = "../cloudevents-api/src/main/java"
+}
+
+dependencies {
+	compileInclude group: "io.cloudevents", name: "cloudevents-json-jackson", version: "5.1.0"
+	compileOnly group: "com.fasterxml.jackson.core", name: "jackson-databind", version: "2.18.12"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.impl", version: "default"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
+	compileOnly group: "io.cloudevents", name: "cloudevents-api", version: "5.1.0"
+	compileOnly group: "io.cloudevents", name: "cloudevents-core", version: "5.1.0"
+	compileOnly group: "org.osgi", name: "org.osgi.service.component.annotations", version: "1.4.0"
+	compileOnly group: "org.osgi", name: "osgi.core", version: "6.0.0"
+	compileOnly project(":apps:cloudevents:cloudevents-api")
+	compileOnly project(":apps:portal:portal-aop-api")
+	compileOnly project(":core:petra:petra-lang")
+	compileOnly project(":core:petra:petra-sql-dsl-api")
+	compileOnly project(":core:petra:petra-string")
+}

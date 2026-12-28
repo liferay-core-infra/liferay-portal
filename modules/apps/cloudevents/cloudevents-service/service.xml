@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!DOCTYPE service-builder PUBLIC "-//Liferay//DTD Service Builder 7.4.0//EN" "http://www.liferay.com/dtd/liferay-service-builder_7_4_0.dtd">
+
+<service-builder auto-import-default-references="false" auto-namespace-tables="false" dependency-injector="ds" mvcc-enabled="true" package-path="com.liferay.cloudevents">
+	<author>Gregory Amerson</author>
+	<namespace>CloudEvents</namespace>
+	<entity local-service="true" name="CloudEventEntry" remote-service="false">
+
+		<!-- PK fields -->
+
+		<column name="cloudEventEntryId" primary="true" type="long" />
+
+		<!-- Audit fields -->
+
+		<column name="companyId" type="long" />
+		<column name="userId" type="long" />
+		<column name="createDate" type="Date" />
+		<column name="modifiedDate" type="Date" />
+
+		<!-- Other fields -->
+
+		<column name="attempts" type="int" />
+		<column name="cloudEventJSON" type="String" />
+		<column name="eventId" type="String" />
+		<column name="failureReason" type="String" />
+		<column name="leaseExpirationDate" type="Date" />
+		<column name="leaseId" type="String" />
+		<column name="nextAttemptDate" type="Date" />
+		<column name="subject" type="String" />
+		<column name="type" type="String" />
+		<column name="status" type="int" />
+
+		<!-- Order -->
+
+		<order by="asc">
+			<order-column name="createDate" />
+		</order>
+	</entity>
+</service-builder>

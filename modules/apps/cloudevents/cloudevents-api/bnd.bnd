@@ -1,0 +1,15 @@
+Bundle-Name: Liferay CloudEvents API
+Bundle-SymbolicName: com.liferay.cloudevents.api
+Bundle-Version: 1.0.0
+Export-Package:\
+	com.liferay.cloudevents.constants,\
+	com.liferay.cloudevents.exception,\
+	com.liferay.cloudevents.model,\
+	com.liferay.cloudevents.queue,\
+	com.liferay.cloudevents.service,\
+	com.liferay.cloudevents.service.persistence
+Import-Package:\
+	!javax.annotation.*,\
+	\
+	*
+-exportcontents: io.cloudevents.*

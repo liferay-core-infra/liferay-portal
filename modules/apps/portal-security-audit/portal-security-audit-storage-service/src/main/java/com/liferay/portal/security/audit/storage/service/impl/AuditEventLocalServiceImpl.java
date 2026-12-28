@@ -10,7 +10,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.change.tracking.CTAware;
-import com.liferay.portal.kernel.dao.orm.Criterion;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQueryFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Junction;
@@ -18,7 +17,6 @@ import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -307,35 +305,30 @@ public class AuditEventLocalServiceImpl extends AuditEventLocalServiceBaseImpl {
 		Property companyIdProperty = PropertyFactoryUtil.forName("companyId");
 
 		if (ArrayUtil.isNotEmpty(accountEntryIds)) {
-			Criterion criterion = accountEntryIdProperty.in(accountEntryIds);
+			DynamicQuery auditEventAccountEntryRelDynamicQuery =
+				DynamicQueryFactoryUtil.forClass(
+					AuditEventAccountEntryRel.class, getClassLoader());
 
-			if (FeatureFlagManagerUtil.isEnabled(companyId, "LPD-113659")) {
-				DynamicQuery auditEventAccountEntryRelDynamicQuery =
-					DynamicQueryFactoryUtil.forClass(
-						AuditEventAccountEntryRel.class, getClassLoader());
+			auditEventAccountEntryRelDynamicQuery.add(
+				accountEntryIdProperty.in(accountEntryIds));
+			auditEventAccountEntryRelDynamicQuery.add(
+				companyIdProperty.eq(companyId));
 
-				auditEventAccountEntryRelDynamicQuery.add(
-					accountEntryIdProperty.in(accountEntryIds));
-				auditEventAccountEntryRelDynamicQuery.add(
-					companyIdProperty.eq(companyId));
+			_addCreateDateCriteria(
+				createDateGT, createDateLT,
+				auditEventAccountEntryRelDynamicQuery);
 
-				_addCreateDateCriteria(
-					createDateGT, createDateLT,
-					auditEventAccountEntryRelDynamicQuery);
+			auditEventAccountEntryRelDynamicQuery.setProjection(
+				ProjectionFactoryUtil.property("auditEventId"));
 
-				auditEventAccountEntryRelDynamicQuery.setProjection(
-					ProjectionFactoryUtil.property("auditEventId"));
+			Property auditEventIdProperty = PropertyFactoryUtil.forName(
+				"auditEventId");
 
-				Property auditEventIdProperty = PropertyFactoryUtil.forName(
-					"auditEventId");
-
-				criterion = RestrictionsFactoryUtil.or(
-					criterion,
+			dynamicQuery.add(
+				RestrictionsFactoryUtil.or(
+					accountEntryIdProperty.in(accountEntryIds),
 					auditEventIdProperty.in(
-						auditEventAccountEntryRelDynamicQuery));
-			}
-
-			dynamicQuery.add(criterion);
+						auditEventAccountEntryRelDynamicQuery)));
 		}
 		else if (andSearch) {
 			dynamicQuery.add(accountEntryIdProperty.eq(0L));

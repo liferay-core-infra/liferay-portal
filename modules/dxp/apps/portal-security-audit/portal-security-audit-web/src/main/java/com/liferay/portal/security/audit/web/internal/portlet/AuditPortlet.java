@@ -12,7 +12,6 @@ import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -152,12 +151,6 @@ public class AuditPortlet extends MVCPortlet {
 
 		if (permissionChecker.isCompanyAdmin()) {
 			return null;
-		}
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				permissionChecker.getCompanyId(), "LPD-113659")) {
-
-			return new long[0];
 		}
 
 		List<AccountEntryUserRel> accountEntryUserRels =

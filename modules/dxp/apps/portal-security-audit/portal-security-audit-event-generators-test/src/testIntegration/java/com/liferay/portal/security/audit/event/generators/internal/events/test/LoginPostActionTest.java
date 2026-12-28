@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.servlet.filters.invoker.InvokerFilterChain;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -312,47 +311,30 @@ public class LoginPostActionTest {
 	}
 
 	private void _testRunSetsUserAccountEntryIds() throws Exception {
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					true, "LPD-113659")) {
+		_run(_createMockHttpServletRequest());
 
-			_run(_createMockHttpServletRequest());
+		AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGIN);
 
-			AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGIN);
+		Assert.assertArrayEquals(
+			new long[0], auditMessage.getUserAccountEntryIds());
 
-			Assert.assertArrayEquals(
-				new long[0], auditMessage.getUserAccountEntryIds());
+		AccountEntry accountEntry1 = _addAccountEntry();
+		AccountEntry accountEntry2 = _addAccountEntry();
 
-			AccountEntry accountEntry1 = _addAccountEntry();
-			AccountEntry accountEntry2 = _addAccountEntry();
+		_run(_createMockHttpServletRequest());
 
-			_run(_createMockHttpServletRequest());
+		auditMessage = _fetchAuditMessage(EventTypes.LOGIN);
 
-			auditMessage = _fetchAuditMessage(EventTypes.LOGIN);
+		long[] userAccountEntryIds = auditMessage.getUserAccountEntryIds();
 
-			long[] userAccountEntryIds = auditMessage.getUserAccountEntryIds();
+		Arrays.sort(userAccountEntryIds);
 
-			Arrays.sort(userAccountEntryIds);
-
-			Assert.assertArrayEquals(
-				new long[] {
-					accountEntry1.getAccountEntryId(),
-					accountEntry2.getAccountEntryId()
-				},
-				userAccountEntryIds);
-		}
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-113659")) {
-
-			_run(_createMockHttpServletRequest());
-
-			AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGIN);
-
-			Assert.assertArrayEquals(
-				new long[0], auditMessage.getUserAccountEntryIds());
-		}
+		Assert.assertArrayEquals(
+			new long[] {
+				accountEntry1.getAccountEntryId(),
+				accountEntry2.getAccountEntryId()
+			},
+			userAccountEntryIds);
 	}
 
 	@DeleteAfterTestRun

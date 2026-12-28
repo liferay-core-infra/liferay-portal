@@ -10,7 +10,6 @@ import com.liferay.account.model.AccountEntryUserRel;
 import com.liferay.account.model.AccountRole;
 import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.account.service.AccountRoleLocalService;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.Role;
@@ -41,12 +40,6 @@ public class AuditControlPanelEntry extends AdministratorControlPanelEntry {
 
 		if (super.hasAccessPermission(permissionChecker, group, portlet)) {
 			return true;
-		}
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				permissionChecker.getCompanyId(), "LPD-113659")) {
-
-			return false;
 		}
 
 		List<AccountEntryUserRel> accountEntryUserRels =

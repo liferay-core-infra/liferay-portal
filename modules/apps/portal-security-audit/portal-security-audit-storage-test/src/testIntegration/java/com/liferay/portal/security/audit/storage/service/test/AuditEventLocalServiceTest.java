@@ -7,13 +7,11 @@ package com.liferay.portal.security.audit.storage.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.TransactionTestUtil;
@@ -25,7 +23,6 @@ import com.liferay.portal.security.audit.storage.model.AuditEvent;
 import com.liferay.portal.security.audit.storage.model.AuditEventAccountEntryRel;
 import com.liferay.portal.security.audit.storage.service.AuditEventLocalService;
 import com.liferay.portal.security.audit.storage.service.persistence.AuditEventAccountEntryRelUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -201,7 +198,6 @@ public class AuditEventLocalServiceTest {
 		Assert.assertArrayEquals(userAccountEntryIds, accountEntryIds);
 	}
 
-	@FeatureFlag("LPD-113659")
 	@Test
 	public void testGetAuditEvents() throws Exception {
 		long accountEntryId1 = RandomTestUtil.randomLong();
@@ -238,18 +234,8 @@ public class AuditEventLocalServiceTest {
 			new long[] {accountEntryId1}, true, createDateGT, auditEvent1,
 			auditEvent2);
 		_assertGetAuditEvents(new long[] {accountEntryId3}, true, createDateGT);
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-113659")) {
-
-			_assertGetAuditEvents(
-				new long[] {accountEntryId1}, true, null, auditEvent1);
-			_assertGetAuditEvents(new long[] {accountEntryId2}, true, null);
-		}
 	}
 
-	@FeatureFlag("LPD-113659")
 	@Test
 	public void testGetAuditEventsCount() throws Exception {
 		long accountEntryId1 = RandomTestUtil.randomLong();
@@ -263,14 +249,6 @@ public class AuditEventLocalServiceTest {
 		_assertGetAuditEventsCount(2, accountEntryId1);
 		_assertGetAuditEventsCount(2, accountEntryId1, accountEntryId2);
 		_assertGetAuditEventsCount(1, accountEntryId2);
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-113659")) {
-
-			_assertGetAuditEventsCount(0, accountEntryId2);
-			_assertGetAuditEventsCount(1, accountEntryId1);
-		}
 	}
 
 	private AuditEvent _addAuditEvent(

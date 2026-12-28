@@ -5,20 +5,14 @@
  */
 --%>
 
-<%@ taglib uri="jakarta.tags.core" prefix="c" %>
-
 <%@ taglib uri="http://liferay.com/tld/aui" prefix="aui" %><%@
 taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 
-<%@ page import="com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil" %><%@
-page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
-page import="com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration" %><%@
+<%@ page import="com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration" %><%@
 page import="com.liferay.portal.search.web.internal.search.results.portlet.shared.search.SearchResultsPortletSharedSearchContributor" %>
 
 <%
 SearchResultsPortletInstanceConfiguration searchResultsPortletInstanceConfiguration = (SearchResultsPortletInstanceConfiguration)request.getAttribute(SearchResultsPortletInstanceConfiguration.class.getName());
-
-boolean limitResultCountAccuracyAvailable = FeatureFlagManagerUtil.isEnabled("LPD-98858");
 %>
 
 <aui:input name="displayStyle" type="textarea" value="<%= searchResultsPortletInstanceConfiguration.displayStyle() %>" />
@@ -33,15 +27,11 @@ boolean limitResultCountAccuracyAvailable = FeatureFlagManagerUtil.isEnabled("LP
 	</span>
 </div>
 
-<aui:input disabled="<%= !limitResultCountAccuracyAvailable %>" label="limit-result-count-accuracy" name="limitResultCountAccuracy" type="checkbox" value="<%= limitResultCountAccuracyAvailable && searchResultsPortletInstanceConfiguration.limitResultCountAccuracy() %>" wrapperCssClass="mb-0" />
+<aui:input label="limit-result-count-accuracy" name="limitResultCountAccuracy" type="checkbox" value="<%= searchResultsPortletInstanceConfiguration.limitResultCountAccuracy() %>" wrapperCssClass="mb-0" />
 
 <div class="form-feedback-group mb-4">
 	<span class="form-help-text">
 		<liferay-ui:message arguments="<%= SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE %>" key="limit-result-count-accuracy-help" translateArguments="<%= false %>" />
-
-		<c:if test="<%= !limitResultCountAccuracyAvailable %>">
-			<liferay-ui:message arguments='<%= LanguageUtil.get(request, "feature.flag.LPD-98858.title") %>' key="instance-settings-enable-feature-flag-help" translateArguments="<%= false %>" />
-		</c:if>
 	</span>
 </div>
 

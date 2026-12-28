@@ -8,7 +8,6 @@ package com.liferay.portal.search.web.internal.search.results.portlet;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -63,12 +62,6 @@ public class SearchResultsPortletDisplayContext implements Serializable {
 		return _searchResultsPortletInstanceConfiguration.maximumSearchDepth();
 	}
 
-	public int getPaginationResultEnd() {
-		List<Document> results = _searchContainer.getResults();
-
-		return _searchContainer.getStart() + results.size();
-	}
-
 	public String getPaginationStartURL() {
 		return HttpComponentsUtil.setParameter(
 			_themeDisplay.getURLCurrent(), _searchContainer.getCurParam(),
@@ -106,17 +99,8 @@ public class SearchResultsPortletDisplayContext implements Serializable {
 	}
 
 	public boolean isLimitResultCountAccuracy() {
-		if (!isLimitResultCountAccuracyFeatureFlagEnabled()) {
-			return false;
-		}
-
 		return _searchResultsPortletInstanceConfiguration.
 			limitResultCountAccuracy();
-	}
-
-	public boolean isLimitResultCountAccuracyFeatureFlagEnabled() {
-		return FeatureFlagManagerUtil.isEnabled(
-			_themeDisplay.getCompanyId(), "LPD-98858");
 	}
 
 	public boolean isPaginationStartAdjusted() {

@@ -329,6 +329,18 @@ public class ObjectViewLocalServiceTest {
 	public void testUpdateObjectView() throws Exception {
 		ObjectView objectView = _addObjectView();
 
+		List<ObjectViewColumn> objectViewColumns =
+			objectView.getObjectViewColumns();
+
+		objectView = _objectViewLocalService.updateObjectView(
+			null, objectView.getObjectViewId(),
+			objectView.isDefaultObjectView(), objectView.getNameMap(),
+			objectViewColumns, Collections.emptyList(),
+			Collections.emptyList());
+
+		Assert.assertEquals(
+			objectViewColumns, objectView.getObjectViewColumns());
+
 		objectView = _objectViewLocalService.updateObjectView(
 			null, objectView.getObjectViewId(),
 			objectView.isDefaultObjectView(), objectView.getNameMap(),
@@ -338,8 +350,7 @@ public class ObjectViewLocalServiceTest {
 			Collections.singletonList(
 				_createObjectViewSortColumn("fox", "desc")));
 
-		List<ObjectViewColumn> objectViewColumns =
-			objectView.getObjectViewColumns();
+		objectViewColumns = objectView.getObjectViewColumns();
 
 		Assert.assertEquals(
 			objectViewColumns.toString(), 1, objectViewColumns.size());
@@ -443,6 +454,37 @@ public class ObjectViewLocalServiceTest {
 			Collections.emptyList(),
 			Collections.singletonList(
 				_createObjectViewSortColumn("love", "zulu")));
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _objectDefinitionA,
+				_objectDefinition);
+
+		objectViewColumns = List.of(
+			_createObjectViewColumn(
+				_objectFieldLocalService.getObjectField(
+					objectRelationship.getObjectFieldId2())));
+
+		_objectViewLocalService.updateObjectView(
+			null, objectView.getObjectViewId(),
+			objectView.isDefaultObjectView(), objectView.getNameMap(),
+			objectViewColumns, Collections.emptyList(),
+			Collections.emptyList());
+
+		TreeTestUtil.bind(
+			_objectRelationshipLocalService, List.of(objectRelationship));
+
+		_assertFailureAddOrUpdateObjectView(
+			ObjectRelationshipEdgeException.class,
+			objectView.isDefaultObjectView(),
+			"Edge object relationship object fields cannot be associated " +
+				"with object views",
+			objectView, objectViewColumns, Collections.emptyList(),
+			Collections.emptyList());
+
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			TreeTestUtil.unbind(
+				objectRelationship, _objectRelationshipLocalService));
 
 		objectView = _objectViewLocalService.updateObjectView(
 			null, objectView.getObjectViewId(),

@@ -974,6 +974,19 @@ public class ObjectFieldLocalServiceTest {
 		Assert.assertEquals("able", objectField1.getName());
 		Assert.assertFalse(objectField1.isRequired());
 
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		objectField1.setExternalReferenceCode(externalReferenceCode);
+
+		objectField1 = _addOrUpdateCustomObjectField(objectField1);
+
+		objectField1.setExternalReferenceCode(null);
+
+		objectField1 = _addOrUpdateCustomObjectField(objectField1);
+
+		Assert.assertEquals(
+			externalReferenceCode, objectField1.getExternalReferenceCode());
+
 		_testAddOrUpdateCustomObjectField(
 			objectFieldBuilder.dbColumnName(
 				objectField1.getDBColumnName()
@@ -2881,6 +2894,34 @@ public class ObjectFieldLocalServiceTest {
 
 		_assertObjectEntryDefaultValue(
 			_listTypeEntryKey, picklistObjectField, new HashMap<>());
+
+		ObjectFieldSetting objectFieldSetting =
+			_objectFieldSettingLocalService.fetchObjectFieldSetting(
+				picklistObjectField.getObjectFieldId(),
+				ObjectFieldSettingConstants.NAME_STATE_FLOW);
+
+		_addOrUpdateCustomObjectField(
+			picklistObjectField,
+			Arrays.asList(
+				new ObjectFieldSettingBuilder(
+				).name(
+					ObjectFieldSettingConstants.NAME_DEFAULT_VALUE
+				).value(
+					_listTypeEntryKey
+				).build(),
+				new ObjectFieldSettingBuilder(
+				).name(
+					ObjectFieldSettingConstants.NAME_DEFAULT_VALUE_TYPE
+				).value(
+					ObjectFieldSettingConstants.VALUE_INPUT_AS_VALUE
+				).build()));
+
+		_assertObjectFieldSettingsValues(
+			picklistObjectField.getObjectFieldId(),
+			HashMapBuilder.put(
+				ObjectFieldSettingConstants.NAME_STATE_FLOW,
+				objectFieldSetting.getValue()
+			).build());
 
 		// Business type text
 

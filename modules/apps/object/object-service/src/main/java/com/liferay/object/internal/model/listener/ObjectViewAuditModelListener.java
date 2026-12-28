@@ -20,7 +20,9 @@ public class ObjectViewAuditModelListener
 
 	@Override
 	protected String[] getAttributeNames() {
-		return new String[] {"defaultObjectView", "nameMap"};
+		return new String[] {
+			"defaultObjectView", "externalReferenceCode", "nameMap"
+		};
 	}
 
 	@Override

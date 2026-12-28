@@ -1049,6 +1049,16 @@ public class ObjectRelationshipLocalServiceTest {
 			LocalizedMapUtil.getLocalizedMap("Baker"),
 			objectRelationship1.getLabelMap());
 
+		objectRelationship1 =
+			_objectRelationshipLocalService.updateObjectRelationship(
+				null, objectRelationship1.getObjectRelationshipId(), 0,
+				objectRelationship1.getDeletionType(), null, false,
+				objectRelationship1.getLabelMap(), null);
+
+		Assert.assertEquals(
+			externalReferenceCode,
+			objectRelationship1.getExternalReferenceCode());
+
 		ObjectRelationship reverseObjectRelationship =
 			_objectRelationshipLocalService.fetchReverseObjectRelationship(
 				objectRelationship1, true);
@@ -1081,6 +1091,16 @@ public class ObjectRelationshipLocalServiceTest {
 		Assert.assertEquals(
 			objectRelationship1.getLabelMap(),
 			reverseObjectRelationship.getLabelMap());
+
+		reverseObjectRelationship =
+			_objectRelationshipLocalService.updateObjectRelationship(
+				null, reverseObjectRelationship.getObjectRelationshipId(), 0,
+				reverseObjectRelationship.getDeletionType(), null, false,
+				reverseObjectRelationship.getLabelMap(), null);
+
+		Assert.assertEquals(
+			externalReferenceCode,
+			reverseObjectRelationship.getExternalReferenceCode());
 
 		ObjectRelationship objectRelationship2 =
 			ObjectRelationshipTestUtil.addObjectRelationship(

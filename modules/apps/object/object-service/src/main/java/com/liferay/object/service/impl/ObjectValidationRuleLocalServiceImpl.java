@@ -373,7 +373,11 @@ public class ObjectValidationRuleLocalServiceImpl
 			"Only allowed bundles can edit system object validation rules",
 			objectValidationRule.isSystem());
 
-		objectValidationRule.setExternalReferenceCode(externalReferenceCode);
+		if (Validator.isNotNull(externalReferenceCode)) {
+			objectValidationRule.setExternalReferenceCode(
+				externalReferenceCode);
+		}
+
 		objectValidationRule.setActive(active);
 		objectValidationRule.setEngine(engine);
 		objectValidationRule.setErrorLabelMap(errorLabelMap);

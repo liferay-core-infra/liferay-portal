@@ -121,9 +121,11 @@ public class ObjectFieldAuditModelListener
 	@Override
 	protected String[] getAttributeNames() {
 		return new String[] {
-			"businessType", "DBColumnName", "DBType", "indexed",
+			"DBColumnName", "DBTableName", "DBType", "businessType",
+			"descriptionMap", "externalReferenceCode", "indexed",
 			"indexedAsKeyword", "indexedLanguageId", "labelMap",
-			"listTypeDefinitionId", "name", "required"
+			"listTypeDefinitionId", "localized", "name", "readOnly",
+			"readOnlyConditionExpression", "required", "state"
 		};
 	}
 

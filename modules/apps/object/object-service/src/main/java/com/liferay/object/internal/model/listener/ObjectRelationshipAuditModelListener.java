@@ -20,7 +20,10 @@ public class ObjectRelationshipAuditModelListener
 
 	@Override
 	protected String[] getAttributeNames() {
-		return new String[] {"deletionType", "labelMap"};
+		return new String[] {
+			"DBTableName", "deletionType", "descriptionMap", "edge",
+			"externalReferenceCode", "labelMap", "parameterObjectFieldId"
+		};
 	}
 
 	@Override

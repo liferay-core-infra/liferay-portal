@@ -10,9 +10,7 @@ import com.liferay.portal.kernel.servlet.ServletInputStreamAdapter;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upload.FileItem;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.osgi.web.portlet.container.test.util.PortletContainerTestUtil;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.upload.LiferayInputStream;
 import com.liferay.portal.upload.LiferayServletRequest;
@@ -55,7 +53,7 @@ public class UploadServletRequestWhenGettingInputStreamTest {
 				_fileNameParameter, _BYTES);
 
 		UploadServletRequest uploadServletRequest =
-			_portal.getUploadServletRequest(
+			UploadTestUtil.createUploadServletRequest(
 				(HttpServletRequest)liferayServletRequest.getRequest());
 
 		ServletInputStream servletInputStream =
@@ -80,7 +78,7 @@ public class UploadServletRequestWhenGettingInputStreamTest {
 				_fileNameParameter, _BYTES);
 
 		UploadServletRequest uploadServletRequest =
-			_portal.getUploadServletRequest(
+			UploadTestUtil.createUploadServletRequest(
 				(HttpServletRequest)liferayServletRequest.getRequest());
 
 		ServletInputStream servletInputStream =
@@ -94,8 +92,5 @@ public class UploadServletRequestWhenGettingInputStreamTest {
 		"Enterprise. Open Source. For Life.".getBytes();
 
 	private String _fileNameParameter;
-
-	@Inject
-	private Portal _portal;
 
 }

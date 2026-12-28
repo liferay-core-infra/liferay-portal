@@ -137,7 +137,7 @@ public abstract class BaseDataDefinitionMVCActionCommandTestCase {
 								mockLiferayPortletActionRequest);
 
 						return UploadTestUtil.createUploadPortletRequest(
-							portal.getUploadServletRequest(
+							UploadTestUtil.createUploadServletRequest(
 								liferayPortletRequest.getHttpServletRequest()),
 							liferayPortletRequest,
 							portal.getPortletNamespace(

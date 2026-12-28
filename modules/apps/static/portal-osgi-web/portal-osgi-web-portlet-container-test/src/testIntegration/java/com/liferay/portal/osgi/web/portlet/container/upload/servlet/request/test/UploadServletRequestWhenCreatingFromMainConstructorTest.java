@@ -9,12 +9,11 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upload.FileItem;
 import com.liferay.portal.kernel.upload.UploadServletRequest;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ProgressTracker;
 import com.liferay.portal.osgi.web.portlet.container.test.util.PortletContainerTestUtil;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.upload.LiferayServletRequest;
+import com.liferay.portal.upload.test.util.UploadTestUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -55,7 +54,7 @@ public class UploadServletRequestWhenCreatingFromMainConstructorTest {
 		HttpServletRequest httpServletRequest =
 			(HttpServletRequest)liferayServletRequest.getRequest();
 
-		_portal.getUploadServletRequest(httpServletRequest);
+		UploadTestUtil.createUploadServletRequest(httpServletRequest);
 
 		HttpSession mockHttpSession = httpServletRequest.getSession();
 
@@ -73,7 +72,7 @@ public class UploadServletRequestWhenCreatingFromMainConstructorTest {
 			(HttpServletRequest)liferayServletRequest.getRequest();
 
 		UploadServletRequest uploadServletRequest =
-			_portal.getUploadServletRequest(httpServletRequest);
+			UploadTestUtil.createUploadServletRequest(httpServletRequest);
 
 		Map<String, FileItem[]> multipartParameterMap =
 			uploadServletRequest.getMultipartParameterMap();
@@ -94,8 +93,5 @@ public class UploadServletRequestWhenCreatingFromMainConstructorTest {
 		"Enterprise. Open Source. For Life.".getBytes();
 
 	private String _fileNameParameter;
-
-	@Inject
-	private Portal _portal;
 
 }

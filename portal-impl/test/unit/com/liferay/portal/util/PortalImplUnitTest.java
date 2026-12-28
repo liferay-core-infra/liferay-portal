@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.security.auth.AlwaysAllowDoAsUser;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.DummyHttpServletResponse;
 import com.liferay.portal.kernel.servlet.DynamicServletRequest;
+import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.PersistentHttpServletRequestWrapper;
 import com.liferay.portal.kernel.servlet.PortalSessionThreadLocal;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -28,6 +29,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.upgrade.MockPortletPreferences;
+import com.liferay.portal.kernel.upload.UploadServletRequest;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LayoutTypePortletFactoryUtil;
@@ -46,9 +48,11 @@ import com.liferay.portal.model.impl.PortletImpl;
 import com.liferay.portal.model.impl.UserImpl;
 import com.liferay.portal.spring.context.PortalContextLoaderListener;
 import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.theme.ThemeDisplayFactory;
+import com.liferay.portal.upload.UploadServletRequestImpl;
 import com.liferay.portlet.ActionRequestFactory;
 import com.liferay.portlet.ActionResponseFactory;
 import com.liferay.portlet.internal.MutableRenderParametersImpl;
@@ -67,6 +71,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -726,6 +731,12 @@ public class PortalImplUnitTest {
 	}
 
 	@Test
+	public void testGetUploadServletRequest() {
+		_testGetUploadServletRequestWithHttpServletRequestWrapper();
+		_testGetUploadServletRequestWithUnparsedMultipartRequest();
+	}
+
+	@Test
 	public void testGetUserId() {
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 
@@ -786,6 +797,21 @@ public class PortalImplUnitTest {
 		finally {
 			serviceRegistration.unregister();
 		}
+	}
+
+	@Test
+	public void testIsMultipartRequest() {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		Assert.assertFalse(
+			_portalImpl.isMultipartRequest(mockHttpServletRequest));
+
+		mockHttpServletRequest.addHeader(
+			HttpHeaders.CONTENT_TYPE, "Multipart/Form-Data; boundary=test");
+
+		Assert.assertTrue(
+			_portalImpl.isMultipartRequest(mockHttpServletRequest));
 	}
 
 	@Test
@@ -1123,6 +1149,51 @@ public class PortalImplUnitTest {
 		setPropsValuesValue("WEB_SERVER_FORWARDED_HOST_ENABLED", true);
 		setPropsValuesValue(
 			"WEB_SERVER_FORWARDED_HOST_HEADER", forwaredHostHeader);
+	}
+
+	private void _testGetUploadServletRequestWithHttpServletRequestWrapper() {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		UploadServletRequest uploadServletRequest =
+			new UploadServletRequestImpl(mockHttpServletRequest);
+
+		mockHttpServletRequest.setAttribute(
+			UploadServletRequest.class.getName(), uploadServletRequest);
+
+		Assert.assertSame(
+			uploadServletRequest,
+			_portalImpl.getUploadServletRequest(
+				new HttpServletRequestWrapper(uploadServletRequest)));
+	}
+
+	private void _testGetUploadServletRequestWithUnparsedMultipartRequest() {
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				PortalImpl.class.getName(), LoggerTestUtil.WARN)) {
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			_portalImpl.getUploadServletRequest(new MockHttpServletRequest());
+
+			Assert.assertTrue(logEntries.isEmpty());
+
+			MockHttpServletRequest mockHttpServletRequest =
+				new MockHttpServletRequest();
+
+			mockHttpServletRequest.addHeader(
+				HttpHeaders.CONTENT_TYPE, "multipart/related; boundary=test");
+
+			_portalImpl.getUploadServletRequest(mockHttpServletRequest);
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Upload request with content type multipart/related; " +
+					"boundary=test was not parsed",
+				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 	}
 
 	private void _testIsValidResourceIdWithMETAINF() {

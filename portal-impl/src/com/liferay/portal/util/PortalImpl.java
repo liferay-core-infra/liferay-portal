@@ -5150,14 +5150,6 @@ public class PortalImpl implements Portal {
 	public UploadServletRequest getUploadServletRequest(
 		HttpServletRequest httpServletRequest) {
 
-		return getUploadServletRequest(httpServletRequest, 0, null);
-	}
-
-	@Override
-	public UploadServletRequest getUploadServletRequest(
-		HttpServletRequest httpServletRequest, int fileSizeThreshold,
-		String location) {
-
 		List<PersistentHttpServletRequestWrapper>
 			persistentHttpServletRequestWrappers = new ArrayList<>();
 
@@ -5195,6 +5187,25 @@ public class PortalImpl implements Portal {
 				(HttpServletRequest)httpServletRequestWrapper.getRequest();
 		}
 
+		UploadServletRequest uploadServletRequest =
+			(UploadServletRequest)httpServletRequest.getAttribute(
+				UploadServletRequest.class.getName());
+
+		if (uploadServletRequest != null) {
+			return uploadServletRequest;
+		}
+
+		if (_log.isWarnEnabled()) {
+			String contentType = httpServletRequest.getHeader(
+				HttpHeaders.CONTENT_TYPE);
+
+			if (StringUtil.startsWith(contentType, ContentTypes.MULTIPART)) {
+				_log.warn(
+					"Upload request with content type " + contentType +
+						" was not parsed");
+			}
+		}
+
 		if (ServerDetector.isWebLogic()) {
 			currentHttpServletRequest = new NonSerializableObjectRequestWrapper(
 				currentHttpServletRequest);
@@ -5211,8 +5222,20 @@ public class PortalImpl implements Portal {
 			currentHttpServletRequest = httpServletRequestWrapper;
 		}
 
-		return new UploadServletRequestImpl(
-			currentHttpServletRequest, fileSizeThreshold, location);
+		return new UploadServletRequestImpl(currentHttpServletRequest);
+	}
+
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 *             #getUploadServletRequest(HttpServletRequest)}
+	 */
+	@Deprecated
+	@Override
+	public UploadServletRequest getUploadServletRequest(
+		HttpServletRequest httpServletRequest, int fileSizeThreshold,
+		String location) {
+
+		return getUploadServletRequest(httpServletRequest);
 	}
 
 	@Override
@@ -5784,13 +5807,8 @@ public class PortalImpl implements Portal {
 		String contentType = httpServletRequest.getHeader(
 			HttpHeaders.CONTENT_TYPE);
 
-		if ((contentType != null) &&
-			contentType.startsWith(ContentTypes.MULTIPART_FORM_DATA)) {
-
-			return true;
-		}
-
-		return false;
+		return StringUtil.startsWith(
+			contentType, ContentTypes.MULTIPART_FORM_DATA);
 	}
 
 	@Override

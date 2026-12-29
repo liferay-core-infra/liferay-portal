@@ -105,15 +105,7 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 		nodeTypes = insertNodeAt(nodeTypes, 'llm', LLMNode, 7);
 		nodeTypes = insertNodeAt(nodeTypes, 'http-request', HTTPRequestNode, 8);
 		nodeTypes = insertNodeAt(nodeTypes, 'service', ServiceNode, 9);
-
-		if (Liferay.FeatureFlags['LPD-115774']) {
-			nodeTypes = insertNodeAt(
-				nodeTypes,
-				'ask-a-human',
-				AskAHumanNode,
-				10
-			);
-		}
+		nodeTypes = insertNodeAt(nodeTypes, 'ask-a-human', AskAHumanNode, 10);
 	}
 }
 

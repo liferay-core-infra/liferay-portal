@@ -17,7 +17,6 @@ describe('AI Hub node gating on a client DXP instance', () => {
 	let nodeTypes;
 
 	beforeAll(() => {
-		Liferay.FeatureFlags['LPD-115774'] = true;
 		Liferay.FeatureFlags['LPD-62272'] = true;
 		Liferay.PropsValues = {
 			...Liferay.PropsValues,
@@ -33,7 +32,6 @@ describe('AI Hub node gating on a client DXP instance', () => {
 	});
 
 	afterAll(() => {
-		Liferay.FeatureFlags['LPD-115774'] = false;
 		Liferay.FeatureFlags['LPD-62272'] = false;
 
 		delete Liferay.PropsValues.ENTERPRISE_PRODUCT_AI_HUB_ENABLED;

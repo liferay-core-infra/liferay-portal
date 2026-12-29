@@ -66,12 +66,14 @@ test(
 );
 
 test(
-	'Verify that a visualization mode is marked as beta',
-	{tag: '@LPD-107931'},
+	'Verify that a visualization mode is not marked as beta',
+	{tag: '@LPD-124404'},
 	async ({editFDSVisualizationModePage, page}) => {
 		await editFDSVisualizationModePage.goto();
 
-		await expect(page.getByText('Beta', {exact: true})).toBeVisible();
+		await expect(editFDSVisualizationModePage.nameInput).toBeVisible();
+
+		await expect(page.getByText('Beta', {exact: true})).toHaveCount(0);
 	}
 );
 

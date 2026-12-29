@@ -6,18 +6,11 @@
 import {expect, mergeTests} from '@playwright/test';
 
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
-import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {userPersonalBarPagesTest} from '../../../fixtures/userPersonalBarPagesTest';
 
 export const test = mergeTests(
 	dataApiHelpersTest,
-	loginTest(),
-	userPersonalBarPagesTest
-);
-
-const featureFlagTest = mergeTests(
-	featureFlagsTest({'LPD-57922': {enabled: true}}),
 	loginTest(),
 	userPersonalBarPagesTest
 );
@@ -61,8 +54,8 @@ test(
 	}
 );
 
-featureFlagTest(
-	'Color scheme button is present in the personal menu when the feature flag is enabled and user is Site Admin',
+test(
+	'Color scheme button is present in the personal menu when the user is a Site Admin',
 	{tag: ['@LPD-57922']},
 	async ({page, userPersonalBarPage}) => {
 		await page.goto('/');

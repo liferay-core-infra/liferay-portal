@@ -70,7 +70,7 @@
 			<clay:button
 				aria-label='<%= LanguageUtil.get(request, "close") %>'
 				borderless="<%= true %>"
-				cssClass='<%= "close lfr-portal-tooltip sidenav-close" + (FeatureFlagManagerUtil.isEnabled("LPD-57922") ? " product-menu-close-button" : "") %>'
+				cssClass="close lfr-portal-tooltip product-menu-close-button sidenav-close"
 				displayType="secondary"
 				icon="times"
 				monospaced="<%= true %>"

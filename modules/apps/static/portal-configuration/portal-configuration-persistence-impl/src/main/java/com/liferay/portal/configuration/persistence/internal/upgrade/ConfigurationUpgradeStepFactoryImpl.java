@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeException;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -24,6 +25,9 @@ import java.nio.file.Files;
 
 import java.util.Dictionary;
 import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -39,24 +43,44 @@ public class ConfigurationUpgradeStepFactoryImpl
 
 	@Override
 	public UpgradeStep createUpgradeStep(String oldPid, String newPid) {
+		return createUpgradeStep(
+			oldPid, newPid,
+			dictionary -> {
+			});
+	}
+
+	@Override
+	public UpgradeStep createUpgradeStep(
+		String oldPid, String newPid,
+		Consumer<Dictionary<String, Object>> consumer) {
+
 		return () -> {
 			try {
-				Enumeration<Dictionary<String, String>> enumeration =
+				Map<String, Dictionary<String, Object>> dictionaries =
+					new HashMap<>();
+
+				Enumeration<Dictionary<String, Object>> enumeration =
 					_reloadablePersistenceManager.getDictionaries();
 
 				while (enumeration.hasMoreElements()) {
-					Dictionary<String, String> dictionary =
+					Dictionary<String, Object> dictionary =
 						enumeration.nextElement();
 
-					String oldServicePid = dictionary.get("service.pid");
+					String oldServicePid = (String)dictionary.get(
+						"service.pid");
+
+					if (!oldPid.equals(oldServicePid) &&
+						!oldPid.equals(dictionary.get("service.factoryPid"))) {
+
+						continue;
+					}
+
+					dictionary =
+						HashMapDictionaryBuilder.<String, Object>putAll(
+							dictionary
+						).build();
 
 					if (!oldPid.equals(oldServicePid)) {
-						if (!oldPid.equals(
-								dictionary.get("service.factoryPid"))) {
-
-							continue;
-						}
-
 						dictionary.put("service.factoryPid", newPid);
 					}
 
@@ -65,7 +89,7 @@ public class ConfigurationUpgradeStepFactoryImpl
 
 					dictionary.put("service.pid", newServicePid);
 
-					String fileName = dictionary.get(
+					String fileName = (String)dictionary.get(
 						FileInstallConstants.FELIX_FILE_INSTALL_FILENAME);
 
 					if (fileName != null) {
@@ -74,16 +98,12 @@ public class ConfigurationUpgradeStepFactoryImpl
 							StringUtil.replace(fileName, oldPid, newPid));
 					}
 
+					consumer.accept(dictionary);
+
 					_reloadablePersistenceManager.store(
 						newServicePid, dictionary);
 
-					_reloadablePersistenceManager.delete(oldServicePid);
-
-					Configuration configuration =
-						_configurationAdmin.getConfiguration(
-							newServicePid, StringPool.QUESTION);
-
-					configuration.update(dictionary);
+					dictionaries.put(oldServicePid, dictionary);
 				}
 
 				File configResourcesDir = new File(
@@ -115,6 +135,21 @@ public class ConfigurationUpgradeStepFactoryImpl
 					}
 
 					Files.move(file.toPath(), newFile.toPath());
+				}
+
+				for (Map.Entry<String, Dictionary<String, Object>> entry :
+						dictionaries.entrySet()) {
+
+					Dictionary<String, Object> dictionary = entry.getValue();
+
+					Configuration configuration =
+						_configurationAdmin.getConfiguration(
+							(String)dictionary.get("service.pid"),
+							StringPool.QUESTION);
+
+					configuration.update(dictionary);
+
+					_reloadablePersistenceManager.delete(entry.getKey());
 				}
 			}
 			catch (IOException ioException) {

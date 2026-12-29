@@ -23,7 +23,6 @@ dependencies {
 	compileOnly project(":apps:learn:learn-api")
 	compileOnly project(":apps:learn:learn-taglib")
 	compileOnly project(":apps:portal-vulcan:portal-vulcan-api")
-	compileOnly project(":apps:product-navigation:product-navigation-control-menu-api")
 	compileOnly project(":apps:static:portal:portal-upgrade-api")
 	compileOnly project(":core:petra:petra-function")
 	compileOnly project(":core:petra:petra-io")

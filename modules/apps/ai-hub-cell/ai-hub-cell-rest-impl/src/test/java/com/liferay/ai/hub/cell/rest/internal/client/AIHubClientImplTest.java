@@ -8,12 +8,7 @@ package com.liferay.ai.hub.cell.rest.internal.client;
 import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
 import com.liferay.ai.hub.cell.configuration.AIHubCellConfiguration;
 import com.liferay.ai.hub.cell.rest.internal.web.cache.AIHubCellAccessTokenWebCacheItem;
-import com.liferay.ai.hub.cell.rest.internal.web.cache.AIHubCellUserTokenWebCacheItem;
 import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
-import com.liferay.oauth.client.LocalOAuthClient;
-import com.liferay.oauth2.provider.model.OAuth2Application;
-import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
-import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
@@ -34,7 +29,6 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.Assert;
@@ -93,14 +87,6 @@ public class AIHubClientImplTest {
 		ReflectionTestUtil.setFieldValue(_aiHubClientImpl, "_http", _http);
 		ReflectionTestUtil.setFieldValue(
 			_aiHubClientImpl, "_jsonFactory", _jsonFactory);
-		ReflectionTestUtil.setFieldValue(
-			_aiHubClientImpl, "_localOAuthClient", _localOAuthClient);
-		ReflectionTestUtil.setFieldValue(
-			_aiHubClientImpl, "_oAuth2ApplicationLocalService",
-			_oAuth2ApplicationLocalService);
-		ReflectionTestUtil.setFieldValue(
-			_aiHubClientImpl, "_oAuth2AuthorizationLocalService",
-			_oAuth2AuthorizationLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_aiHubClientImpl, "_userLocalService", _userLocalService);
 	}
@@ -284,125 +270,9 @@ public class AIHubClientImplTest {
 
 	@Test
 	public void testPostAIHubAgentInstanceAsServiceAccount() throws Exception {
-		String json = RandomTestUtil.randomString();
-		JSONObject jsonObject = JSONUtil.put(
-			RandomTestUtil.randomString(), RandomTestUtil.randomString());
-
-		Mockito.when(
-			_jsonFactory.createJSONObject(json)
-		).thenReturn(
-			jsonObject
-		);
-
-		List<Http.Options> optionsList = new ArrayList<>();
-
-		_mockHttp(json, optionsList, 200);
-
-		try (MockedStatic<AIHubAgentDefinitionServiceAccountUtil>
-				aiHubAgentDefinitionServiceAccountUtilMockedStatic =
-					Mockito.mockStatic(
-						AIHubAgentDefinitionServiceAccountUtil.class);
-			MockedStatic<AIHubCellAccessTokenWebCacheItem>
-				aiHubCellAccessTokenWebCacheItemMockedStatic =
-					Mockito.mockStatic(AIHubCellAccessTokenWebCacheItem.class);
-			MockedStatic<AIHubCellUserTokenWebCacheItem>
-				aiHubCellUserTokenWebCacheItemMockedStatic = Mockito.mockStatic(
-					AIHubCellUserTokenWebCacheItem.class)) {
-
-			String aiHubAgentDefinitionExternalReferenceCode =
-				RandomTestUtil.randomString();
-			boolean asynchronous = RandomTestUtil.randomBoolean();
-			JSONObject contextJSONObject = JSONUtil.put(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString());
-			int timeout = RandomTestUtil.randomInt();
-
-			aiHubAgentDefinitionServiceAccountUtilMockedStatic.when(
-				() ->
-					AIHubAgentDefinitionServiceAccountUtil.
-						getServiceAccountUser(
-							aiHubAgentDefinitionExternalReferenceCode,
-							_COMPANY_ID, _userLocalService)
-			).thenThrow(
-				new NoSuchUserException()
-			);
-
-			AssertUtils.assertFailure(
-				NoSuchUserException.class, null,
-				() -> _aiHubClientImpl.postAIHubAgentInstanceAsServiceAccount(
-					aiHubAgentDefinitionExternalReferenceCode, asynchronous,
-					_COMPANY_ID, contextJSONObject, timeout));
-
-			OAuth2Application oAuth2Application = Mockito.mock(
-				OAuth2Application.class);
-
-			String homePageURL = RandomTestUtil.randomString();
-
-			Mockito.when(
-				oAuth2Application.getHomePageURL()
-			).thenReturn(
-				homePageURL
-			);
-
-			Mockito.when(
-				_oAuth2ApplicationLocalService.
-					getOAuth2ApplicationByExternalReferenceCode(
-						"AI-HUB-CELL", _COMPANY_ID)
-			).thenReturn(
-				oAuth2Application
-			);
-
-			User user = Mockito.mock(User.class);
-
-			long userId = RandomTestUtil.randomLong();
-
-			Mockito.when(
-				user.getUserId()
-			).thenReturn(
-				userId
-			);
-
-			aiHubAgentDefinitionServiceAccountUtilMockedStatic.when(
-				() ->
-					AIHubAgentDefinitionServiceAccountUtil.
-						getServiceAccountUser(
-							aiHubAgentDefinitionExternalReferenceCode,
-							_COMPANY_ID, _userLocalService)
-			).thenReturn(
-				user
-			);
-
-			String accessToken = RandomTestUtil.randomString();
-
-			aiHubCellAccessTokenWebCacheItemMockedStatic.when(
-				() -> AIHubCellAccessTokenWebCacheItem.get(
-					_aiHubCellConfiguration, _COMPANY_ID)
-			).thenReturn(
-				JSONUtil.put("access_token", accessToken)
-			);
-
-			String userToken = RandomTestUtil.randomString();
-
-			aiHubCellUserTokenWebCacheItemMockedStatic.when(
-				() -> AIHubCellUserTokenWebCacheItem.get(
-					Collections.singletonList(homePageURL), _localOAuthClient,
-					oAuth2Application, _oAuth2AuthorizationLocalService, userId)
-			).thenReturn(
-				userToken
-			);
-
-			Assert.assertEquals(
-				jsonObject,
-				_aiHubClientImpl.postAIHubAgentInstanceAsServiceAccount(
-					aiHubAgentDefinitionExternalReferenceCode, asynchronous,
-					_COMPANY_ID, contextJSONObject, timeout));
-
-			_assertOptions(
-				aiHubAgentDefinitionExternalReferenceCode, accessToken,
-				asynchronous, contextJSONObject, _SERVICE_URL, timeout,
-				userToken, optionsList.get(0));
-
-			Assert.assertEquals(optionsList.toString(), 1, optionsList.size());
-		}
+		_testPostAIHubAgentInstanceAsServiceAccountWithUser();
+		_testPostAIHubAgentInstanceAsServiceAccountWithoutAIHubCellConfigured();
+		_testPostAIHubAgentInstanceAsServiceAccountWithoutUser();
 	}
 
 	@Test
@@ -517,6 +387,155 @@ public class AIHubClientImplTest {
 		);
 	}
 
+	private void _testPostAIHubAgentInstanceAsServiceAccountWithUser()
+		throws Exception {
+
+		String json = RandomTestUtil.randomString();
+		JSONObject jsonObject = JSONUtil.put(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+		Mockito.when(
+			_jsonFactory.createJSONObject(json)
+		).thenReturn(
+			jsonObject
+		);
+
+		List<Http.Options> optionsList = new ArrayList<>();
+
+		_mockHttp(json, optionsList, 200);
+
+		try (MockedStatic<AIHubAgentDefinitionServiceAccountUtil>
+				aiHubAgentDefinitionServiceAccountUtilMockedStatic =
+					Mockito.mockStatic(
+						AIHubAgentDefinitionServiceAccountUtil.class)) {
+
+			String aiHubAgentDefinitionExternalReferenceCode =
+				RandomTestUtil.randomString();
+			boolean asynchronous = RandomTestUtil.randomBoolean();
+			JSONObject contextJSONObject = JSONUtil.put(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString());
+			String portalURL = RandomTestUtil.randomString();
+			int timeout = RandomTestUtil.randomInt();
+
+			User user = Mockito.mock(User.class);
+
+			long userId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				user.getUserId()
+			).thenReturn(
+				userId
+			);
+
+			aiHubAgentDefinitionServiceAccountUtilMockedStatic.when(
+				() ->
+					AIHubAgentDefinitionServiceAccountUtil.
+						getServiceAccountUser(
+							aiHubAgentDefinitionExternalReferenceCode,
+							_COMPANY_ID, _userLocalService)
+			).thenReturn(
+				user
+			);
+
+			String accessToken = RandomTestUtil.randomString();
+			String serviceURL = RandomTestUtil.randomString();
+			String userToken = RandomTestUtil.randomString();
+
+			Mockito.when(
+				_aiHubCellAuthorizationTokenProvider.
+					getMCPAuthorizationTokenJSONObject(
+						_COMPANY_ID, portalURL, userId)
+			).thenReturn(
+				JSONUtil.put(
+					"accessToken", accessToken
+				).put(
+					"serviceURL", serviceURL
+				).put(
+					"userToken", userToken
+				)
+			);
+
+			Assert.assertEquals(
+				jsonObject,
+				_aiHubClientImpl.postAIHubAgentInstanceAsServiceAccount(
+					aiHubAgentDefinitionExternalReferenceCode, asynchronous,
+					_COMPANY_ID, contextJSONObject, portalURL, timeout));
+
+			_assertOptions(
+				aiHubAgentDefinitionExternalReferenceCode, accessToken,
+				asynchronous, contextJSONObject, serviceURL, timeout, userToken,
+				optionsList.get(0));
+
+			Assert.assertEquals(optionsList.toString(), 1, optionsList.size());
+		}
+	}
+
+	private void _testPostAIHubAgentInstanceAsServiceAccountWithoutAIHubCellConfigured()
+		throws Exception {
+
+		List<Http.Options> optionsList = new ArrayList<>();
+
+		_mockHttp(RandomTestUtil.randomString(), optionsList, 200);
+
+		Mockito.when(
+			_aiHubCellConfiguration.serviceURL()
+		).thenReturn(
+			null
+		);
+
+		AssertUtils.assertFailure(
+			PortalException.class, "The AI Hub Cell is not configured",
+			() -> _aiHubClientImpl.postAIHubAgentInstanceAsServiceAccount(
+				RandomTestUtil.randomString(), RandomTestUtil.randomBoolean(),
+				_COMPANY_ID, JSONFactoryUtil.createJSONObject(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomInt()));
+
+		Assert.assertEquals(optionsList.toString(), 0, optionsList.size());
+
+		Mockito.when(
+			_aiHubCellConfiguration.serviceURL()
+		).thenReturn(
+			_SERVICE_URL
+		);
+	}
+
+	private void _testPostAIHubAgentInstanceAsServiceAccountWithoutUser()
+		throws Exception {
+
+		List<Http.Options> optionsList = new ArrayList<>();
+
+		_mockHttp(RandomTestUtil.randomString(), optionsList, 200);
+
+		try (MockedStatic<AIHubAgentDefinitionServiceAccountUtil>
+				aiHubAgentDefinitionServiceAccountUtilMockedStatic =
+					Mockito.mockStatic(
+						AIHubAgentDefinitionServiceAccountUtil.class)) {
+
+			String aiHubAgentDefinitionExternalReferenceCode =
+				RandomTestUtil.randomString();
+
+			aiHubAgentDefinitionServiceAccountUtilMockedStatic.when(
+				() ->
+					AIHubAgentDefinitionServiceAccountUtil.
+						getServiceAccountUser(
+							aiHubAgentDefinitionExternalReferenceCode,
+							_COMPANY_ID, _userLocalService)
+			).thenThrow(
+				new NoSuchUserException()
+			);
+
+			AssertUtils.assertFailure(
+				NoSuchUserException.class, null,
+				() -> _aiHubClientImpl.postAIHubAgentInstanceAsServiceAccount(
+					aiHubAgentDefinitionExternalReferenceCode,
+					RandomTestUtil.randomBoolean(), _COMPANY_ID,
+					JSONFactoryUtil.createJSONObject(),
+					RandomTestUtil.randomString(), RandomTestUtil.randomInt()));
+		}
+
+		Assert.assertEquals(optionsList.toString(), 0, optionsList.size());
+	}
+
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
 
 	private static final String _SERVICE_URL = RandomTestUtil.randomString();
@@ -529,13 +548,6 @@ public class AIHubClientImplTest {
 	private final AIHubClientImpl _aiHubClientImpl = new AIHubClientImpl();
 	private final Http _http = Mockito.mock(Http.class);
 	private final JSONFactory _jsonFactory = Mockito.mock(JSONFactory.class);
-	private final LocalOAuthClient _localOAuthClient = Mockito.mock(
-		LocalOAuthClient.class);
-	private final OAuth2ApplicationLocalService _oAuth2ApplicationLocalService =
-		Mockito.mock(OAuth2ApplicationLocalService.class);
-	private final OAuth2AuthorizationLocalService
-		_oAuth2AuthorizationLocalService = Mockito.mock(
-			OAuth2AuthorizationLocalService.class);
 	private final UserLocalService _userLocalService = Mockito.mock(
 		UserLocalService.class);
 

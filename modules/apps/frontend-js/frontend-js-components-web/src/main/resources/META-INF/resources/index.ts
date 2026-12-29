@@ -78,6 +78,8 @@ export type {
 	IOrderableTableProps,
 } from './orderable_table/OrderableTable';
 
+export {default as PersonalMenuDropDown} from './personal_menu/PersonalMenuDropDown';
+
 export {default as CollaboratorService} from './share_modal_content/CollaboratorService';
 export type {
 	CollaboratorItem,
@@ -131,6 +133,7 @@ export type {
 } from './unified_sidebar/UnifiedSidebar';
 export {default as UnifiedSidebarItemContent} from './unified_sidebar/UnifiedSidebarItemContent';
 export {default as UnifiedSidebarNavigation} from './unified_sidebar/UnifiedSidebarNavigation';
+export type {UnifiedSidebarPersonalMenuProps} from './unified_sidebar/UnifiedSidebarPersonalMenu';
 export {default as UnifiedSidebarResultsSkeleton} from './unified_sidebar/UnifiedSidebarResultsSkeleton';
 export {default as UnifiedSidebarSearchInput} from './unified_sidebar/UnifiedSidebarSearchInput';
 export {countUnifiedSidebarItems} from './unified_sidebar/countUnifiedSidebarItems';

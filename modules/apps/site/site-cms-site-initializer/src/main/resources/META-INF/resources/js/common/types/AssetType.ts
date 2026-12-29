@@ -74,10 +74,7 @@ export interface IAssetObjectEntry {
 		label: AssetStatus;
 		label_i18n: string;
 	};
-	subscribedObjectEntryFolderBrief?: {
-		id: number;
-		title: string;
-	};
+	subscribedObjectEntryFolderBrief?: ISubscribedAncestorFolder;
 	systemProperties: IAssetObjectDefinitionBrief & IAssetScope & IAssetVersion;
 	taxonomyCategoryBriefs: ITaxonomyCategoryBrief[];
 	taxonomyCategoryIds: number[];
@@ -108,6 +105,12 @@ export interface IAssetVersion {
 	};
 }
 
+export interface ISubscribedAncestorFolder {
+	id: number;
+	parentObjectEntryFolderId?: number;
+	title: string;
+}
+
 export interface IBreadcrumbItem {
 	active?: boolean;
 	href?: string;
@@ -123,6 +126,7 @@ export interface ISearchAssetObjectEntry {
 	description?: string;
 	embedded: IAssetObjectEntry;
 	entryClassName: string;
+	placeholder?: boolean;
 	score: number;
 	systemProperties?: IAssetObjectDefinitionBrief &
 		IAssetScope &

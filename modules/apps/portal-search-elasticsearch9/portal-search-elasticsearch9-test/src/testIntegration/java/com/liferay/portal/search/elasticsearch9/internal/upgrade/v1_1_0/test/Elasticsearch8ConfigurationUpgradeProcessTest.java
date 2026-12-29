@@ -8,6 +8,7 @@ package com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_1_0.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
@@ -16,6 +17,9 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration;
 import com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConnectionConfiguration;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
@@ -62,16 +66,6 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 
 	@After
 	public void tearDown() throws Exception {
-		Configuration configuration = _getConfiguration(
-			ElasticsearchConfiguration.class.getName());
-
-		if (_originalProperties == null) {
-			configuration.delete();
-		}
-		else {
-			configuration.update(_originalProperties);
-		}
-
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			StringBundler.concat(
 				"(|(service.pid=", _CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION,
@@ -84,13 +78,14 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 				ElasticsearchConnectionConfiguration.class.getName(), "~",
 				_CONNECTION_ID, "))"));
 
-		if (configurations == null) {
-			return;
+		if (configurations != null) {
+			for (Configuration configuration : configurations) {
+				configuration.delete();
+			}
 		}
 
-		for (Configuration curConfiguration : configurations) {
-			curConfiguration.delete();
-		}
+		ConfigurationTestUtil.saveConfiguration(
+			ElasticsearchConfiguration.class.getName(), _originalProperties);
 	}
 
 	@Test
@@ -109,10 +104,28 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION,
 			"http://localhost:9202");
 
-		_upgrade(
-			"com.liferay.portal.search.elasticsearch9.internal.upgrade." +
-				"v1_0_0.Elasticsearch7ConfigurationUpgradeProcess",
-			_CLASS_NAME_ELASTICSEARCH_8_UPGRADE_PROCESS);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_CLASS_NAME_ELASTICSEARCH_7_UPGRADE_PROCESS,
+				LoggerTestUtil.WARN)) {
+
+			_upgrade(
+				_CLASS_NAME_ELASTICSEARCH_7_UPGRADE_PROCESS,
+				_CLASS_NAME_ELASTICSEARCH_8_UPGRADE_PROCESS);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Elasticsearch 7 configuration was detected. Attempting to " +
+					"migrate properties to Elasticsearch 9. Manual updates " +
+						"to the configuration may be required.",
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 
 		_assertConfigurations();
 	}
@@ -155,6 +168,14 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 		return _configurationAdmin.getConfiguration(pid, StringPool.QUESTION);
 	}
 
+	private Object _getOriginalProperty(String key) {
+		if (_originalProperties == null) {
+			return null;
+		}
+
+		return _originalProperties.get(key);
+	}
+
 	private void _updateConfiguration(String clusterName, String pid)
 		throws Exception {
 
@@ -164,7 +185,11 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			HashMapDictionaryBuilder.<String, Object>put(
 				"clusterName", clusterName
 			).put(
-				"productionModeEnabled", Boolean.TRUE
+				"networkHostAddresses",
+				() -> _getOriginalProperty("networkHostAddresses")
+			).put(
+				"productionModeEnabled",
+				() -> _getOriginalProperty("productionModeEnabled")
 			).build());
 	}
 
@@ -217,6 +242,10 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 		_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION =
 			"com.liferay.portal.search.elasticsearch7.configuration." +
 				"ElasticsearchConnectionConfiguration";
+
+	private static final String _CLASS_NAME_ELASTICSEARCH_7_UPGRADE_PROCESS =
+		"com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_0_0." +
+			"Elasticsearch7ConfigurationUpgradeProcess";
 
 	private static final String _CLASS_NAME_ELASTICSEARCH_8_CONFIGURATION =
 		"com.liferay.portal.search.elasticsearch8.configuration." +

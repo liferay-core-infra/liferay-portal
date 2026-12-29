@@ -8,6 +8,7 @@ package com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_0_0.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
@@ -54,31 +55,10 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 	@Before
 	public void setUp() throws Exception {
 		Configuration configuration = _getConfiguration(
-			ElasticsearchConfiguration.class.getName());
-
-		_originalProperties = configuration.getProperties();
-
-		configuration.update(
-			HashMapDictionaryBuilder.putAll(
-				configuration.getProperties()
-			).put(
-				"clusterName", "alpha"
-			).put(
-				"discoveryZenPingUnicastHostsPort", "9300-9400"
-			).put(
-				"embeddedHttpPort", 9202
-			).put(
-				"operationMode", "REMOTE"
-			).put(
-				"restClientLoggerLevel", "ERROR"
-			).put(
-				"trackTotalHits", Boolean.TRUE
-			).build());
-
-		configuration = _getConfiguration(
 			_CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION);
 
-		configuration.update(
+		ConfigurationTestUtil.saveConfiguration(
+			configuration,
 			HashMapDictionaryBuilder.putAll(
 				configuration.getProperties()
 			).put(
@@ -99,21 +79,39 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 			_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION,
 			_CONNECTION_ID, StringPool.QUESTION);
 
-		configuration.update(
+		ConfigurationTestUtil.saveConfiguration(
+			configuration,
 			HashMapDictionaryBuilder.<String, Object>put(
 				"connectionId", _CONNECTION_ID
 			).put(
 				"networkHostAddresses", new String[] {_NETWORK_HOST_ADDRESS}
 			).build());
+
+		configuration = _getConfiguration(
+			ElasticsearchConfiguration.class.getName());
+
+		_originalProperties = configuration.getProperties();
+
+		configuration.update(
+			HashMapDictionaryBuilder.putAll(
+				configuration.getProperties()
+			).put(
+				"clusterName", "alpha"
+			).put(
+				"discoveryZenPingUnicastHostsPort", "9300-9400"
+			).put(
+				"embeddedHttpPort", 9202
+			).put(
+				"operationMode", "REMOTE"
+			).put(
+				"restClientLoggerLevel", "ERROR"
+			).put(
+				"trackTotalHits", Boolean.TRUE
+			).build());
 	}
 
 	@After
 	public void tearDown() throws Exception {
-		Configuration configuration = _getConfiguration(
-			ElasticsearchConfiguration.class.getName());
-
-		configuration.update(_originalProperties);
-
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			StringBundler.concat(
 				"(|(service.pid=",
@@ -122,13 +120,14 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 				ElasticsearchConnectionConfiguration.class.getName(), "~",
 				_CONNECTION_ID, "))"));
 
-		if (configurations == null) {
-			return;
+		if (configurations != null) {
+			for (Configuration configuration : configurations) {
+				configuration.delete();
+			}
 		}
 
-		for (Configuration curConfiguration : configurations) {
-			curConfiguration.delete();
-		}
+		ConfigurationTestUtil.saveConfiguration(
+			ElasticsearchConfiguration.class.getName(), _originalProperties);
 	}
 
 	@Test

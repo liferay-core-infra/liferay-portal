@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.kaleo.runtime.internal.node;
 
 import com.liferay.ai.hub.cell.client.AIHubClient;
+import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.petra.concurrent.NoticeableExecutorService;
 import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.string.StringBundler;
@@ -139,6 +140,8 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 			KaleoNode currentKaleoNode, ExecutionContext executionContext)
 		throws Exception {
 
+		JSONObject responseBodyJSONObject = null;
+
 		Map<String, String> kaleoNodeSettingValues = new HashMap<>();
 
 		for (KaleoNodeSetting kaleoNodeSetting :
@@ -171,8 +174,20 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 			contextJSONObject.put(entry.getKey(), value);
 		}
 
-		JSONObject responseBodyJSONObject =
-			_aiHubClient.postAIHubAgentInstanceAsUser(
+		if (AIHubAgentDefinitionServiceAccountUtil.isEnabled(
+				_aiHubClient, kaleoInstanceToken.getCompanyId())) {
+
+			responseBodyJSONObject =
+				_aiHubClient.postAIHubAgentInstanceAsServiceAccount(
+					kaleoNodeSettingValues.get(
+						"agentDefinitionExternalReferenceCode"),
+					false, kaleoInstanceToken.getCompanyId(), contextJSONObject,
+					_getPortalURL(executionContext),
+					GetterUtil.getInteger(
+						kaleoNodeSettingValues.get("timeout"), 120000));
+		}
+		else {
+			responseBodyJSONObject = _aiHubClient.postAIHubAgentInstanceAsUser(
 				kaleoNodeSettingValues.get(
 					"agentDefinitionExternalReferenceCode"),
 				false, kaleoInstanceToken.getCompanyId(), contextJSONObject,
@@ -180,6 +195,7 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 				GetterUtil.getInteger(
 					kaleoNodeSettingValues.get("timeout"), 120000),
 				kaleoInstanceToken.getUserId());
+		}
 
 		Iterator<String> iterator = responseBodyJSONObject.keys();
 

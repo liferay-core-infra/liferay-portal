@@ -5,7 +5,6 @@
 
 import {expect, mergeTests} from '@playwright/test';
 
-import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import getRandomString from '../../../utils/getRandomString';
 import {clientExtensionsPageTest} from '../fixtures/clientExtensionsPageTest';
@@ -16,9 +15,6 @@ import {EditFDSVisualizationModePage} from './pages/EditFDSVisualizationModePage
 const test = mergeTests(
 	clientExtensionsPageTest,
 	editFDSVisualizationModePageTest,
-	featureFlagsTest({
-		'LPD-43793': {enabled: true},
-	}),
 	loginTest()
 );
 
@@ -70,12 +66,14 @@ test(
 );
 
 test(
-	'Verify that a visualization mode is marked as beta',
-	{tag: '@LPD-107931'},
+	'Verify that a visualization mode is not marked as beta',
+	{tag: '@LPD-124404'},
 	async ({editFDSVisualizationModePage, page}) => {
 		await editFDSVisualizationModePage.goto();
 
-		await expect(page.getByText('Beta', {exact: true})).toBeVisible();
+		await expect(editFDSVisualizationModePage.nameInput).toBeVisible();
+
+		await expect(page.getByText('Beta', {exact: true})).toHaveCount(0);
 	}
 );
 

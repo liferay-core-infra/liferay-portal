@@ -216,7 +216,7 @@ public class TextExtractorTest {
 	public void testVsdx() {
 		String text = extractText("test.vsdx");
 
-		Assert.assertEquals("test\n\nThis is a test.\nNothing fancy.", text);
+		Assert.assertEquals("test\nThis is a test.\nNothing fancy.", text);
 	}
 
 	@Test
@@ -238,7 +238,7 @@ public class TextExtractorTest {
 			Assert.assertSame(
 				IllegalArgumentException.class, exception.getClass());
 			Assert.assertEquals(
-				"Unable to read tika configuration wrong/tika.xml",
+				"Unable to read Tika configuration wrong/tika.xml",
 				exception.getMessage());
 			Assert.assertSame(
 				originalConfiguration,

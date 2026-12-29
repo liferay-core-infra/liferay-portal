@@ -5,6 +5,7 @@
 
 import '@testing-library/jest-dom';
 import {SidePanel} from '@clayui/core';
+import {FrontendDataSetContext} from '@liferay/frontend-data-set-web';
 import {act, cleanup, render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -399,6 +400,63 @@ describe('CMS Asset Type Info Panel', () => {
 		).toBeInTheDocument();
 	});
 
+	describe('folder selected before the data set loads it', () => {
+		const renderPlaceholder = (searching: boolean) =>
+			render(
+				<FrontendDataSetContext.Provider value={{searching} as any}>
+					<SidePanel containerRef={{current: null}}>
+						<AssetTypeInfoPanelContent
+							additionalProps={testAdditionalProps}
+							items={
+								[
+									{embedded: {id: 1234}, placeholder: true},
+								] as any
+							}
+						/>
+					</SidePanel>
+				</FrontendDataSetContext.Provider>
+			);
+
+		it('shows a loading indicator while the data set loads', () => {
+			const {container} = renderPlaceholder(true);
+
+			expect(
+				container.querySelector('.loading-animation')
+			).toBeInTheDocument();
+
+			expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+		});
+
+		it('shows the empty state when the data set does not load the folder', () => {
+			const {container} = renderPlaceholder(false);
+
+			expect(
+				container.querySelector('.loading-animation')
+			).not.toBeInTheDocument();
+
+			expect(screen.getByText('no-assets-selected')).toBeInTheDocument();
+		});
+	});
+
+	it('renders an asset without actions', () => {
+		const {container} = render(
+			<SidePanel containerRef={{current: null}}>
+				<AssetTypeInfoPanelContent
+					additionalProps={testAdditionalProps}
+					items={
+						[{...CONTENT_OBJECT_ENTRY, actions: undefined}] as any
+					}
+				/>
+			</SidePanel>
+		);
+
+		expect(
+			container.querySelector('.loading-animation')
+		).not.toBeInTheDocument();
+
+		expect(screen.getAllByRole('tab').length).toBeGreaterThan(0);
+	});
+
 	describe('subscription', () => {
 		const renderContent = (actions: object) =>
 			render(
@@ -521,37 +579,64 @@ describe('CMS Asset Type Info Panel', () => {
 			).not.toBeInTheDocument();
 		});
 
-		it('disables the unsubscribe button for a folder with an inherited subscription', () => {
-			render(
-				<SidePanel containerRef={{current: null}}>
-					<AssetTypeInfoPanelContent
-						additionalProps={testAdditionalProps}
-						dataSetId="testDataSetId"
-						items={
-							[
-								{
-									...FOLDER_OBJECT_ENTRY,
-									embedded: {
-										...FOLDER_OBJECT_ENTRY.embedded,
-										subscribedObjectEntryFolderBrief: {
-											id: 1234,
-											title: 'Parent Folder',
-										},
-									},
-								},
-							] as any
-						}
-					/>
-				</SidePanel>
+		it('disables the unsubscribe button and explains the inherited subscription of a folder', async () => {
+			const originalGet = global.Liferay.Language.get;
+
+			global.Liferay.Language.get = jest.fn((key: string) =>
+				key ===
+				'this-folder-is-subscribed-through-the-x-folder-manage-the-subscription-from-there'
+					? 'This folder is subscribed through the {0} folder. Manage the subscription from there.'
+					: key
 			);
 
-			expect(
-				screen.getByRole('button', {name: 'unsubscribe'})
-			).toBeDisabled();
+			try {
+				render(
+					<SidePanel containerRef={{current: null}}>
+						<AssetTypeInfoPanelContent
+							additionalProps={{
+								...testAdditionalProps,
+								baseFolderViewURL: '/view-folder/',
+							}}
+							dataSetId="testDataSetId"
+							items={
+								[
+									{
+										...FOLDER_OBJECT_ENTRY,
+										embedded: {
+											...FOLDER_OBJECT_ENTRY.embedded,
+											subscribedObjectEntryFolderBrief: {
+												id: 1234,
+												title: 'Parent Folder',
+											},
+										},
+									},
+								] as any
+							}
+						/>
+					</SidePanel>
+				);
 
-			expect(
-				screen.queryByRole('button', {name: 'subscribe'})
-			).not.toBeInTheDocument();
+				expect(
+					screen.getByRole('button', {name: 'unsubscribe'})
+				).toBeDisabled();
+
+				expect(
+					screen.queryByRole('button', {name: 'subscribe'})
+				).not.toBeInTheDocument();
+
+				await userEvent.click(
+					screen.getByRole('button', {name: 'help'})
+				);
+
+				expect(
+					await screen.findByText(
+						'This folder is subscribed through the {0} folder. Manage the subscription from there.'
+					)
+				).toBeInTheDocument();
+			}
+			finally {
+				global.Liferay.Language.get = originalGet;
+			}
 		});
 
 		it('keeps the new subscription state of each asset in the view modal', async () => {

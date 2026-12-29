@@ -5,7 +5,6 @@
 
 import {expect, mergeTests} from '@playwright/test';
 
-import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import getRandomString from '../../../utils/getRandomString';
 import {clientExtensionsPageTest} from '../fixtures/clientExtensionsPageTest';
@@ -16,9 +15,6 @@ import {EditFDSVisualizationModePage} from './pages/EditFDSVisualizationModePage
 const test = mergeTests(
 	clientExtensionsPageTest,
 	editFDSVisualizationModePageTest,
-	featureFlagsTest({
-		'LPD-43793': {enabled: true},
-	}),
 	loginTest()
 );
 
